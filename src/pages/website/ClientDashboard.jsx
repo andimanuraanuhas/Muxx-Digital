@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, BadgeCheck, Building2, CalendarDays, Camera, ChevronDown,
-  CheckCircle2, Clock3, Eye, LayoutDashboard, ListChecks, LogOut,
+  CheckCircle2, Clock3, Download, Eye, LayoutDashboard, ListChecks, LogOut,
   MapPin, MessageCircle, PackageCheck, Pencil, Plus, Search, ShoppingBag, Sparkles,
   Phone, Store, Upload, UserRound, X, Zap
 } from 'lucide-react';
@@ -321,6 +321,23 @@ function ProfileDropdown({
 
 export default function ClientDashboard() {
   const { user, userProfile, logout, updateCustomerProfile } = useAuth();
+  const [installPrompt, setInstallPrompt] = useState(null);
+
+  useEffect(() => {
+    const handleInstallPrompt = (event) => {
+      event.preventDefault();
+      setInstallPrompt(event);
+    };
+    window.addEventListener('beforeinstallprompt', handleInstallPrompt);
+    return () => window.removeEventListener('beforeinstallprompt', handleInstallPrompt);
+  }, []);
+
+  const handleInstallClientApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  };
   const { startOrder } = useCart();
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
@@ -1065,6 +1082,18 @@ export default function ClientDashboard() {
                 </dl>
               </section>
             </div>
+
+            {installPrompt && (
+              <footer className="client-profile-signout-footer" style={{ marginBottom: '12px' }}>
+                <div>
+                  <strong>Install Muxx Client App</strong>
+                  <span>Open your orders, previews, and team chat directly as an app.</span>
+                </div>
+                <button type="button" onClick={handleInstallClientApp}>
+                  <Download size={16} /> Install App
+                </button>
+              </footer>
+            )}
 
             <footer className="client-profile-signout-footer">
               <div>

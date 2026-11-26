@@ -1,5 +1,5 @@
-const CACHE_NAME = 'muxx-admin-shell-v1';
-const APP_SHELL = ['/', '/admin.webmanifest', '/icons/admin-192.png', '/icons/admin-512.png'];
+const CACHE_NAME = 'muxx-admin-shell-v2';
+const APP_SHELL = ['/admin.webmanifest', '/icons/admin-192.png', '/icons/admin-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

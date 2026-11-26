@@ -49,7 +49,7 @@ export default function DashboardLayout() {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/admin/login');
+    navigate('/dashboard/login');
   };
 
   const navItems = [
@@ -108,10 +108,10 @@ export default function DashboardLayout() {
           ))}
 
           <div className="nav-section-title" style={{ marginTop: 'auto' }}>SYSTEM & LIVE</div>
-          <Link to="/" className="sidebar-link external-site-link" target="_blank" rel="noopener noreferrer">
+          <a href="/" className="sidebar-link external-site-link" target="_blank" rel="noopener noreferrer">
             <span className="sidebar-link-icon"><Globe size={18} /></span>
             <span className="sidebar-link-label">View Live Website</span>
-          </Link>
+          </a>
         </nav>
 
         {/* User Card */}

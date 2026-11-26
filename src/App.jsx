@@ -1,4 +1,5 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ModalProvider } from './context/ModalContext';
 import { CartProvider } from './context/CartContext';
@@ -40,7 +41,7 @@ function ProtectedRoute({ children }) {
     );
   }
 
-  if (!isAuthenticated) return <Navigate to="/admin/login" replace />;
+  if (!isAuthenticated) return <Navigate to="/dashboard/login" replace />;
   return isAdmin ? children : <Navigate to="/account" replace />;
 }
 
@@ -71,9 +72,43 @@ function WebsiteLayout({ children }) {
   );
 }
 
+function AppManifestManager() {
+  const location = useLocation();
+  const { isAuthenticated, isAdmin } = useAuth();
+
+  useEffect(() => {
+    let manifestHref = '';
+    if (isAdmin && location.pathname.startsWith('/dashboard') && location.pathname !== '/dashboard/login') {
+      manifestHref = '/admin.webmanifest';
+    } else if (isAuthenticated && !isAdmin && location.pathname.startsWith('/client-dashboard')) {
+      manifestHref = '/client.webmanifest';
+    }
+
+    const existing = document.querySelector('link[rel="manifest"]');
+    if (manifestHref) {
+      if (existing) {
+        if (existing.getAttribute('href') !== manifestHref) {
+          existing.setAttribute('href', manifestHref);
+        }
+      } else {
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestHref;
+        document.head.appendChild(link);
+      }
+    } else if (existing) {
+      existing.remove();
+    }
+  }, [location.pathname, isAuthenticated, isAdmin]);
+
+  return null;
+}
+
 function AppRoutes() {
   return (
-    <Routes>
+    <>
+      <AppManifestManager />
+      <Routes>
       {/* Public Website Routes */}
       <Route path="/" element={<WebsiteLayout><Home /></WebsiteLayout>} />
       <Route path="/services" element={<WebsiteLayout><Services /></WebsiteLayout>} />
@@ -91,8 +126,9 @@ function AppRoutes() {
       <Route path="/account" element={<Account />} />
       
       {/* Auth */}
-      <Route path="/admin/login" element={<Login />} />
-      <Route path="/login" element={<Navigate to="/admin/login" replace />} />
+      <Route path="/dashboard/login" element={<Login />} />
+      <Route path="/admin/login" element={<Navigate to="/dashboard/login" replace />} />
+      <Route path="/login" element={<Navigate to="/dashboard/login" replace />} />
       
       {/* Admin Dashboard Routes */}
       <Route path="/dashboard" element={
@@ -115,6 +151,7 @@ function AppRoutes() {
       {/* Catch all */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   );
 }
 

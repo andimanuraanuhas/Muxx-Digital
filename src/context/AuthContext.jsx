@@ -264,7 +264,7 @@ export function AuthProvider({ children }) {
       sessionStorage.setItem('muxx_admin_oauth_pending', 'true');
       const { data, error } = await getSupabase().auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: `${window.location.origin}/admin/login` },
+        options: { redirectTo: `${window.location.origin}/dashboard/login` },
       });
       if (error) throw error;
       return { success: true, data };

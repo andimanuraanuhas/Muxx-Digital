@@ -10,8 +10,17 @@ createRoot(document.getElementById('root')).render(
 )
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js')
-      .catch((error) => console.error('Admin app service worker registration failed:', error));
-  });
+  const path = window.location.pathname;
+  const swScope = path.startsWith('/dashboard') && path !== '/dashboard/login'
+    ? '/dashboard'
+    : path.startsWith('/client-dashboard')
+    ? '/client-dashboard'
+    : null;
+
+  if (swScope) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js', { scope: swScope })
+        .catch((error) => console.error('App service worker registration failed:', error));
+    });
+  }
 }
