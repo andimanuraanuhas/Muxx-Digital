@@ -1,70 +1,19 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Users, Plus, Search, Mail, Phone, ExternalLink,
   Trash2, X, MessageSquare, Building2, Briefcase
 } from 'lucide-react';
 import { useModal } from '../../context/ModalContext';
+import { createRecord, deleteRecord, listRecords } from '../../services/supabaseRecords';
+import { listCustomerProfiles } from '../../services/profileService';
 import './Clients.css';
-
-const INITIAL_CLIENTS = [
-  {
-    id: 1,
-    name: 'Kasun Lakshan',
-    company: 'Apex Tech Inc.',
-    email: 'kasun@apextech.lk',
-    phone: '+94 77 982 1234',
-    service: 'Graphic Design & Branding',
-    totalSpent: '$1,850',
-    status: 'Active'
-  },
-  {
-    id: 2,
-    name: 'Dinuka Perera',
-    company: 'Velvet Streetwear Co.',
-    email: 'dinuka@velvetstreetwear.com',
-    phone: '+94 71 456 7890',
-    service: 'Video Editing',
-    totalSpent: '$3,200',
-    status: 'Active'
-  },
-  {
-    id: 3,
-    name: 'Sahan Wickramasinghe',
-    company: 'CloudFlow Lanka',
-    email: 'sahan@cloudflow.lk',
-    phone: '+94 76 112 3344',
-    service: 'Web Development',
-    totalSpent: '$4,500',
-    status: 'Active'
-  },
-  {
-    id: 4,
-    name: 'Anuki Fernando',
-    company: 'Pulse Gym & Fitness',
-    email: 'anuki@pulsefitness.lk',
-    phone: '+94 77 334 5566',
-    service: 'UI/UX Design',
-    totalSpent: '$950',
-    status: 'New'
-  },
-  {
-    id: 5,
-    name: 'Ruvini Jayasuriya',
-    company: 'Oasis Luxury Beverages',
-    email: 'ruvini@oasisbeverages.com',
-    phone: '+94 72 889 0011',
-    service: 'Photography & Branding',
-    totalSpent: '$2,100',
-    status: 'Completed'
-  }
-];
 
 export default function Clients() {
   const { confirm, toast } = useModal();
-  const [clients, setClients] = useState(() => {
-    const saved = localStorage.getItem('muxx_clients');
-    return saved ? JSON.parse(saved) : INITIAL_CLIENTS;
-  });
+  const [clients, setClients] = useState([]);
+  const [registeredAccounts, setRegisteredAccounts] = useState([]);
+  const [activeView, setActiveView] = useState('accounts'); // 'accounts' | 'crm'
 
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -80,25 +29,42 @@ export default function Clients() {
   });
 
   useEffect(() => {
-    localStorage.setItem('muxx_clients', JSON.stringify(clients));
-  }, [clients]);
+    let active = true;
+    Promise.allSettled([listRecords('clients'), listCustomerProfiles()])
+      .then(([crmRes, accountsRes]) => {
+        if (!active) return;
+        if (crmRes.status === 'fulfilled') setClients(crmRes.value || []);
+        if (accountsRes.status === 'fulfilled') setRegisteredAccounts(accountsRes.value || []);
+        if (crmRes.status === 'rejected' && accountsRes.status === 'rejected') {
+          toast('Could not load clients from the backend.', 'error');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [toast]);
 
-  const handleAddClient = (e) => {
+  const handleAddClient = async (e) => {
     e.preventDefault();
     if (!newClient.name.trim()) return;
 
-    setClients([{ ...newClient, id: Date.now() }, ...clients]);
-    setIsModalOpen(false);
-    toast('Client added successfully!', 'success');
-    setNewClient({
-      name: '',
-      company: '',
-      email: '',
-      phone: '',
-      service: 'Graphic Design',
-      totalSpent: '$500',
-      status: 'Active'
-    });
+    try {
+      const savedClient = await createRecord('clients', newClient);
+      setClients((current) => [savedClient, ...current]);
+      setIsModalOpen(false);
+      toast('Client added successfully!', 'success');
+      setNewClient({
+        name: '',
+        company: '',
+        email: '',
+        phone: '',
+        service: 'Graphic Design',
+        totalSpent: '$500',
+        status: 'Active'
+      });
+    } catch (error) {
+      toast(`Could not save client: ${error.message}`, 'error');
+    }
   };
 
   const handleDeleteClient = async (id, clientName = 'this client') => {
@@ -111,8 +77,13 @@ export default function Clients() {
     });
 
     if (ok) {
-      setClients((prev) => prev.filter((c) => c.id !== id));
-      toast('Client record deleted', 'success');
+      try {
+        await deleteRecord('clients', id);
+        setClients((prev) => prev.filter((c) => c.id !== id));
+        toast('Client record deleted', 'success');
+      } catch (error) {
+        toast(`Could not delete client: ${error.message}`, 'error');
+      }
     }
   };
 
@@ -123,6 +94,13 @@ export default function Clients() {
       c.email.toLowerCase().includes(search.toLowerCase())
   );
 
+  const filteredAccounts = registeredAccounts.filter(
+    (c) =>
+      (c.name || '').toLowerCase().includes(search.toLowerCase()) ||
+      (c.businessName || '').toLowerCase().includes(search.toLowerCase()) ||
+      (c.email || '').toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
     <div className="admin-clients-page">
       {/* Header */}
@@ -130,17 +108,37 @@ export default function Clients() {
         <div>
           <h1 className="clients-page-title">Client Directory</h1>
           <p className="clients-page-subtitle">
-            Manage your client contacts, project history, and communications.
+            View registered website clients, message them directly, or manage CRM contacts.
           </p>
         </div>
-        <button
-          className="btn btn-primary btn-sm"
-          onClick={() => setIsModalOpen(true)}
-          id="open-add-client-modal"
-        >
-          <Plus size={16} />
-          <span>Add Client</span>
-        </button>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className={`btn btn-sm ${activeView === 'accounts' ? 'btn-primary' : 'btn-secondary'}`}
+            onClick={() => setActiveView('accounts')}
+          >
+            <Users size={15} />
+            <span>Website Accounts ({registeredAccounts.length})</span>
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm ${activeView === 'crm' ? 'btn-primary' : 'btn-secondary'}`}
+            onClick={() => setActiveView('crm')}
+          >
+            <Briefcase size={15} />
+            <span>CRM Contacts ({clients.length})</span>
+          </button>
+          {activeView === 'crm' && (
+            <button
+              className="btn btn-primary btn-sm"
+              onClick={() => setIsModalOpen(true)}
+              id="open-add-client-modal"
+            >
+              <Plus size={16} />
+              <span>Add Client</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Search */}
@@ -157,8 +155,60 @@ export default function Clients() {
         </div>
       </div>
 
-      {/* Clients Cards Grid */}
-      <div className="clients-grid">
+      {activeView === 'accounts' && (
+        <div className="clients-grid">
+          {filteredAccounts.length === 0 ? (
+            <div className="glass-card" style={{ padding: '2rem', textAlign: 'center', gridColumn: '1 / -1', color: '#94a3b8' }}>
+              No registered website client accounts yet.
+            </div>
+          ) : (
+            filteredAccounts.map((acc) => (
+              <div key={acc.id} className="client-card glass-card">
+                <div className="client-card-top">
+                  <div className="client-avatar">
+                    {(acc.name || acc.email || 'C').charAt(0).toUpperCase()}
+                  </div>
+                  <div className="client-title-group">
+                    <h3>{acc.name}</h3>
+                    {acc.businessName && (
+                      <span className="client-company">
+                        <Building2 size={12} /> {acc.businessName}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="client-contact-rows">
+                  <div className="contact-row">
+                    <Mail size={13} />
+                    <span>{acc.email}</span>
+                  </div>
+                  {acc.phone && (
+                    <div className="contact-row">
+                      <Phone size={13} />
+                      <span>{acc.phone}</span>
+                    </div>
+                  )}
+                </div>
+                <div className="client-card-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '12px' }}>
+                  <span className="badge badge-green">Registered</span>
+                  <Link
+                    to={`/dashboard/client-chats?clientId=${acc.id}`}
+                    className="btn btn-primary btn-sm"
+                  >
+                    <MessageSquare size={14} />
+                    <span>Chat</span>
+                  </Link>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {activeView === 'crm' && (
+        <>
+          {/* Clients Cards Grid */}
+          <div className="clients-grid">
         {filteredClients.map((c) => (
           <div key={c.id} className="client-card glass-card">
             <div className="client-card-top">
@@ -229,12 +279,14 @@ export default function Clients() {
         ))}
       </div>
 
-      {filteredClients.length === 0 && (
-        <div className="empty-state-card glass-card">
-          <Users size={48} className="empty-icon" />
-          <h3>No clients found</h3>
-          <p>Try searching another keyword or add a new client record.</p>
-        </div>
+          {filteredClients.length === 0 && (
+            <div className="empty-state-card glass-card">
+              <Users size={48} className="empty-icon" />
+              <h3>No clients found</h3>
+              <p>Try searching another keyword or add a new client record.</p>
+            </div>
+          )}
+        </>
       )}
 
       {/* Add Client Modal */}
@@ -323,7 +375,7 @@ export default function Clients() {
                     <option value="Video Editing">Video Editing</option>
                     <option value="Web Development">Web Development</option>
                     <option value="UI/UX Design">UI/UX Design</option>
-                    <option value="Photography">Photography</option>
+                    <option value="Videography">Videography</option>
                   </select>
                 </div>
                 <div className="input-group">

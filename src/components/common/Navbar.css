@@ -118,6 +118,34 @@
   gap: var(--space-md);
 }
 
+.navbar-auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.navbar-login {
+  color: var(--text-secondary);
+}
+
+.navbar-login:hover {
+  color: #fff;
+}
+
+.navbar-register {
+  padding-right: 14px;
+  padding-left: 14px;
+}
+
+.navbar-account {
+  gap: 0.4rem;
+}
+
+@keyframes popIn {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
 .navbar-toggle {
   display: none;
   color: var(--text-primary);
@@ -181,17 +209,20 @@
   background-clip: text;
 }
 
-.mobile-cta {
-  margin-top: var(--space-lg);
-}
-
 /* Responsive */
 @media (max-width: 768px) {
   .navbar-links {
     display: none;
   }
 
-  .navbar-cta {
+  .navbar-account {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .navbar-account span {
     display: none;
   }
 
@@ -199,7 +230,40 @@
     display: flex;
   }
 
+  .brand-logo-img {
+    max-width: 130px;
+  }
+
+  .navbar-actions {
+    gap: 8px;
+  }
+
+  .navbar-auth-actions {
+    gap: 2px;
+  }
+
+  .navbar-auth-actions .btn {
+    padding: 7px 9px;
+    font-size: 0.75rem;
+  }
+
   .mobile-menu {
     display: block;
   }
+}
+
+@media (max-width: 380px) {
+  .brand-logo-img {
+    max-width: 108px;
+  }
+
+  .navbar-actions {
+    gap: 6px;
+  }
+
+  .navbar-auth-actions .btn {
+    padding: 7px;
+    font-size: 0.7rem;
+  }
+
 }

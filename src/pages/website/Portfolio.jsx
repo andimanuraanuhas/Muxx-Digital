@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, ExternalLink, Eye, Palette, Video, Code, PenTool, Camera } from 'lucide-react';
+import { Sparkles, ExternalLink, Eye, Palette, Video, Code, PenTool, Film } from 'lucide-react';
+import { getPortfolioProjects, subscribeToProjects, DEFAULT_PROJECTS } from '../../services/projectsService';
 import './Portfolio.css';
 
 const categories = [
@@ -9,89 +10,149 @@ const categories = [
   { id: 'video', label: 'Video Editing', icon: <Video size={14} /> },
   { id: 'web', label: 'Web Development', icon: <Code size={14} /> },
   { id: 'uiux', label: 'UI/UX Design', icon: <PenTool size={14} /> },
+  { id: 'videography', label: 'Videography', icon: <Film size={14} /> },
 ];
 
-const portfolioItems = [
-  {
-    id: 1,
-    title: 'TechVision Brand Identity',
-    category: 'graphic',
-    description: 'Complete brand identity including logo, color palette, and brand guidelines.',
-    color: '#a855f7',
-    tags: ['Branding', 'Logo Design'],
-  },
-  {
-    id: 2,
-    title: 'Flavour Restaurant Website',
-    category: 'web',
-    description: 'Modern responsive website for a premium restaurant with online ordering.',
-    color: '#34d399',
-    tags: ['React', 'E-Commerce'],
-  },
-  {
-    id: 3,
-    title: 'Urban Fashion Promo',
-    category: 'video',
-    description: '60-second promotional video for a streetwear fashion brand launch.',
-    color: '#22d3ee',
-    tags: ['Motion Graphics', 'Commercial'],
-  },
-  {
-    id: 4,
-    title: 'FinTrack Mobile App',
-    category: 'uiux',
-    description: 'Finance tracking app UI/UX design with intuitive dashboard and analytics.',
-    color: '#f472b6',
-    tags: ['Mobile App', 'Dashboard'],
-  },
-  {
-    id: 5,
-    title: 'Eco Packaging Design',
-    category: 'graphic',
-    description: 'Sustainable packaging design for an organic skincare product line.',
-    color: '#fb923c',
-    tags: ['Packaging', 'Print'],
-  },
-  {
-    id: 6,
-    title: 'CloudSync SaaS Platform',
-    category: 'web',
-    description: 'Full-stack SaaS platform with real-time collaboration features.',
-    color: '#60a5fa',
-    tags: ['Full-Stack', 'SaaS'],
-  },
-  {
-    id: 7,
-    title: 'Travel Vlog Series',
-    category: 'video',
-    description: 'Cinematic travel vlog series with color grading and sound design.',
-    color: '#a855f7',
-    tags: ['Cinematography', 'YouTube'],
-  },
-  {
-    id: 8,
-    title: 'HealthHub Dashboard',
-    category: 'uiux',
-    description: 'Healthcare management dashboard with patient analytics and scheduling.',
-    color: '#34d399',
-    tags: ['Dashboard', 'Healthcare'],
-  },
-  {
-    id: 9,
-    title: 'Music Festival Poster',
-    category: 'graphic',
-    description: 'Vibrant event poster and social media campaign for a music festival.',
-    color: '#f472b6',
-    tags: ['Print', 'Social Media'],
-  },
-];
+const isPhotographyProject = (item) =>
+  item.category?.toLowerCase() === 'photography' ||
+  item.service?.toLowerCase().includes('photograph');
+
+function getVideoPreview(url) {
+  if (!url) return null;
+
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace('www.', '').toLowerCase();
+
+    if (host === 'youtu.be') {
+      const id = parsed.pathname.split('/').filter(Boolean)[0];
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+
+    if (host.includes('youtube.com')) {
+      const id = parsed.searchParams.get('v') ||
+        parsed.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1];
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+
+    if (host.includes('vimeo.com')) {
+      const id = parsed.pathname.match(/(?:^|\/)(\d+)/)?.[1];
+      return id ? `https://player.vimeo.com/video/${id}` : null;
+    }
+
+    if (host.includes('instagram.com')) {
+      return `${parsed.origin}${parsed.pathname.replace(/\/$/, '')}/embed`;
+    }
+
+    if (host.includes('facebook.com')) {
+      if (parsed.pathname.includes('/reel/') || parsed.pathname.includes('/watch')) {
+        return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false`;
+      }
+      return `https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(url)}&show_text=false&width=500`;
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
+function PortfolioPreview({ item }) {
+  const mediaUrl = item.mediaUrl || item.videoUrl || '';
+  const embedUrl = getVideoPreview(mediaUrl);
+  const isDirectVideo = /\.(mp4|webm|ogg)(\?.*)?$/i.test(mediaUrl);
+
+  if (embedUrl) {
+    return (
+      <iframe
+        className="portfolio-thumbnail-iframe"
+        src={embedUrl}
+        title={`${item.title} video preview`}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+        loading="lazy"
+      />
+    );
+  }
+
+  if (isDirectVideo) {
+    return (
+      <video
+        className="portfolio-thumbnail-video"
+        src={mediaUrl}
+        controls
+        playsInline
+        preload="metadata"
+      />
+    );
+  }
+
+  if (item.thumbnailUrl) {
+    return (
+      <img
+        src={item.thumbnailUrl}
+        alt={item.title}
+        className="portfolio-thumbnail-image"
+      />
+    );
+  }
+
+  return (
+    <div className="portfolio-thumbnail-icon" style={{ color: item.color }}>
+      {item.category === 'graphic' && <Palette size={48} />}
+      {item.category === 'video' && <Video size={48} />}
+      {item.category === 'web' && <Code size={48} />}
+      {item.category === 'uiux' && <PenTool size={48} />}
+      {item.category === 'videography' && <Film size={48} />}
+    </div>
+  );
+}
 
 export default function Portfolio() {
   const [activeCategory, setActiveCategory] = useState('all');
+  const [items, setItems] = useState(DEFAULT_PROJECTS.filter(item => !isPhotographyProject(item)));
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    async function loadPortfolio() {
+      try {
+        const data = await getPortfolioProjects();
+        if (isMounted && data && data.length > 0) {
+          setItems(data.filter(item => !isPhotographyProject(item)));
+        }
+      } catch (err) {
+        console.warn('Portfolio fetch error:', err);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    }
+    loadPortfolio();
+
+    const unsubscribe = subscribeToProjects((updatedProjects) => {
+      if (!isMounted || !Array.isArray(updatedProjects)) return;
+      setItems(updatedProjects.filter(p => p.publishedToPortfolio !== false && !isPhotographyProject(p)));
+      setLoading(false);
+    });
+
+    // Listen to storage events so when Admin changes or publishes a project in another tab/modal, it refreshes automatically
+    const handleStorage = (e) => {
+      if (e.key === 'muxx_projects') {
+        loadPortfolio();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      isMounted = false;
+      if (typeof unsubscribe === 'function') unsubscribe();
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
 
   const filteredItems = activeCategory === 'all'
-    ? portfolioItems
-    : portfolioItems.filter(item => item.category === activeCategory);
+    ? items
+    : items.filter(item => (item.category === activeCategory) || (item.service && item.service.toLowerCase().includes(activeCategory)));
+
 
   return (
     <div className="portfolio-page">
@@ -156,12 +217,7 @@ export default function Portfolio() {
                 >
                   {/* Placeholder Visual */}
                   <div className="portfolio-thumbnail" style={{ background: `linear-gradient(135deg, ${item.color}22, ${item.color}44)` }}>
-                    <div className="portfolio-thumbnail-icon" style={{ color: item.color }}>
-                      {item.category === 'graphic' && <Palette size={48} />}
-                      {item.category === 'video' && <Video size={48} />}
-                      {item.category === 'web' && <Code size={48} />}
-                      {item.category === 'uiux' && <PenTool size={48} />}
-                    </div>
+                    <PortfolioPreview item={item} />
                     {/* Hover Overlay */}
                     <div className="portfolio-overlay">
                       <button className="btn btn-sm btn-primary">
@@ -173,7 +229,7 @@ export default function Portfolio() {
                     <h3 className="portfolio-title">{item.title}</h3>
                     <p className="portfolio-description">{item.description}</p>
                     <div className="portfolio-tags">
-                      {item.tags.map((tag, i) => (
+                      {(item.tags || [item.service || 'Creative Work']).map((tag, i) => (
                         <span key={i} className="portfolio-tag">{tag}</span>
                       ))}
                     </div>

@@ -51,8 +51,16 @@
    ============================================ */
 .services-full-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--space-xl);
+}
+
+.services-full-grid > .service-full-card {
+  grid-column: span 2;
+}
+
+.services-full-grid > .service-full-card:nth-child(4):nth-last-child(2) {
+  grid-column: 2 / span 2;
 }
 
 .service-full-card {
@@ -165,9 +173,84 @@
   line-height: 1.6;
 }
 
+/* Standalone Packages & Cart Banner Section */
+.services-packages-banner-section {
+  padding: var(--space-3xl) 0;
+}
+
+.services-packages-banner {
+  position: relative;
+  overflow: hidden;
+  padding: 3.5rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(168, 85, 247, 0.25);
+  background: linear-gradient(135deg, rgba(20, 15, 35, 0.95), rgba(10, 15, 30, 0.95));
+  text-align: center;
+}
+
+.packages-banner-glow {
+  position: absolute;
+  top: -50%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.2) 0%, transparent 70%);
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.packages-banner-content {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.banner-title {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 1.25rem 0 0.85rem;
+  line-height: 1.2;
+}
+
+.banner-desc {
+  font-size: 1rem;
+  color: #94a3b8;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+
+.banner-buttons {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .services-packages-banner {
+    padding: 2rem 1.5rem;
+  }
+  .banner-title {
+    font-size: 1.65rem;
+  }
+}
+
 @media (max-width: 1024px) {
   .services-full-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .services-full-grid > .service-full-card:nth-child(4):nth-last-child(2) {
+    grid-column: span 2;
+  }
+  .services-full-grid > .service-full-card:last-child {
+    grid-column: 2 / span 2;
   }
   .process-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -176,7 +259,13 @@
 
 @media (max-width: 640px) {
   .services-full-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .services-full-grid > .service-full-card {
+    grid-column: span 2;
+  }
+  .services-full-grid > .service-full-card:last-child {
+    grid-column: span 2;
   }
   .process-grid {
     grid-template-columns: 1fr;

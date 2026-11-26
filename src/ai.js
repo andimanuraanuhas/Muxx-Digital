@@ -10,7 +10,7 @@ Our services:
 2. Video Editing: Commercial ads, YouTube edits, cinematic reels, color grading, sound design.
 3. Web Development: Custom responsive web applications, modern UI/UX, React, Vite, Node, e-commerce.
 4. UI/UX Design: Figma prototypes, wireframing, mobile app design, design systems.
-5. Photography & Videography: Studio and on-location shoots (Coming soon!).
+5. Videography: Cinematic commercial video production, brand stories, and drone shoots (Available soon!).
 
 Tone: Friendly, professional, confident, modern, helpful.
 Respond succinctly in clean markdown.
@@ -78,7 +78,7 @@ I've analyzed your workflow. Your design turnaround average is **2.4 days**, and
     return `Our project pricing is tailored to your scope! Graphic design packages start from $150, video editing from $200, and custom web development from $500. You can submit your requirements on our [Contact page](/contact) for a free custom quotation!`;
   }
   if (lower.includes("service") || lower.includes("wada") || lower.includes("offer")) {
-    return `At **Muxx Digital**, we offer 5 core creative services:\n- 🎨 **Graphic Design & Branding**\n- 🎬 **Video Editing & Motion Graphics**\n- 💻 **Web Development & Apps**\n- 🖌️ **UI/UX Design**\n- 📸 **Photography & Videography** *(Launching soon!)*\n\nWhich service are you interested in?`;
+    return `At **Muxx Digital**, we offer 5 core creative services:\n- 🎨 **Graphic Design & Branding**\n- 🎬 **Video Editing & Motion Graphics**\n- 💻 **Web Development & Apps**\n- 🖌️ **UI/UX Design**\n- 🎥 **Videography** *(Launching soon!)*\n\nWhich service are you interested in?`;
   }
   if (lower.includes("contact") || lower.includes("hire") || lower.includes("reach") || lower.includes("whatsapp")) {
     return `You can easily reach us via email at **hello@muxxdigital.com** or call/WhatsApp at **+94 77 123 4567**. You can also fill out the form on our [Contact Page](/contact) to receive a fast reply!`;

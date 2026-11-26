@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import {
-  Palette, Video, Code, PenTool, Camera, Sparkles, CheckCircle,
+  Palette, Video, Code, PenTool, Sparkles, CheckCircle,
   ArrowRight, Layout, Layers, Smartphone, Globe, Film, Image as ImageIcon
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -40,13 +40,13 @@ const services = [
     badge: 'Creative',
   },
   {
-    icon: <Camera size={32} />,
-    title: 'Photography & Videography',
-    description: 'Capturing moments and creating stunning visual content for your brand. Professional shoots that tell your brand\'s story visually.',
-    features: ['Product Photography', 'Event Coverage', 'Brand Shoots', 'Aerial/Drone', 'Corporate Videos', 'Content Creation'],
-    color: 'orange',
+    icon: <Film size={32} />,
+    title: 'Videography',
+    description: 'Cinematic video production that tells your story dynamically. From creative direction and on-set shooting to cinematic drone capture.',
+    features: ['Commercial Shoots', 'Brand Stories & Promos', 'Event Aftermovies', 'Social Reels & Shorts', 'Aerial & Drone Footage', 'On-Location Directing'],
+    color: 'cyan',
     comingSoon: true,
-    badge: 'Coming Soon',
+    badge: 'Available Soon',
   },
 ];
 
@@ -124,13 +124,51 @@ export default function Services() {
                   ))}
                 </ul>
                 {!service.comingSoon && (
-                  <Link to="/contact" className="btn btn-outline service-cta-btn">
-                    Get Started <ArrowRight size={16} />
-                  </Link>
+                  <div className="service-card-action-btns">
+                    <Link to="/pricing" className="btn btn-outline btn-sm service-cta-btn">
+                      View Pricing & Rates <ArrowRight size={15} />
+                    </Link>
+                  </div>
                 )}
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Standalone Packages & Cart Banner */}
+      <section className="services-packages-banner-section">
+        <div className="container">
+          <motion.div
+            className="services-packages-banner glass-card"
+            initial={{ opacity: 0, y: 25 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          >
+            <div className="packages-banner-glow"></div>
+            <div className="packages-banner-content">
+              <div className="section-badge">
+                <Sparkles size={14} />
+                Dedicated Packages & Individual Services
+              </div>
+              <h2 className="banner-title">
+                Explore Our Monthly <span className="highlight">Teacher Packages</span> & Individual Rates
+              </h2>
+              <p className="banner-desc">
+                Choose one package or service to start a request. If you want to discuss your brief or get a custom quote first, our team is ready to talk.
+              </p>
+              <div className="banner-buttons">
+                <Link to="/pricing" className="btn btn-primary btn-lg" id="services-explore-pricing">
+                  <span>View Pricing & Packages</span>
+                  <ArrowRight size={17} />
+                </Link>
+                <Link to="/contact" className="btn btn-secondary btn-lg">
+                  <span>Custom Quote</span>
+                </Link>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 

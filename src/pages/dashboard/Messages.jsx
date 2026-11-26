@@ -1,59 +1,36 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   MessageSquare, Mail, Phone, Calendar, Sparkles,
   Send, Check, Copy, Trash2, User, Clock
 } from 'lucide-react';
 import { askGemini } from '../../ai';
 import { useModal } from '../../context/ModalContext';
+import { getAllInquiries, deleteInquiry } from '../../services/inquiriesService';
 import './Messages.css';
-
-const INITIAL_MESSAGES = [
-  {
-    id: 1,
-    name: 'Kasun Lakshan',
-    email: 'kasun@apextech.lk',
-    phone: '+94 77 982 1234',
-    service: 'Web Development',
-    budget: '$1,000 - $5,000',
-    date: '2026-10-18',
-    message: 'Hello Muxx Digital! We need a modern, high-converting e-commerce web application with payment gateway integration for our clothing brand in Colombo. Please share your availability and quote.',
-    status: 'New'
-  },
-  {
-    id: 2,
-    name: 'Tharindu Dilshan',
-    email: 'tharindu@creativestudios.com',
-    phone: '+94 71 456 7890',
-    service: 'Video Editing',
-    budget: '$500 - $1,000',
-    date: '2026-10-17',
-    message: 'We are seeking an ongoing video editor for 8-10 YouTube reels and long-form tech reviews per month. We love your visual style!',
-    status: 'Replied'
-  },
-  {
-    id: 3,
-    name: 'Sara Miller',
-    email: 'sara@fintechglobal.co',
-    phone: '+1 415 555 2671',
-    service: 'UI/UX Design',
-    budget: '$5,000+',
-    date: '2026-10-16',
-    message: 'We require a complete mobile app Figma design system and wireframe prototype for our upcoming fintech wallet app.',
-    status: 'New'
-  }
-];
 
 export default function Messages() {
   const { confirm, toast } = useModal();
-  const [messages, setMessages] = useState(() => {
-    const saved = localStorage.getItem('muxx_messages');
-    return saved ? JSON.parse(saved) : INITIAL_MESSAGES;
-  });
+  const [messages, setMessages] = useState([]);
 
   const [selectedMessage, setSelectedMessage] = useState(messages[0] || null);
   const [aiDraft, setAiDraft] = useState('');
   const [isGeneratingAi, setIsGeneratingAi] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    async function fetchInquiries() {
+      try {
+        const live = await getAllInquiries();
+        if (live && live.length > 0) {
+          setMessages(live);
+          setSelectedMessage(prev => prev ? live.find(m => m.id === prev.id) || live[0] : live[0]);
+        }
+      } catch (err) {
+        console.warn('Inquiries sync warning:', err);
+      }
+    }
+    fetchInquiries();
+  }, []);
 
   const handleSelectMessage = (msg) => {
     setSelectedMessage(msg);
@@ -72,12 +49,16 @@ export default function Messages() {
 
     if (ok) {
       const remaining = messages.filter((m) => m.id !== id);
-      setMessages(remaining);
-      localStorage.setItem('muxx_messages', JSON.stringify(remaining));
-      if (selectedMessage?.id === id) {
-        setSelectedMessage(remaining[0] || null);
+      try {
+        await deleteInquiry(id);
+        setMessages(remaining);
+        if (selectedMessage?.id === id) {
+          setSelectedMessage(remaining[0] || null);
+        }
+        toast('Inquiry deleted successfully', 'success');
+      } catch (error) {
+        toast(`Could not delete inquiry: ${error.message}`, 'error');
       }
-      toast('Inquiry deleted successfully', 'success');
     }
   };
 

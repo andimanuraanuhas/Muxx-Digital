@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Lock, Mail, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import { Lock, Mail, ArrowRight, ShieldCheck, Sparkles, Download } from 'lucide-react';
+import loginImage from '../../assets/login-image.png';
 import './Login.css';
 
 export default function Login() {
@@ -10,30 +11,45 @@ export default function Login() {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
-  const { login, loginWithGoogle } = useAuth();
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const { loginAsAdmin, loginWithGoogleAsAdmin, authError, isAdmin, loading } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    document.title = 'Admin Sign In | Muxx Digital Admin';
+    return () => {
+      document.title = 'Muxx Digital | Creative Agency & Production House';
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!loading && isAdmin) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [isAdmin, loading, navigate]);
+
+  useEffect(() => {
+    if (authError) setError(authError);
+  }, [authError]);
+
+  useEffect(() => {
+    const handleInstallPrompt = (event) => {
+      event.preventDefault();
+      setInstallPrompt(event);
+    };
+    window.addEventListener('beforeinstallprompt', handleInstallPrompt);
+    return () => window.removeEventListener('beforeinstallprompt', handleInstallPrompt);
+  }, []);
 
   const formatAuthError = (err) => {
     if (!err) return 'Authentication failed. Please check your credentials.';
-    if (err.includes('auth/invalid-credential')) {
-      return 'Invalid email or password. If you haven\'t created this user yet, add them in Firebase Console -> Authentication -> Users.';
+    if (err.toLowerCase().includes('invalid login credentials')) {
+      return 'Invalid email or password.';
     }
-    if (err.includes('auth/user-not-found')) {
-      return 'No user found with this email in Firebase. Add this user in Firebase Console -> Authentication -> Users.';
+    if (err.toLowerCase().includes('email not confirmed')) {
+      return 'Verify your email before signing in.';
     }
-    if (err.includes('auth/wrong-password')) {
-      return 'Incorrect password. Please try again.';
-    }
-    if (err.includes('auth/operation-not-allowed')) {
-      return 'Sign-in method is not enabled. Please enable Email/Password (or Google) in Firebase Console -> Authentication -> Sign-in method.';
-    }
-    if (err.includes('auth/api-key-not-valid')) {
-      return 'Firebase API key is invalid or not loaded. Please restart the dev server (Ctrl+C and npm run dev) and refresh the page.';
-    }
-    if (err.includes('auth/popup-closed-by-user')) {
-      return 'Google sign-in popup was closed before completing.';
-    }
-    return `Firebase Error: ${err}`;
+    return `Sign-in failed: ${err}`;
   };
 
   const handleLogin = async (e) => {
@@ -41,13 +57,15 @@ export default function Login() {
     setError('');
     setIsSubmitting(true);
 
-    const res = await login(email, password);
+    const res = await loginAsAdmin(email, password);
     setIsSubmitting(false);
 
     if (res.success) {
       navigate('/dashboard');
     } else {
-      setError(formatAuthError(res.error));
+      setError(res.code === 'auth/admin-access-denied'
+        ? res.error
+        : formatAuthError(res.error));
     }
   };
 
@@ -55,36 +73,60 @@ export default function Login() {
     setError('');
     setIsGoogleSubmitting(true);
 
-    const res = await loginWithGoogle();
+    const res = await loginWithGoogleAsAdmin();
     setIsGoogleSubmitting(false);
 
     if (res.success) {
       navigate('/dashboard');
     } else {
-      setError(formatAuthError(res.error));
+      setError(res.code === 'auth/admin-access-denied'
+        ? res.error
+        : formatAuthError(res.error));
     }
+  };
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
   };
 
   // Demo login bypass for immediate testing
   const handleDemoLogin = () => {
+    if (!import.meta.env.DEV) return;
     localStorage.setItem('muxx_demo_admin', 'true');
     window.location.href = '/dashboard';
   };
 
   return (
     <div className="login-page">
-      <div className="login-bg">
-        <div className="glow-orb glow-orb-purple login-orb-1"></div>
-        <div className="glow-orb glow-orb-cyan login-orb-2"></div>
-      </div>
+      <div className="login-layout animate-fade-in-up">
+        <aside className="login-visual">
+          <img
+            src={loginImage}
+            alt="A person facing a neon-lit refrigerator in a convenience store"
+            className="login-visual-image"
+          />
+          <div className="login-visual-overlay">
+            <span className="login-visual-eyebrow">MUXX DIGITAL</span>
+            <p>Digital experiences, built to stand out.</p>
+          </div>
+        </aside>
 
-      <div className="login-card glass-card animate-fade-in-up">
+        <section className="login-panel">
+          <div className="login-content">
         {/* Brand */}
         <div className="login-brand">
           <Link to="/" className="login-logo-link" aria-label="Muxx Digital Home">
             <img src="/muxx-logo.png" alt="Muxx Digital Logo" className="login-logo-img" />
           </Link>
-          <p className="login-subtitle">Admin Management Portal</p>
+          <p className="login-subtitle">Muxx Digital Admin</p>
+        </div>
+
+        <div className="login-heading">
+          <h1>Welcome back</h1>
+          <p>Authorized administrators only. Client accounts should use the client sign-in.</p>
         </div>
 
         {error && (
@@ -143,6 +185,17 @@ export default function Login() {
           </button>
         </form>
 
+        <div className="admin-app-install">
+          {installPrompt ? (
+            <button type="button" className="admin-app-install-btn" onClick={handleInstallApp}>
+              <Download size={16} />
+              Install Admin Desktop App
+            </button>
+          ) : (
+            <p>Install this admin app from your browser menu for quick desktop access.</p>
+          )}
+        </div>
+
         <div className="login-divider">
           <span>OR SIGN IN WITH</span>
         </div>
@@ -170,22 +223,28 @@ export default function Login() {
           )}
         </button>
 
-        <div className="login-divider">
-          <span>OR TEST INSTANTLY</span>
-        </div>
+        {import.meta.env.DEV && (
+          <>
+            <div className="login-divider">
+              <span>OR TEST INSTANTLY</span>
+            </div>
 
-        {/* Demo Fast Login for Instant Testing */}
-        <button
-          type="button"
-          onClick={handleDemoLogin}
-          className="btn btn-secondary demo-login-btn"
-          id="demo-admin-login-btn"
-        >
-          <Sparkles size={16} color="#c084fc" />
-          <span>Launch Demo Admin Mode</span>
-        </button>
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              className="btn btn-secondary demo-login-btn"
+              id="demo-admin-login-btn"
+            >
+              <Sparkles size={16} color="#c084fc" />
+              <span>Launch Demo Admin Mode</span>
+            </button>
+          </>
+        )}
 
         <div className="login-footer">
+          <Link to="/account?mode=login" className="back-to-site">
+            Client sign-in
+          </Link>
           <Link to="/" className="back-to-site">
             ← Back to Public Website
           </Link>
@@ -194,6 +253,8 @@ export default function Login() {
             <span>256-bit Encrypted Management</span>
           </div>
         </div>
+          </div>
+        </section>
       </div>
     </div>
   );

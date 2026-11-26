@@ -1,0 +1,219 @@
+/* ============================================
+   ADMIN BRAND LOGOS MANAGEMENT STYLES
+   ============================================ */
+
+.admin-brands-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.brands-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.brands-title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.brands-subtitle {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+/* Grid */
+.brands-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-lg);
+}
+
+.brand-card {
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+}
+
+/* Logo display canvas */
+.brand-logo-display {
+  width: 100%;
+  height: 90px;
+  background: rgba(10, 10, 24, 0.7);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border: 1px dashed rgba(148, 163, 184, 0.15);
+  overflow: hidden;
+}
+
+.brand-logo-img-render {
+  max-width: 100%;
+  max-height: 56px;
+  object-fit: contain;
+  filter: brightness(0.95) contrast(1.05);
+}
+
+.brand-logo-clean-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  border-radius: var(--radius-full);
+}
+
+.brand-logo-glyph {
+  font-size: 14px;
+}
+
+.brand-logo-wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: #f1f5f9;
+}
+
+/* Card Info Row */
+.brand-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-card-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.brand-card-status {
+  font-size: 11px;
+  color: var(--accent-green);
+  display: block;
+  margin-top: 2px;
+}
+
+.brand-actions-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.brand-toggle-btn.active {
+  background: rgba(52, 211, 153, 0.12);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+}
+
+.brand-toggle-btn.inactive {
+  background: rgba(148, 163, 184, 0.1);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.brand-delete-btn {
+  color: var(--text-muted);
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.brand-delete-btn:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+}
+
+/* Modal Logo Upload */
+.logo-upload-dropzone {
+  position: relative;
+  border: 2px dashed rgba(168, 85, 247, 0.35);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  background: rgba(26, 26, 62, 0.3);
+}
+
+.logo-upload-dropzone:hover {
+  border-color: rgba(168, 85, 247, 0.7);
+  background: rgba(26, 26, 62, 0.5);
+}
+
+.file-hidden-input {
+  display: none;
+}
+
+.upload-dropzone-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #f1f5f9;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.upload-icon {
+  color: var(--primary-400);
+}
+
+.upload-dropzone-label small {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.color-picker-input {
+  height: 42px;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.brand-preview-box {
+  margin-top: 1rem;
+}
+
+.brand-preview-canvas {
+  width: 100%;
+  height: 75px;
+  background: rgba(10, 10, 24, 0.85);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  margin-top: 6px;
+}
+
+.preview-img {
+  max-width: 160px;
+  max-height: 48px;
+  object-fit: contain;
+}

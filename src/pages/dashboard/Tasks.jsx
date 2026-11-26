@@ -4,59 +4,14 @@ import {
   Calendar, AlertCircle, X, Check
 } from 'lucide-react';
 import { useModal } from '../../context/ModalContext';
+import { createRecord, deleteRecord, listRecords, updateRecord } from '../../services/supabaseRecords';
 import './Tasks.css';
-
-const INITIAL_TASKS = [
-  {
-    id: 1,
-    title: 'Export 4K final master cut for Velvet Streetwear Ad',
-    category: 'Video Editing',
-    priority: 'High',
-    column: 'In Progress',
-    dueDate: '2026-10-21'
-  },
-  {
-    id: 2,
-    title: 'Design 5 social media banner variations in 1080x1350',
-    category: 'Graphic Design',
-    priority: 'Medium',
-    column: 'To Do',
-    dueDate: '2026-10-23'
-  },
-  {
-    id: 3,
-    title: 'Integrate PayHere / Stripe checkout API into React Store',
-    category: 'Web Development',
-    priority: 'High',
-    column: 'In Progress',
-    dueDate: '2026-10-25'
-  },
-  {
-    id: 4,
-    title: 'Client feedback review: revise color palette on logo vector',
-    category: 'Graphic Design',
-    priority: 'Low',
-    column: 'In Review',
-    dueDate: '2026-10-22'
-  },
-  {
-    id: 5,
-    title: 'Wireframe mobile checkout flow in Figma',
-    category: 'UI/UX Design',
-    priority: 'Medium',
-    column: 'Done',
-    dueDate: '2026-10-18'
-  }
-];
 
 const COLUMNS = ['To Do', 'In Progress', 'In Review', 'Done'];
 
 export default function Tasks() {
   const { confirm, toast } = useModal();
-  const [tasks, setTasks] = useState(() => {
-    const saved = localStorage.getItem('muxx_tasks');
-    return saved ? JSON.parse(saved) : INITIAL_TASKS;
-  });
+  const [tasks, setTasks] = useState([]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newTask, setNewTask] = useState({
@@ -68,37 +23,57 @@ export default function Tasks() {
   });
 
   useEffect(() => {
-    localStorage.setItem('muxx_tasks', JSON.stringify(tasks));
-  }, [tasks]);
+    let active = true;
+    listRecords('tasks')
+      .then((records) => {
+        if (active) setTasks(records);
+      })
+      .catch((error) => {
+        console.error('Could not load tasks:', error);
+        toast('Could not load tasks from the backend.', 'error');
+      });
+    return () => {
+      active = false;
+    };
+  }, [toast]);
 
-  const handleAddTask = (e) => {
+  const handleAddTask = async (e) => {
     e.preventDefault();
     if (!newTask.title.trim()) return;
 
-    setTasks([...tasks, { ...newTask, id: Date.now() }]);
-    setIsModalOpen(false);
-    toast('Task added to production board!', 'success');
-    setNewTask({
-      title: '',
-      category: 'Graphic Design',
-      priority: 'Medium',
-      column: 'To Do',
-      dueDate: ''
-    });
+    try {
+      const savedTask = await createRecord('tasks', newTask);
+      setTasks((current) => [...current, savedTask]);
+      setIsModalOpen(false);
+      toast('Task added to production board!', 'success');
+      setNewTask({
+        title: '',
+        category: 'Graphic Design',
+        priority: 'Medium',
+        column: 'To Do',
+        dueDate: ''
+      });
+    } catch (error) {
+      toast(`Could not save task: ${error.message}`, 'error');
+    }
   };
 
-  const handleMoveTask = (id, direction) => {
-    setTasks(
-      tasks.map((t) => {
-        if (t.id !== id) return t;
-        const currentIdx = COLUMNS.indexOf(t.column);
-        const nextIdx = currentIdx + direction;
-        if (nextIdx >= 0 && nextIdx < COLUMNS.length) {
-          return { ...t, column: COLUMNS[nextIdx] };
-        }
-        return t;
-      })
-    );
+  const handleMoveTask = async (id, direction) => {
+    const task = tasks.find((item) => item.id === id);
+    if (!task) return;
+    const currentIdx = COLUMNS.indexOf(task.column);
+    const nextIdx = currentIdx + direction;
+    if (nextIdx < 0 || nextIdx >= COLUMNS.length) return;
+
+    const column = COLUMNS[nextIdx];
+    try {
+      await updateRecord('tasks', id, { column });
+      setTasks((current) => current.map((item) => (
+        item.id === id ? { ...item, column } : item
+      )));
+    } catch (error) {
+      toast(`Could not move task: ${error.message}`, 'error');
+    }
   };
 
   const handleDeleteTask = async (id, taskTitle = 'this task') => {
@@ -111,8 +86,13 @@ export default function Tasks() {
     });
 
     if (ok) {
-      setTasks((prev) => prev.filter((t) => t.id !== id));
-      toast('Task deleted', 'success');
+      try {
+        await deleteRecord('tasks', id);
+        setTasks((prev) => prev.filter((t) => t.id !== id));
+        toast('Task deleted', 'success');
+      } catch (error) {
+        toast(`Could not delete task: ${error.message}`, 'error');
+      }
     }
   };
 
@@ -264,7 +244,7 @@ export default function Tasks() {
                     <option value="Video Editing">Video Editing</option>
                     <option value="Web Development">Web Development</option>
                     <option value="UI/UX Design">UI/UX Design</option>
-                    <option value="Photography">Photography</option>
+                    <option value="Videography">Videography</option>
                   </select>
                 </div>
                 <div className="input-group">

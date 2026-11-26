@@ -1,75 +1,25 @@
 import { useState, useEffect } from 'react';
 import {
   FolderKanban, Plus, Search, Filter, Clock, CheckCircle,
-  MoreVertical, Trash2, Edit3, X, User, DollarSign, Calendar
+  MoreVertical, Trash2, Edit3, X, User, DollarSign, Calendar,
+  Globe, Eye, EyeOff
 } from 'lucide-react';
 import { useModal } from '../../context/ModalContext';
+import { 
+  getAllProjects, 
+  createProject, 
+  updateProject, 
+  deleteProject as removeProjectService,
+  subscribeToProjects,
+  getInitialCachedProjects,
+  DEFAULT_PROJECTS 
+} from '../../services/projectsService';
 import './Projects.css';
-
-const INITIAL_PROJECTS = [
-  {
-    id: 1,
-    title: 'Brand Identity & Guidelines 2026',
-    client: 'Apex Tech Inc.',
-    service: 'Graphic Design',
-    status: 'In Progress',
-    budget: '$850',
-    deadline: '2026-10-24',
-    progress: 65,
-    description: 'Complete visual identity overhaul, logo kit, typography scale and packaging vectors.'
-  },
-  {
-    id: 2,
-    title: 'Autumn Collection Commercial Ad',
-    client: 'Velvet Streetwear',
-    service: 'Video Editing',
-    status: 'Review',
-    budget: '$1,200',
-    deadline: '2026-10-22',
-    progress: 90,
-    description: '60s cinematic ad cut, high-energy beat sync, color grading, sound design.'
-  },
-  {
-    id: 3,
-    title: 'E-Commerce React Web App',
-    client: 'CloudFlow Lanka',
-    service: 'Web Development',
-    status: 'In Progress',
-    budget: '$2,400',
-    deadline: '2026-11-05',
-    progress: 40,
-    description: 'Custom React online store with cart, payment gateway integration and fast CDN.'
-  },
-  {
-    id: 4,
-    title: 'Fitness Tracking iOS App UI/UX',
-    client: 'Pulse Gym',
-    service: 'UI/UX Design',
-    status: 'New',
-    budget: '$950',
-    deadline: '2026-10-30',
-    progress: 10,
-    description: 'Figma wireframes, high-fidelity prototypes, workout logger screen flows.'
-  },
-  {
-    id: 5,
-    title: 'Beverage Product Studio Photography',
-    client: 'Oasis Luxury Refreshment',
-    service: 'Photography',
-    status: 'Completed',
-    budget: '$700',
-    deadline: '2026-10-15',
-    progress: 100,
-    description: '25 retouched studio product shots for catalog and Instagram promotional campaign.'
-  }
-];
 
 export default function Projects() {
   const { confirm, toast } = useModal();
-  const [projects, setProjects] = useState(() => {
-    const saved = localStorage.getItem('muxx_projects');
-    return saved ? JSON.parse(saved) : INITIAL_PROJECTS;
-  });
+  const [projects, setProjects] = useState(() => getInitialCachedProjects());
+  const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState('');
   const [selectedService, setSelectedService] = useState('All');
@@ -81,61 +31,103 @@ export default function Projects() {
     title: '',
     client: '',
     service: 'Graphic Design',
-    status: 'New',
+    status: 'In Progress',
     budget: '$500',
     deadline: '',
-    progress: 0,
-    description: ''
+    progress: 50,
+    description: '',
+    mediaUrl: '',
+    thumbnailUrl: '',
+    publishedToPortfolio: true
   });
 
-  useEffect(() => {
-    localStorage.setItem('muxx_projects', JSON.stringify(projects));
-  }, [projects]);
+  const loadAll = async () => {
+    try {
+      setLoading(true);
+      const data = await getAllProjects();
+      setProjects(data || DEFAULT_PROJECTS);
+    } catch (err) {
+      console.warn('Failed to load projects:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const handleCreateProject = (e) => {
+  useEffect(() => {
+    loadAll();
+    const unsubscribe = subscribeToProjects((updatedProjects) => {
+      if (Array.isArray(updatedProjects)) {
+        setProjects(updatedProjects);
+        setLoading(false);
+      }
+    });
+    return () => {
+      if (typeof unsubscribe === 'function') unsubscribe();
+    };
+  }, []);
+
+  const handleCreateProject = async (e) => {
     e.preventDefault();
     if (!newProject.title.trim()) return;
 
-    const created = {
-      ...newProject,
-      id: Date.now(),
-      progress: Number(newProject.progress) || 0
-    };
-
-    setProjects([created, ...projects]);
-    setIsModalOpen(false);
-    toast('New project created successfully!', 'success');
-    setNewProject({
-      title: '',
-      client: '',
-      service: 'Graphic Design',
-      status: 'New',
-      budget: '$500',
-      deadline: '',
-      progress: 0,
-      description: ''
-    });
+    try {
+      const created = await createProject({
+        ...newProject,
+        progress: Number(newProject.progress) || 0
+      });
+      setProjects(prev => [created, ...prev]);
+      setIsModalOpen(false);
+      toast('New project created and published successfully!', 'success');
+      setNewProject({
+        title: '',
+        client: '',
+        service: 'Graphic Design',
+        status: 'In Progress',
+        budget: '$500',
+        deadline: '',
+        progress: 50,
+        description: '',
+        mediaUrl: '',
+        thumbnailUrl: '',
+        publishedToPortfolio: true
+      });
+    } catch (err) {
+      toast('Failed to create project: ' + err.message, 'error');
+    }
   };
 
-  const handleStatusChange = (id, newStatus) => {
-    setProjects(
-      projects.map((p) =>
-        p.id === id
-          ? {
-              ...p,
-              status: newStatus,
-              progress: newStatus === 'Completed' ? 100 : p.progress
-            }
-          : p
+  const handleStatusChange = async (id, newStatus) => {
+    const updates = {
+      status: newStatus,
+      progress: newStatus === 'Completed' ? 100 : undefined
+    };
+    setProjects(prev =>
+      prev.map(p =>
+        p.id === id ? { ...p, status: newStatus, progress: newStatus === 'Completed' ? 100 : p.progress } : p
       )
     );
+    await updateProject(id, updates);
     toast(`Project status updated to ${newStatus}`, 'info');
+  };
+
+  const handleTogglePublish = async (id, currentPublished) => {
+    const nextState = !currentPublished;
+    setProjects(prev =>
+      prev.map(p => (p.id === id ? { ...p, publishedToPortfolio: nextState } : p))
+    );
+    await updateProject(id, { publishedToPortfolio: nextState });
+    toast(
+      nextState
+        ? 'Project published to public Portfolio page!'
+        : 'Project hidden from public Portfolio.',
+      nextState ? 'success' : 'info'
+    );
   };
 
   const handleDeleteProject = async (id, projectTitle = 'this project') => {
     const ok = await confirm({
       title: 'Delete Project?',
-      message: `Are you sure you want to delete "${projectTitle}" from the system? This action cannot be undone.`,
+      message: `Are you sure you want to delete "${projectTitle}" from the system and website portfolio? This action cannot be undone.`,
       confirmText: 'Delete Project',
       cancelText: 'Keep Project',
       variant: 'danger',
@@ -143,6 +135,7 @@ export default function Projects() {
 
     if (ok) {
       setProjects((prev) => prev.filter((p) => p.id !== id));
+      await removeProjectService(id);
       toast('Project deleted successfully', 'success');
     }
   };
@@ -202,7 +195,7 @@ export default function Projects() {
             <option value="Video Editing">Video Editing</option>
             <option value="Web Development">Web Development</option>
             <option value="UI/UX Design">UI/UX Design</option>
-            <option value="Photography">Photography</option>
+            <option value="Videography">Videography</option>
           </select>
 
           <select
@@ -226,6 +219,17 @@ export default function Projects() {
             <div className="card-top-row">
               <span className="category-pill">{p.service}</span>
               <div className="status-selector-wrap">
+                {/* Publish to Website Portfolio toggle */}
+                <button
+                  type="button"
+                  className={`publish-toggle-btn ${p.publishedToPortfolio !== false ? 'published' : 'draft'}`}
+                  onClick={() => handleTogglePublish(p.id, p.publishedToPortfolio !== false)}
+                  title={p.publishedToPortfolio !== false ? 'Published on Website Portfolio (Click to Hide)' : 'Hidden from Website Portfolio (Click to Publish)'}
+                >
+                  <Globe size={13} />
+                  <span>{p.publishedToPortfolio !== false ? 'Published' : 'Hidden'}</span>
+                </button>
+
                 <select
                   value={p.status}
                   onChange={(e) => handleStatusChange(p.id, e.target.value)}
@@ -354,9 +358,23 @@ export default function Projects() {
                     <option value="Video Editing">Video Editing</option>
                     <option value="Web Development">Web Development</option>
                     <option value="UI/UX Design">UI/UX Design</option>
-                    <option value="Photography">Photography</option>
+                    <option value="Videography">Videography</option>
                   </select>
                 </div>
+              </div>
+
+              <div className="input-group checkbox-group" style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '4px 0' }}>
+                <input
+                  type="checkbox"
+                  id="published-to-portfolio-checkbox"
+                  checked={newProject.publishedToPortfolio !== false}
+                  onChange={(e) => setNewProject({ ...newProject, publishedToPortfolio: e.target.checked })}
+                  style={{ width: '16px', height: '16px', accentColor: '#9333ea', cursor: 'pointer' }}
+                />
+                <label htmlFor="published-to-portfolio-checkbox" style={{ fontSize: '13px', color: '#f1f5f9', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <Globe size={14} color="#34d399" />
+                  <span>Publish to public website portfolio automatically</span>
+                </label>
               </div>
 
               <div className="form-row">
@@ -398,6 +416,35 @@ export default function Projects() {
                   }
                 />
               </div>
+
+              {newProject.service === 'Video Editing' || newProject.service === 'Videography' ? (
+                <>
+                  <div className="input-group">
+                    <label className="input-label">Portfolio Video Link</label>
+                    <input
+                      type="url"
+                      className="input-field"
+                      placeholder="YouTube, Vimeo, Instagram, Facebook or direct MP4 link"
+                      value={newProject.mediaUrl}
+                      onChange={(e) =>
+                        setNewProject({ ...newProject, mediaUrl: e.target.value.trim() })
+                      }
+                    />
+                  </div>
+                  <div className="input-group">
+                    <label className="input-label">Thumbnail / Cover Image URL (optional)</label>
+                    <input
+                      type="url"
+                      className="input-field"
+                      placeholder="https://..."
+                      value={newProject.thumbnailUrl}
+                      onChange={(e) =>
+                        setNewProject({ ...newProject, thumbnailUrl: e.target.value.trim() })
+                      }
+                    />
+                  </div>
+                </>
+              ) : null}
 
               <div className="input-group">
                 <label className="input-label">Project Scope / Notes</label>

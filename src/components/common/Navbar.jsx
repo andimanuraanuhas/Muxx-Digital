@@ -1,17 +1,20 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, UserRound } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import './Navbar.css';
 
 const navLinks = [
   { path: '/', label: 'Home' },
   { path: '/services', label: 'Services' },
+  { path: '/pricing', label: 'Pricing & Packages' },
   { path: '/portfolio', label: 'Portfolio' },
   { path: '/about', label: 'About' },
   { path: '/contact', label: 'Contact' },
 ];
 
 export default function Navbar() {
+  const { isAuthenticated, isAdmin } = useAuth();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const location = useLocation();
@@ -28,11 +31,16 @@ export default function Navbar() {
     setIsMobileOpen(false);
   }, [location]);
 
+  const handleNavClick = () => {
+    setIsMobileOpen(false);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  };
+
   return (
     <nav className={`navbar ${isScrolled ? 'navbar-scrolled' : ''}`} id="main-navbar">
       <div className="navbar-container container">
         {/* Logo */}
-        <Link to="/" className="navbar-logo" id="navbar-logo" aria-label="Muxx Digital Home">
+        <Link to="/" className="navbar-logo" id="navbar-logo" aria-label="Muxx Digital Home" onClick={handleNavClick}>
           <img src="/muxx-logo.png" alt="Muxx Digital Logo" className="brand-logo-img" />
         </Link>
 
@@ -44,6 +52,7 @@ export default function Navbar() {
               to={link.path}
               className={`nav-link ${location.pathname === link.path ? 'nav-link-active' : ''}`}
               id={`nav-link-${link.label.toLowerCase()}`}
+              onClick={handleNavClick}
             >
               {link.label}
               {location.pathname === link.path && <span className="nav-link-indicator"></span>}
@@ -51,11 +60,29 @@ export default function Navbar() {
           ))}
         </div>
 
-        {/* CTA + Mobile Toggle */}
+        {/* Account Actions & Mobile Toggle */}
         <div className="navbar-actions">
-          <Link to="/contact" className="btn btn-primary btn-sm navbar-cta" id="navbar-cta">
-            Get a Quote
-          </Link>
+          {isAuthenticated ? (
+            <Link
+              to="/account"
+              className="btn btn-secondary btn-sm navbar-account"
+              onClick={handleNavClick}
+              aria-label="Your account"
+            >
+              <UserRound size={17} />
+              <span>Account</span>
+            </Link>
+          ) : (
+            <div className="navbar-auth-actions">
+              <Link to="/account?mode=login" className="btn btn-ghost btn-sm navbar-login" onClick={handleNavClick}>
+                Login
+              </Link>
+              <Link to="/account?mode=register" className="btn btn-primary btn-sm navbar-register" onClick={handleNavClick}>
+                Register
+              </Link>
+            </div>
+          )}
+
           <button
             className="navbar-toggle"
             onClick={() => setIsMobileOpen(!isMobileOpen)}
@@ -76,13 +103,29 @@ export default function Navbar() {
               to={link.path}
               className={`mobile-link ${location.pathname === link.path ? 'mobile-link-active' : ''}`}
               id={`mobile-link-${link.label.toLowerCase()}`}
+              onClick={handleNavClick}
             >
               {link.label}
             </Link>
           ))}
-          <Link to="/contact" className="btn btn-primary mobile-cta" id="mobile-cta">
-            Get a Quote
-          </Link>
+          {isAuthenticated ? (
+            <Link
+              to={isAdmin ? '/dashboard' : '/client-dashboard'}
+              className="mobile-link"
+              onClick={handleNavClick}
+            >
+              {isAdmin ? 'Admin Dashboard' : 'Client Dashboard'}
+            </Link>
+          ) : (
+            <>
+              <Link to="/account?mode=login" className="mobile-link" onClick={handleNavClick}>
+                Login
+              </Link>
+              <Link to="/account?mode=register" className="mobile-link" onClick={handleNavClick}>
+                Register
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </nav>

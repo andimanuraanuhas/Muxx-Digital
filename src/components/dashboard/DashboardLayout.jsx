@@ -1,28 +1,68 @@
-import { useState } from 'react';
-import { Outlet, NavLink, Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Outlet, NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { getAllInquiries } from '../../services/inquiriesService';
+import { getAllPackageOrders } from '../../services/packagesService';
 import {
   LayoutDashboard, FolderKanban, Users, CheckSquare,
-  MessageSquare, Globe, LogOut, Menu, X, Bot, Bell
+  MessageSquare, MessageCircle, Globe, LogOut, Menu, X, Bot, Bell, Star, Award, Package, CreditCard
 } from 'lucide-react';
 import './DashboardLayout.css';
 
 export default function DashboardLayout() {
   const { userProfile, logout } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const section = location.pathname.split('/').filter(Boolean).pop();
+    const title = section === 'dashboard'
+      ? 'Overview'
+      : section.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+    document.title = `${title} | Muxx Digital Admin`;
+  }, [location.pathname]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.allSettled([getAllInquiries(), getAllPackageOrders()])
+      .then(([inqRes, ordRes]) => {
+        if (!active) return;
+        const newInquiries = inqRes.status === 'fulfilled'
+          ? (inqRes.value || []).filter((i) => !i.status || i.status === 'New').length
+          : 0;
+        const pendingOrders = ordRes.status === 'fulfilled'
+          ? (ordRes.value || []).filter(
+            (o) =>
+              o.advancePaymentStatus === 'Pending Verification'
+              || o.balancePaymentStatus === 'Pending Verification'
+              || o.revisionStatus === 'Requested',
+          ).length
+          : 0;
+        setUnreadCount(newInquiries + pendingOrders);
+      });
+    return () => {
+      active = false;
+    };
+  }, [location.pathname]);
 
   const handleLogout = async () => {
     await logout();
-    navigate('/login');
+    navigate('/admin/login');
   };
 
   const navItems = [
     { to: '/dashboard', label: 'Overview', icon: <LayoutDashboard size={18} />, end: true },
+    { to: '/dashboard/orders', label: 'Orders & Payments', icon: <CreditCard size={18} /> },
+    { to: '/dashboard/packages', label: 'Packages & Rates', icon: <Package size={18} /> },
     { to: '/dashboard/projects', label: 'Projects', icon: <FolderKanban size={18} /> },
     { to: '/dashboard/clients', label: 'Clients', icon: <Users size={18} /> },
     { to: '/dashboard/tasks', label: 'Tasks & Board', icon: <CheckSquare size={18} /> },
     { to: '/dashboard/messages', label: 'Client Inquiries', icon: <MessageSquare size={18} /> },
+    { to: '/dashboard/client-chats', label: 'Client Chats', icon: <MessageCircle size={18} /> },
+    { to: '/dashboard/reviews', label: 'Client Reviews', icon: <Star size={18} /> },
+    { to: '/dashboard/brands', label: 'Brand Logos', icon: <Award size={18} /> },
   ];
 
   return (
@@ -110,9 +150,9 @@ export default function DashboardLayout() {
           </div>
 
           <div className="topbar-right">
-            <Link to="/dashboard/messages" className="topbar-icon-btn" title="New Inquiries">
+            <Link to="/dashboard/messages" className="topbar-icon-btn" title="Notifications & Inquiries">
               <Bell size={18} />
-              <span className="topbar-badge">3</span>
+              {unreadCount > 0 && <span className="topbar-badge">{unreadCount}</span>}
             </Link>
             <div className="topbar-admin-pill">
               <span className="status-dot status-active"></span>

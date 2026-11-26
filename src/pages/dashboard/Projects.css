@@ -110,6 +110,41 @@
 .select-orange { color: var(--accent-orange); border-color: rgba(251, 146, 60, 0.4); }
 .select-purple { color: var(--primary-400); border-color: rgba(168, 85, 247, 0.4); }
 
+.publish-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border: 1px solid transparent;
+}
+
+.publish-toggle-btn.published {
+  background: rgba(52, 211, 153, 0.12);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.publish-toggle-btn.published:hover {
+  background: rgba(52, 211, 153, 0.22);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.3);
+}
+
+.publish-toggle-btn.draft {
+  background: rgba(148, 163, 184, 0.1);
+  color: #94a3b8;
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+.publish-toggle-btn.draft:hover {
+  background: rgba(148, 163, 184, 0.18);
+  color: #f1f5f9;
+}
+
 .delete-project-btn {
   color: var(--text-muted);
   padding: 4px;

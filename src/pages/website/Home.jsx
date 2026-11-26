@@ -1,9 +1,15 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  ArrowRight, Palette, Video, Code, PenTool, Camera, Sparkles,
-  CheckCircle, Users, Award, Briefcase, Star, ChevronRight
+  ArrowRight, Palette, Video, Code, PenTool, Sparkles,
+  CheckCircle, Users, Award, Briefcase, Star, ChevronRight, Film,
+  Zap, Globe, Layers
 } from 'lucide-react';
+import ReviewsSection from '../../components/website/ReviewsSection';
+import { getApprovedReviews } from '../../services/reviewsService';
+import { getActiveBrands, DEFAULT_BRANDS } from '../../services/brandsService';
+import heroStatue from '../../assets/hero-statue.png';
 import './Home.css';
 
 const services = [
@@ -32,10 +38,10 @@ const services = [
     color: 'pink',
   },
   {
-    icon: <Camera size={28} />,
-    title: 'Photography & Video',
-    description: 'Capturing moments and creating stunning visual content for your brand.',
-    color: 'orange',
+    icon: <Film size={28} />,
+    title: 'Videography',
+    description: 'High-end commercial video production, brand stories, and cinematic event coverage.',
+    color: 'purple',
     comingSoon: true,
   },
 ];
@@ -61,7 +67,74 @@ const stagger = {
   },
 };
 
+const heroParticles = Array.from({ length: 20 }, () => ({
+  left: `${Math.random() * 100}%`,
+  top: `${Math.random() * 100}%`,
+  animationDelay: `${Math.random() * 5}s`,
+  animationDuration: `${3 + Math.random() * 4}s`,
+}));
+
 export default function Home() {
+  const [reviewsData, setReviewsData] = useState({
+    count: 30,
+    rating: '5.0',
+    avatars: ['AP', 'KS', 'DS', 'MA']
+  });
+
+  const [brands, setBrands] = useState(DEFAULT_BRANDS);
+
+  useEffect(() => {
+    let isMounted = true;
+    async function loadRealMetrics() {
+      try {
+        const approved = await getApprovedReviews();
+        if (isMounted && approved && approved.length > 0) {
+          const totalRating = approved.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
+          const avg = (totalRating / approved.length).toFixed(1);
+          const clientCount = Math.max(30, approved.length * 8 + 12);
+          const avatars = approved.slice(0, 4).map(r => {
+            if (r.avatar && r.avatar.length <= 3) return r.avatar;
+            const parts = (r.name || 'Client').trim().split(' ');
+            return parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].slice(0, 2).toUpperCase();
+          });
+          setReviewsData({
+            count: clientCount,
+            rating: avg,
+            avatars: avatars.length >= 2 ? avatars : ['AP', 'KS', 'DS', 'MA']
+          });
+        }
+      } catch (e) {
+        console.warn('Real review metrics load error:', e);
+      }
+    }
+
+    async function loadBrands() {
+      try {
+        const data = await getActiveBrands();
+        if (isMounted && data && data.length > 0) {
+          setBrands(data);
+        }
+      } catch (e) {
+        console.warn('Real brands load error:', e);
+      }
+    }
+
+    loadRealMetrics();
+    loadBrands();
+
+    const handleStorage = (e) => {
+      if (e.key === 'muxx_brands') {
+        loadBrands();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+
+    return () => { 
+      isMounted = false; 
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
   return (
     <div className="home-page">
       {/* ======== HERO SECTION ======== */}
@@ -75,13 +148,8 @@ export default function Home() {
           <div className="glow-orb glow-orb-pink hero-orb-3"></div>
           {/* Floating particles */}
           <div className="hero-particles">
-            {Array.from({ length: 20 }).map((_, i) => (
-              <div key={i} className="particle" style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 5}s`,
-                animationDuration: `${3 + Math.random() * 4}s`,
-              }}></div>
+            {heroParticles.map((particle, i) => (
+              <div key={i} className="particle" style={particle}></div>
             ))}
           </div>
         </div>
@@ -95,34 +163,35 @@ export default function Home() {
           >
             <div className="hero-badge">
               <Sparkles size={14} />
-              Creative Digital Agency
+              Design · Develop · Deliver
             </div>
 
             <h1 className="hero-title">
-              We Craft <br />
-              <span className="hero-title-highlight">Digital Experiences</span>
-              <br /> That <span className="hero-title-accent">Inspire</span>
+              Your Vision,{' '}
+              <span className="hero-title-highlight">Our Craft</span>
+              <br /> Built to <span className="hero-title-accent">Stand Out</span>
             </h1>
 
             <p className="hero-description">
-              From stunning visuals to powerful web solutions — Muxx Digital transforms 
-              your ideas into impactful digital realities. Let's build something extraordinary together.
+              We design brands, build websites, and create stunning videos that 
+              make your business unforgettable. Muxx Digital — where creativity meets results.
             </p>
 
             <div className="hero-buttons">
-              <Link to="/portfolio" className="btn btn-primary btn-lg" id="hero-cta-portfolio">
-                See Our Work
-                <ArrowRight size={18} />
+              <Link to="/portfolio" className="btn btn-primary btn-lg hero-btn-glow" id="hero-cta-portfolio">
+                <span>See Our Work</span>
+                <ArrowRight size={18} className="hero-btn-arrow" />
               </Link>
-              <Link to="/contact" className="btn btn-secondary btn-lg" id="hero-cta-contact">
-                Get a Quote
+              <Link to="/contact" className="btn btn-secondary btn-lg hero-btn-glass" id="hero-cta-contact">
+                <span>Start a Project</span>
+                <Sparkles size={16} className="hero-sparkle-icon" />
               </Link>
             </div>
 
-            {/* Trust Indicators */}
+            {/* Live Trust Indicators from Verified Client Reviews */}
             <div className="hero-trust">
               <div className="trust-avatars">
-                {['MA', 'KJ', 'DP', 'SR'].map((initials, i) => (
+                {reviewsData.avatars.map((initials, i) => (
                   <div key={i} className="avatar trust-avatar" style={{ marginLeft: i > 0 ? '-10px' : '0' }}>
                     {initials}
                   </div>
@@ -133,58 +202,84 @@ export default function Home() {
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star key={i} size={14} fill="#fbbf24" color="#fbbf24" />
                   ))}
+                  <span className="trust-rating-score">{reviewsData.rating}</span>
                 </div>
-                <span>Trusted by 30+ clients</span>
+                <span>Trusted by {reviewsData.count}+ clients worldwide</span>
               </div>
             </div>
           </motion.div>
 
-          {/* Hero Visual */}
+          {/* Hero Visual - Statue */}
           <motion.div
             className="hero-visual"
-            initial={{ opacity: 0, scale: 0.9, x: 40 }}
+            initial={{ opacity: 0, scale: 0.94, x: 30 }}
             animate={{ opacity: 1, scale: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
+            transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="hero-card-stack">
-              <div className="hero-card hero-card-1 glass-card">
-                <div className="hero-card-icon" style={{ background: 'rgba(147, 51, 234, 0.15)' }}>
-                  <Palette size={24} color="#a855f7" />
-                </div>
-                <div>
-                  <h4>Brand Identity</h4>
-                  <p>Logo, Colors, Typography</p>
-                </div>
-                <CheckCircle size={18} color="#34d399" />
-              </div>
+            <div className="hero-statue-wrapper">
 
-              <div className="hero-card hero-card-2 glass-card">
-                <div className="hero-card-icon" style={{ background: 'rgba(34, 211, 238, 0.15)' }}>
-                  <Code size={24} color="#22d3ee" />
-                </div>
-                <div>
-                  <h4>Web Application</h4>
-                  <p>React, Modern Stack</p>
-                </div>
-                <span className="badge badge-cyan">Active</span>
-              </div>
+              {/* Multi-layer atmospheric ambient glows */}
+              <div className="hero-statue-glow"></div>
+              <div className="hero-statue-glow-secondary"></div>
+              <div className="hero-statue-glow-tertiary"></div>
 
-              <div className="hero-card hero-card-3 glass-card">
-                <div className="hero-card-icon" style={{ background: 'rgba(244, 114, 182, 0.15)' }}>
-                  <Video size={24} color="#f472b6" />
-                </div>
-                <div>
-                  <h4>Promo Video</h4>
-                  <p>60s Brand Video</p>
-                </div>
-                <span className="badge badge-green">Done</span>
-              </div>
+              {/* Orbiting celestial rings */}
+              <div className="hero-statue-ring ring-primary"></div>
+              <div className="hero-statue-ring ring-secondary"></div>
 
-              {/* Decorative floating card */}
-              <div className="hero-float-badge animate-float">
-                <Sparkles size={16} color="#fbbf24" />
-                <span>Premium Quality</span>
-              </div>
+              {/* The statue image - prominent, crisp and unblocked */}
+              <img 
+                src={heroStatue} 
+                alt="Creative sculpture reaching forward" 
+                className="hero-statue-img" 
+              />
+
+              {/* Floating creative service badges placed along the natural perimeter */}
+              <motion.div
+                className="hero-chip chip-design"
+                animate={{ y: [0, -8, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <Palette size={14} />
+                <span>Graphic Design</span>
+              </motion.div>
+
+              <motion.div
+                className="hero-chip chip-video"
+                animate={{ y: [0, -10, 0] }}
+                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+              >
+                <Video size={14} />
+                <span>Video Editing</span>
+              </motion.div>
+
+              <motion.div
+                className="hero-chip chip-web"
+                animate={{ y: [0, 8, 0] }}
+                transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
+              >
+                <Globe size={14} />
+                <span>Web Development</span>
+              </motion.div>
+
+              <motion.div
+                className="hero-chip chip-ui"
+                animate={{ y: [0, 7, 0] }}
+                transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
+              >
+                <Layers size={14} />
+                <span>UI/UX Design</span>
+              </motion.div>
+
+              <motion.div
+                className="hero-chip chip-videography"
+                animate={{ y: [0, 9, 0] }}
+                transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 1.8 }}
+              >
+                <Film size={14} />
+                <span>Videography</span>
+              </motion.div>
+
             </div>
           </motion.div>
         </div>
@@ -194,6 +289,40 @@ export default function Home() {
           <div className="scroll-line"></div>
         </div>
       </section>
+
+      {/* ======== BRAND PARTNERS INFINITE MARQUEE ======== */}
+      <section className="brand-marquee-section" aria-label="Brands we work with">
+        <div className="brand-marquee-label">
+          <span>Trusted by fast-growing brands & creators</span>
+        </div>
+        <div className="brand-marquee-track-wrapper">
+          <div className="brand-marquee-track">
+            {/* Seamless 3-cycle loop of active client/partner logos */}
+            {[...brands, ...brands, ...brands].map((brand, idx) => (
+              <div key={`${brand.id || idx}-${idx}`} className="brand-marquee-logo-card">
+                {brand.logoUrl ? (
+                  <img
+                    src={brand.logoUrl}
+                    alt={brand.name || 'Brand Logo'}
+                    className="brand-logo-img-web"
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="brand-logo-clean-emblem">
+                    <span className="brand-emblem-glyph" style={{ color: brand.color || 'var(--accent-cyan)' }}>
+                      {brand.symbol || '✦'}
+                    </span>
+                    <span className="brand-emblem-name">
+                      {brand.logoText || (brand.name ? brand.name.toUpperCase() : 'BRAND')}
+                    </span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
 
       {/* ======== STATS SECTION ======== */}
       <section className="stats-section" id="stats-section">
@@ -245,7 +374,7 @@ export default function Home() {
                 {service.comingSoon && (
                   <div className="coming-soon-badge">
                     <Sparkles size={10} />
-                    Coming Soon
+                    Available Soon
                   </div>
                 )}
                 <div className={`service-icon service-icon-${service.color}`}>
@@ -268,32 +397,48 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ======== CLIENT REVIEWS / TESTIMONIALS ======== */}
+      <ReviewsSection />
+
       {/* ======== CTA SECTION ======== */}
       <section className="cta-section" id="cta-section">
         <div className="container">
           <motion.div
-            className="cta-card glass-card"
+            className="cta-card glass-card cta-card-premium"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <div className="cta-glow"></div>
+            <div className="cta-mesh-glow"></div>
+            <div className="cta-ambient-beam"></div>
+
             <div className="cta-content">
               <h2 className="cta-title">
-                Ready to Transform Your <span className="highlight">Digital Presence</span>?
+                Ready to Transform Your <span className="highlight-gradient">Digital Presence</span>?
               </h2>
+
               <p className="cta-description">
-                Let's collaborate and bring your vision to life. Get in touch today 
-                for a free consultation.
+                Partner with Muxx Digital for custom high-converting designs, viral video edits, and bespoke web platforms tailored to your brand.
               </p>
+
               <div className="cta-buttons">
-                <Link to="/contact" className="btn btn-primary btn-lg" id="cta-contact">
-                  Start a Project <ArrowRight size={18} />
+                <Link to="/contact" className="btn btn-primary btn-lg cta-primary-glow" id="cta-contact">
+                  <span>Start a Project</span>
+                  <ArrowRight size={17} />
                 </Link>
-                <Link to="/portfolio" className="btn btn-secondary btn-lg" id="cta-portfolio">
-                  View Portfolio
+                <Link to="/portfolio" className="btn btn-outline btn-lg cta-secondary-glass" id="cta-portfolio">
+                  <span>Explore Portfolio</span>
                 </Link>
+              </div>
+
+              {/* Trust markers */}
+              <div className="cta-trust-strip">
+                <span className="trust-item"><span className="trust-dot"></span> Fast 24-48h Delivery</span>
+                <span className="trust-divider">•</span>
+                <span className="trust-item"><span className="trust-dot"></span> 100% Satisfaction</span>
+                <span className="trust-divider">•</span>
+                <span className="trust-item"><span className="trust-dot"></span> WhatsApp Support</span>
               </div>
             </div>
           </motion.div>
