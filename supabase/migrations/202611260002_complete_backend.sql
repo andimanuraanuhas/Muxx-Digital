@@ -676,7 +676,12 @@ create policy "Admins can upload and change deliverables"
 -- ─────────────────────────────────────────────────────────────
 -- 14. REALTIME  (enable CDC for app_records)
 -- ─────────────────────────────────────────────────────────────
-alter publication supabase_realtime add table public.app_records;
+do $$
+begin
+  alter publication supabase_realtime add table public.app_records;
+exception
+  when duplicate_object then null;
+end $$;
 
 -- ─────────────────────────────────────────────────────────────
 -- 15. ADMIN USER HELPER
