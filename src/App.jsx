@@ -21,6 +21,7 @@ import Clients from './pages/dashboard/Clients';
 import Tasks from './pages/dashboard/Tasks';
 import Messages from './pages/dashboard/Messages';
 import ClientChats from './pages/dashboard/ClientChats';
+import WhatsAppHub from './pages/dashboard/WhatsAppHub';
 import Reviews from './pages/dashboard/Reviews';
 import Brands from './pages/dashboard/Brands';
 import AdminPackages from './pages/dashboard/Packages';
@@ -142,6 +143,7 @@ function AppRoutes() {
         <Route path="tasks" element={<Tasks />} />
         <Route path="messages" element={<Messages />} />
         <Route path="client-chats" element={<ClientChats />} />
+        <Route path="whatsapp" element={<WhatsAppHub />} />
         <Route path="reviews" element={<Reviews />} />
         <Route path="brands" element={<Brands />} />
         <Route path="packages" element={<AdminPackages />} />

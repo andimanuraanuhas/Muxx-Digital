@@ -7,6 +7,7 @@ import {
 import { useModal } from '../../context/ModalContext';
 import { createRecord, deleteRecord, listRecords } from '../../services/supabaseRecords';
 import { listCustomerProfiles } from '../../services/profileService';
+import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import './Clients.css';
 
 export default function Clients() {
@@ -189,15 +190,27 @@ export default function Clients() {
                     </div>
                   )}
                 </div>
-                <div className="client-card-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '12px' }}>
+                <div className="client-card-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '12px', gap: '8px' }}>
                   <span className="badge badge-green">Registered</span>
-                  <Link
-                    to={`/dashboard/client-chats?clientId=${acc.id}`}
-                    className="btn btn-primary btn-sm"
-                  >
-                    <MessageSquare size={14} />
-                    <span>Chat</span>
-                  </Link>
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    {acc.phone && (
+                      <Link
+                        to={`/dashboard/whatsapp?phone=${encodeURIComponent(acc.phone)}&name=${encodeURIComponent(acc.name || '')}`}
+                        className="btn btn-secondary btn-sm"
+                        title="Handle on WhatsApp Hub"
+                      >
+                        <Phone size={14} />
+                        <span>WhatsApp</span>
+                      </Link>
+                    )}
+                    <Link
+                      to={`/dashboard/client-chats?clientId=${acc.id}`}
+                      className="btn btn-primary btn-sm"
+                    >
+                      <MessageSquare size={14} />
+                      <span>Chat</span>
+                    </Link>
+                  </div>
                 </div>
               </div>
             ))
@@ -251,7 +264,7 @@ export default function Clients() {
                 <span>{c.email}</span>
               </a>
               <a
-                href={`https://wa.me/${c.phone.replace(/[^0-9]/g, '')}`}
+                href={buildWhatsAppUrl(c.phone)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="contact-pill contact-wa"

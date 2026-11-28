@@ -5,7 +5,7 @@ import { getAllInquiries } from '../../services/inquiriesService';
 import { getAllPackageOrders } from '../../services/packagesService';
 import {
   LayoutDashboard, FolderKanban, Users, CheckSquare,
-  MessageSquare, MessageCircle, Globe, LogOut, Menu, X, Bot, Bell, Star, Award, Package, CreditCard
+  MessageSquare, MessageCircle, Globe, LogOut, Menu, X, Bot, Bell, Star, Award, Package, CreditCard, Phone
 } from 'lucide-react';
 import './DashboardLayout.css';
 
@@ -61,6 +61,7 @@ export default function DashboardLayout() {
     { to: '/dashboard/tasks', label: 'Tasks & Board', icon: <CheckSquare size={18} /> },
     { to: '/dashboard/messages', label: 'Client Inquiries', icon: <MessageSquare size={18} /> },
     { to: '/dashboard/client-chats', label: 'Client Chats', icon: <MessageCircle size={18} /> },
+    { to: '/dashboard/whatsapp', label: 'WhatsApp Hub', icon: <Phone size={18} /> },
     { to: '/dashboard/reviews', label: 'Client Reviews', icon: <Star size={18} /> },
     { to: '/dashboard/brands', label: 'Brand Logos', icon: <Award size={18} /> },
   ];

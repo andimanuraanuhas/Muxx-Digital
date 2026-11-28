@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Lock, Mail, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import { Lock, Mail, ArrowRight, ShieldCheck, Eye, EyeOff, Download } from 'lucide-react';
 import loginImage from '../../assets/login-image.png';
 import './Login.css';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
-  const { loginAsAdmin, loginWithGoogleAsAdmin, authError, isAdmin, loading } = useAuth();
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [isInstalled, setIsInstalled] = useState(false);
+  const { loginAsAdmin, authError, isAdmin, loading } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = 'Admin Sign In | Muxx Digital Admin';
+    document.title = 'Admin Sign In | Muxx Digital';
     return () => {
       document.title = 'Muxx Digital | Creative Agency & Production House';
     };
@@ -31,13 +33,41 @@ export default function Login() {
     if (authError) setError(authError);
   }, [authError]);
 
+  // PWA install prompt
+  useEffect(() => {
+    if (window.matchMedia('(display-mode: standalone)').matches) {
+      setIsInstalled(true);
+      return;
+    }
+    const handler = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleInstall = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setInstallPrompt(null);
+      setIsInstalled(true);
+    }
+  };
+
   const formatAuthError = (err) => {
     if (!err) return 'Authentication failed. Please check your credentials.';
-    if (err.toLowerCase().includes('invalid login credentials')) {
-      return 'Invalid email or password.';
+    const e = err.toLowerCase();
+    if (e.includes('invalid login credentials') || e.includes('invalid_credentials')) {
+      return 'Invalid email or password. Please try again.';
     }
-    if (err.toLowerCase().includes('email not confirmed')) {
-      return 'Verify your email before signing in.';
+    if (e.includes('email not confirmed')) {
+      return 'Please verify your email before signing in.';
+    }
+    if (e.includes('too many requests')) {
+      return 'Too many attempts. Please wait a moment and try again.';
     }
     return `Sign-in failed: ${err}`;
   };
@@ -59,36 +89,14 @@ export default function Login() {
     }
   };
 
-  const handleGoogleLogin = async () => {
-    setError('');
-    setIsGoogleSubmitting(true);
-
-    const res = await loginWithGoogleAsAdmin();
-    setIsGoogleSubmitting(false);
-
-    if (res.success) {
-      navigate('/dashboard');
-    } else {
-      setError(res.code === 'auth/admin-access-denied'
-        ? res.error
-        : formatAuthError(res.error));
-    }
-  };
-
-  // Demo login bypass for immediate testing
-  const handleDemoLogin = () => {
-    if (!import.meta.env.DEV) return;
-    localStorage.setItem('muxx_demo_admin', 'true');
-    window.location.href = '/dashboard';
-  };
-
   return (
     <div className="login-page">
       <div className="login-layout animate-fade-in-up">
+        {/* Left visual panel */}
         <aside className="login-visual">
           <img
             src={loginImage}
-            alt="A person facing a neon-lit refrigerator in a convenience store"
+            alt="Muxx Digital creative workspace"
             className="login-visual-image"
           />
           <div className="login-visual-overlay">
@@ -97,30 +105,35 @@ export default function Login() {
           </div>
         </aside>
 
+        {/* Right login panel */}
         <section className="login-panel">
           <div className="login-content">
+
             {/* Brand */}
             <div className="login-brand">
               <Link to="/" className="login-logo-link" aria-label="Muxx Digital Home">
-                <img src="/muxx-logo.png" alt="Muxx Digital Logo" className="login-logo-img" />
+                <img src="/muxx-logo.png" alt="Muxx Digital" className="login-logo-img" />
               </Link>
-              <p className="login-subtitle">Muxx Digital Admin</p>
+              <span className="login-subtitle">Admin Portal</span>
             </div>
 
+            {/* Heading */}
             <div className="login-heading">
               <h1>Welcome back</h1>
-              <p>Authorized administrators only. Client accounts should use the client sign-in.</p>
+              <p>Sign in to access the Muxx Digital management system.</p>
             </div>
 
+            {/* Error */}
             {error && (
-              <div className="login-error-box">
+              <div className="login-error-box" role="alert">
                 <p>{error}</p>
               </div>
             )}
 
-            <form onSubmit={handleLogin} className="login-form">
+            {/* Login Form */}
+            <form onSubmit={handleLogin} className="login-form" noValidate>
               <div className="input-group">
-                <label className="input-label" htmlFor="admin-email">Admin Email</label>
+                <label className="input-label" htmlFor="admin-email">Email Address</label>
                 <div className="input-with-icon">
                   <Mail size={16} className="input-icon" />
                   <input
@@ -130,6 +143,7 @@ export default function Login() {
                     placeholder="admin@muxxdigital.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="username"
                     required
                   />
                 </div>
@@ -137,17 +151,26 @@ export default function Login() {
 
               <div className="input-group">
                 <label className="input-label" htmlFor="admin-password">Password</label>
-                <div className="input-with-icon">
+                <div className="input-with-icon input-with-toggle">
                   <Lock size={16} className="input-icon" />
                   <input
                     id="admin-password"
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     className="input-field"
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
                     required
                   />
+                  <button
+                    type="button"
+                    className="input-toggle-btn"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
                 </div>
               </div>
 
@@ -158,73 +181,47 @@ export default function Login() {
                 id="admin-login-submit"
               >
                 {isSubmitting ? (
-                  <div className="spinner"></div>
+                  <div className="spinner" />
                 ) : (
                   <>
-                    <span>Sign In to System</span>
+                    <span>Sign In</span>
                     <ArrowRight size={16} />
                   </>
                 )}
               </button>
             </form>
 
-            <div className="login-divider">
-              <span>OR SIGN IN WITH</span>
-            </div>
-
-            {/* Google One-Click Sign In */}
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              disabled={isGoogleSubmitting}
-              className="btn btn-secondary google-login-btn"
-              id="google-login-btn"
-            >
-              {isGoogleSubmitting ? (
-                <div className="spinner"></div>
-              ) : (
-                <>
-                  <svg width="18" height="18" viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
-                    <path fill="#EA4335" d="M12 5c1.56 0 2.96.54 4.07 1.42l3.05-3.05C17.27 1.7 14.81 1 12 1 7.42 1 3.51 3.6 1.73 7.37l3.71 2.88C6.33 7.35 8.92 5 12 5z" />
-                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.71 2.88c2.16-1.99 3.71-4.93 3.71-8.7z" />
-                    <path fill="#FBBC05" d="M5.44 14.75c-.23-.68-.36-1.41-.36-2.17s.13-1.49.36-2.17L1.73 7.53C.63 9.72 0 12.18 0 14.82s.63 5.1 1.73 7.29l3.71-2.88c-.23-.68-.36-1.41-.36-2.17z" />
-                    <path fill="#34A853" d="M12 23c3.24 0 5.95-1.08 7.93-2.91l-3.71-2.88c-1.07.72-2.45 1.16-4.22 1.16-3.08 0-5.67-2.35-6.56-5.25L1.73 16.2C3.51 19.97 7.42 22.57 12 23z" />
-                  </svg>
-                  <span>Continue with Google</span>
-                </>
-              )}
-            </button>
-
-            {import.meta.env.DEV && (
-              <>
-                <div className="login-divider">
-                  <span>OR TEST INSTANTLY</span>
-                </div>
-
+            {/* Install App CTA */}
+            {!isInstalled && installPrompt && (
+              <div className="admin-app-install">
                 <button
                   type="button"
-                  onClick={handleDemoLogin}
-                  className="btn btn-secondary demo-login-btn"
-                  id="demo-admin-login-btn"
+                  onClick={handleInstall}
+                  className="admin-app-install-btn"
                 >
-                  <Sparkles size={16} color="#c084fc" />
-                  <span>Launch Demo Admin Mode</span>
+                  <Download size={15} />
+                  <span>Install Admin App</span>
                 </button>
-              </>
+              </div>
             )}
 
+            {/* Footer links */}
             <div className="login-footer">
-              <Link to="/account?mode=login" className="back-to-site">
-                Client sign-in
-              </Link>
-              <Link to="/" className="back-to-site">
-                ← Back to Public Website
-              </Link>
+              <div className="login-footer-links">
+                <Link to="/account?mode=login" className="back-to-site">
+                  Client sign-in
+                </Link>
+                <span className="login-footer-dot">·</span>
+                <Link to="/" className="back-to-site">
+                  Public website
+                </Link>
+              </div>
               <div className="security-badge">
-                <ShieldCheck size={14} />
-                <span>256-bit Encrypted Management</span>
+                <ShieldCheck size={13} />
+                <span>Secured connection · Muxx Digital</span>
               </div>
             </div>
+
           </div>
         </section>
       </div>
