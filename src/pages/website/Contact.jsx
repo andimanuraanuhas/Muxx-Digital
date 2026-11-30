@@ -189,12 +189,6 @@ export default function Contact() {
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <h2 className="contact-info-title">Get in Touch</h2>
-              <p className="contact-info-description">
-                We're always excited to discuss new projects and ideas.
-                Reach out through any of the channels below.
-              </p>
-
               <div className="contact-info-cards">
                 {contactInfo.map((info) => (
                   <div
@@ -237,7 +231,7 @@ export default function Contact() {
                     <iframe
                       src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d588.9658783609602!2d79.91042296370556!3d6.760786634145573!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae2454471d0cd5d%3A0xcdb1a36abd27e203!2sMuxx%20Digital!5e0!3m2!1sen!2ssg!4v1792414495578!5m2!1sen!2ssg"
                       width="100%"
-                      height="180"
+                      height="210"
                       style={{ border: 0 }}
                       allowFullScreen=""
                       loading="lazy"
@@ -248,18 +242,46 @@ export default function Contact() {
                   </div>
                 </div>
               </div>
-
-              {/* Promise card */}
-              <div className="response-promise glass-card">
-                <Sparkles size={20} className="promise-icon" />
-                <div>
-                  <strong>Quick Response Guaranteed</strong>
-                  <p>WhatsApp — minutes · Email — within 24 hours</p>
-                </div>
-              </div>
             </motion.div>
 
           </div>
+
+          {/* ── Full-Width Response Guarantee Strip ── */}
+          <motion.div
+            className="response-guarantee-strip glass-card"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="rg-badge">
+              <Sparkles size={16} className="promise-icon" />
+              <span>Quick Response Guaranteed</span>
+            </div>
+            <div className="rg-items">
+              <div className="rg-item">
+                <span className="rg-dot rg-dot--green" />
+                <div>
+                  <strong>WhatsApp Replies</strong>
+                  <span>Within minutes (Mon–Sat, 9AM–6PM)</span>
+                </div>
+              </div>
+              <div className="rg-item">
+                <span className="rg-dot rg-dot--purple" />
+                <div>
+                  <strong>Email Proposals</strong>
+                  <span>Detailed reply within 24 hours</span>
+                </div>
+              </div>
+              <div className="rg-item">
+                <span className="rg-dot rg-dot--cyan" />
+                <div>
+                  <strong>Free Consultation</strong>
+                  <span>Custom quote &amp; clear project timeline</span>
+                </div>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
     </div>
