@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Sparkles, Plus, Trash2, Globe, Eye, EyeOff, Image as ImageIcon,
-  CheckCircle, RefreshCw, X, Upload
+  CheckCircle, RefreshCw, X, Upload, Crop, ZoomIn, RotateCcw, Sun
 } from 'lucide-react';
 import { useModal } from '../../context/ModalContext';
 import {
@@ -29,6 +29,15 @@ export default function Brands() {
     active: true
   });
 
+  // Logo crop & highlight state
+  const [rawLogoSrc, setRawLogoSrc] = useState('');
+  const [cropZoom, setCropZoom] = useState(1);
+  const [cropOffset, setCropOffset] = useState({ x: 0, y: 0 });
+  const [logoTone, setLogoTone] = useState('bright'); // 'original' | 'bright' | 'white'
+  const [draggingCrop, setDraggingCrop] = useState(false);
+  const dragStartRef = useRef({ x: 0, y: 0, ox: 0, oy: 0 });
+  const cropImgRef = useRef(null);
+
   const loadData = async () => {
     try {
       setLoading(true);
@@ -48,19 +57,98 @@ export default function Brands() {
   const handleImageFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        toast('Image must be under 2MB', 'error');
+      if (file.size > 4 * 1024 * 1024) {
+        toast('Image must be under 4MB', 'error');
         return;
       }
       const reader = new FileReader();
       reader.onloadend = () => {
+        setRawLogoSrc(reader.result);
+        setCropZoom(1);
+        setCropOffset({ x: 0, y: 0 });
         setNewBrand(prev => ({
           ...prev,
           logoUrl: reader.result
         }));
-        toast('Logo image loaded successfully!', 'success');
+        toast('Logo loaded! Crop & highlight below before saving.', 'success');
       };
       reader.readAsDataURL(file);
+    }
+  };
+
+  // Auto-trim transparent or near-white outer padding from uploaded logo
+  const handleAutoTrim = () => {
+    const img = cropImgRef.current;
+    if (!img || !img.naturalWidth) return;
+    try {
+      const off = document.createElement('canvas');
+      off.width = img.naturalWidth;
+      off.height = img.naturalHeight;
+      const ctx = off.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const { data, width, height } = ctx.getImageData(0, 0, off.width, off.height);
+      let minX = width, minY = height, maxX = -1, maxY = -1;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const i = (y * width + x) * 4;
+          const a = data[i + 3];
+          if (a > 15) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX <= minX || maxY <= minY) return;
+      const pad = 12;
+      const sx = Math.max(0, minX - pad);
+      const sy = Math.max(0, minY - pad);
+      const sw = Math.min(width - sx, maxX - minX + 1 + pad * 2);
+      const sh = Math.min(height - sy, maxY - minY + 1 + pad * 2);
+      const out = document.createElement('canvas');
+      out.width = sw;
+      out.height = sh;
+      out.getContext('2d').drawImage(off, sx, sy, sw, sh, 0, 0, sw, sh);
+      const trimmed = out.toDataURL('image/png');
+      setRawLogoSrc(trimmed);
+      setCropZoom(1.08);
+      setCropOffset({ x: 0, y: 0 });
+      toast('Empty padding trimmed!', 'success');
+    } catch {
+      toast('Could not auto-trim external URL (use file upload for auto-trim).', 'info');
+    }
+  };
+
+  // Render final cropped + highlighted PNG data URL
+  const renderCroppedLogo = () => {
+    const img = cropImgRef.current;
+    if (!img || !img.naturalWidth) return newBrand.logoUrl;
+    try {
+      const W = 640;
+      const H = 240;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, W, H);
+
+      if (logoTone === 'bright') {
+        ctx.filter = 'brightness(1.25) contrast(1.15) drop-shadow(0 4px 12px rgba(255,255,255,0.18))';
+      } else if (logoTone === 'white') {
+        ctx.filter = 'brightness(0) invert(1) drop-shadow(0 4px 12px rgba(255,255,255,0.22))';
+      }
+
+      const scaleBase = Math.min(W / img.naturalWidth, H / img.naturalHeight) * 0.85;
+      const scale = scaleBase * cropZoom;
+      const drawW = img.naturalWidth * scale;
+      const drawH = img.naturalHeight * scale;
+      const dx = (W - drawW) / 2 + cropOffset.x * (W / 340);
+      const dy = (H - drawH) / 2 + cropOffset.y * (H / 130);
+      ctx.drawImage(img, dx, dy, drawW, drawH);
+      return canvas.toDataURL('image/png');
+    } catch {
+      return newBrand.logoUrl;
     }
   };
 
@@ -69,10 +157,15 @@ export default function Brands() {
     if (!newBrand.name.trim()) return;
 
     try {
-      const created = await createBrand(newBrand);
+      const finalLogoUrl = rawLogoSrc ? renderCroppedLogo() : newBrand.logoUrl;
+      const created = await createBrand({ ...newBrand, logoUrl: finalLogoUrl });
       setBrands(prev => [created, ...prev]);
       setIsModalOpen(false);
       toast('Brand logo added and updated on website!', 'success');
+      setRawLogoSrc('');
+      setCropZoom(1);
+      setCropOffset({ x: 0, y: 0 });
+      setLogoTone('bright');
       setNewBrand({
         name: '',
         logoUrl: '',
@@ -249,53 +342,139 @@ export default function Brands() {
                   className="input-field"
                   placeholder="https://example.com/logo.png"
                   value={newBrand.logoUrl}
-                  onChange={(e) => setNewBrand({ ...newBrand, logoUrl: e.target.value })}
+                  onChange={(e) => {
+                    setNewBrand({ ...newBrand, logoUrl: e.target.value });
+                    setRawLogoSrc(e.target.value);
+                  }}
                 />
               </div>
 
-              {/* Preview if no image uploaded */}
-              {!newBrand.logoUrl && (
-                <div className="form-row">
-                  <div className="input-group">
-                    <label className="input-label">Display Symbol</label>
-                    <input
-                      type="text"
-                      className="input-field"
-                      placeholder="e.g. ✦ or ⚡ or ▲"
-                      value={newBrand.symbol}
-                      onChange={(e) => setNewBrand({ ...newBrand, symbol: e.target.value })}
-                    />
+              {/* Interactive Crop & Highlight Studio when an image is loaded */}
+              {newBrand.logoUrl && (
+                <div className="brand-crop-studio">
+                  <div className="brand-crop-header">
+                    <span className="input-label" style={{ margin: 0 }}>
+                      <Crop size={13} /> Crop &amp; Highlight Logo (Drag to position)
+                    </span>
+                    <div className="brand-crop-quick-btns">
+                      <button type="button" className="brand-mini-btn" onClick={handleAutoTrim} title="Trim outer empty space">
+                        ✂ Auto-Trim
+                      </button>
+                      <button
+                        type="button"
+                        className="brand-mini-btn"
+                        onClick={() => { setCropZoom(1); setCropOffset({ x: 0, y: 0 }); }}
+                        title="Reset position & zoom"
+                      >
+                        <RotateCcw size={12} /> Reset
+                      </button>
+                    </div>
                   </div>
-                  <div className="input-group">
-                    <label className="input-label">Brand Accent Color</label>
-                    <input
-                      type="color"
-                      className="input-field color-picker-input"
-                      value={newBrand.color}
-                      onChange={(e) => setNewBrand({ ...newBrand, color: e.target.value })}
+
+                  <div
+                    className="brand-crop-stage"
+                    onMouseDown={(e) => {
+                      setDraggingCrop(true);
+                      dragStartRef.current = { x: e.clientX, y: e.clientY, ox: cropOffset.x, oy: cropOffset.y };
+                    }}
+                    onMouseMove={(e) => {
+                      if (!draggingCrop) return;
+                      setCropOffset({
+                        x: dragStartRef.current.ox + (e.clientX - dragStartRef.current.x),
+                        y: dragStartRef.current.oy + (e.clientY - dragStartRef.current.y),
+                      });
+                    }}
+                    onMouseUp={() => setDraggingCrop(false)}
+                    onMouseLeave={() => setDraggingCrop(false)}
+                  >
+                    <img
+                      ref={cropImgRef}
+                      src={rawLogoSrc || newBrand.logoUrl}
+                      alt="Crop preview"
+                      crossOrigin="anonymous"
+                      draggable={false}
+                      className={`brand-crop-img tone-${logoTone}`}
+                      style={{
+                        transform: `translate(${cropOffset.x}px, ${cropOffset.y}px) scale(${cropZoom})`,
+                      }}
                     />
+                    <div className="brand-crop-guide" />
+                  </div>
+
+                  <div className="brand-crop-controls">
+                    <label className="brand-zoom-row">
+                      <span><ZoomIn size={13} /> Zoom ({cropZoom.toFixed(2)}x)</span>
+                      <input
+                        type="range"
+                        min="0.6"
+                        max="3.5"
+                        step="0.05"
+                        value={cropZoom}
+                        onChange={(e) => setCropZoom(parseFloat(e.target.value))}
+                      />
+                    </label>
+
+                    <div className="brand-tone-row">
+                      <span><Sun size={13} /> Highlight:</span>
+                      {[
+                        { id: 'bright', label: 'Bright & Crisp' },
+                        { id: 'white', label: 'Pure White' },
+                        { id: 'original', label: 'Original' },
+                      ].map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          className={`brand-tone-pill ${logoTone === t.id ? 'active' : ''}`}
+                          onClick={() => setLogoTone(t.id)}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
 
-              {/* Live Preview Box */}
-              <div className="brand-preview-box">
-                <label className="input-label">Website Logo Preview</label>
-                <div className="brand-preview-canvas">
-                  {newBrand.logoUrl ? (
-                    <img src={newBrand.logoUrl} alt="Preview" className="preview-img" />
-                  ) : (
-                    <div className="brand-logo-clean-text" style={{ borderColor: `${newBrand.color}44` }}>
-                      <span className="brand-logo-glyph" style={{ color: newBrand.color }}>
-                        {newBrand.symbol || '✦'}
-                      </span>
-                      <span className="brand-logo-wordmark">
-                        {newBrand.logoText || (newBrand.name ? newBrand.name.toUpperCase() : 'PREVIEW')}
-                      </span>
+              {/* Preview if no image uploaded */}
+              {!newBrand.logoUrl && (
+                <>
+                  <div className="form-row">
+                    <div className="input-group">
+                      <label className="input-label">Display Symbol</label>
+                      <input
+                        type="text"
+                        className="input-field"
+                        placeholder="e.g. ✦ or ⚡ or ▲"
+                        value={newBrand.symbol}
+                        onChange={(e) => setNewBrand({ ...newBrand, symbol: e.target.value })}
+                      />
                     </div>
-                  )}
-                </div>
-              </div>
+                    <div className="input-group">
+                      <label className="input-label">Brand Accent Color</label>
+                      <input
+                        type="color"
+                        className="input-field color-picker-input"
+                        value={newBrand.color}
+                        onChange={(e) => setNewBrand({ ...newBrand, color: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="brand-preview-box">
+                    <label className="input-label">Website Logo Preview</label>
+                    <div className="brand-preview-canvas">
+                      <div className="brand-logo-clean-text" style={{ borderColor: `${newBrand.color}44` }}>
+                        <span className="brand-logo-glyph" style={{ color: newBrand.color }}>
+                          {newBrand.symbol || '✦'}
+                        </span>
+                        <span className="brand-logo-wordmark">
+                          {newBrand.logoText || (newBrand.name ? newBrand.name.toUpperCase() : 'PREVIEW')}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
 
               <div className="modal-actions" style={{ marginTop: '1.5rem' }}>
                 <button

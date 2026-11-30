@@ -360,16 +360,18 @@
 
 /* Image logo render on website marquee */
 .brand-logo-img-web {
-  max-height: 38px;
-  max-width: 130px;
+  max-height: 44px;
+  max-width: 155px;
   width: auto;
   object-fit: contain;
-  filter: grayscale(1) brightness(1.5) contrast(1.1);
+  filter: brightness(1.15) contrast(1.08) drop-shadow(0 2px 10px rgba(255, 255, 255, 0.14));
+  opacity: 0.92;
   transition: all var(--transition-base);
 }
 
 .brand-marquee-logo-card:hover .brand-logo-img-web {
-  filter: grayscale(0) brightness(1) contrast(1);
+  opacity: 1;
+  filter: brightness(1.25) contrast(1.12) drop-shadow(0 4px 16px rgba(168, 85, 247, 0.42));
 }
 
 /* Clean emblem typography when using custom emblem text */
