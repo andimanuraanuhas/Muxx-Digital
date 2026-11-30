@@ -189,7 +189,15 @@ Deno.serve(async (req) => {
     const incomingMsg = change?.messages?.[0];
     const contact = change?.contacts?.[0];
 
+    // DEBUG: Log full payload to identify structure
+    console.log('WA WEBHOOK BODY:', JSON.stringify(body, null, 2));
+    console.log('WA entry:', JSON.stringify(entry));
+    console.log('WA change.value keys:', change ? Object.keys(change).join(', ') : 'NO CHANGE');
+    console.log('WA incomingMsg:', JSON.stringify(incomingMsg));
+    console.log('WA statuses:', JSON.stringify(change?.statuses));
+
     if (!incomingMsg) {
+      console.log('IGNORED - no messages array in payload');
       return jsonResponse({ status: 'ignored' });
     }
 
@@ -200,9 +208,9 @@ Deno.serve(async (req) => {
       || `[${incomingMsg.type || 'media'} message]`;
     const now = new Date().toISOString();
 
-    await supabase.from('app_records').insert({
+    const { error: insertError } = await supabase.from('app_records').insert({
       collection_name: 'whatsappMessages',
-      id: incomingMsg.id || crypto.randomUUID(),
+      id: crypto.randomUUID(),  // Always UUID — store wamid in record.metaMessageId
       parent_id: fromPhone,
       record: {
         phone: fromPhone,
@@ -213,6 +221,11 @@ Deno.serve(async (req) => {
         metaMessageId: incomingMsg.id || '',
       },
     });
+    if (insertError) {
+      console.error('Insert error:', JSON.stringify(insertError));
+      throw new Error(`DB insert failed: ${insertError.message}`);
+    }
+    console.log('Message saved for phone:', fromPhone);
 
     // AI Auto-Reply if enabled
     const settings = await getWhatsAppSettings(supabase);
