@@ -95,7 +95,7 @@ async function generateGeminiReply(
 
   const prompt = `${systemPrompt}\n\nRecent conversation:\n${historyText}\nClient: ${incomingText}\nMuxx:`;
 
-  const models = ['gemini-3.8-flash', 'gemini-2.5-flash'];
+  const models = ['gemini-2.0-flash-lite', 'gemini-2.0-flash', 'gemini-1.5-flash'];
   for (const model of models) {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`,
@@ -198,15 +198,7 @@ Deno.serve(async (req) => {
     const incomingMsg = change?.messages?.[0];
     const contact = change?.contacts?.[0];
 
-    // DEBUG: Log full payload to identify structure
-    console.log('WA WEBHOOK BODY:', JSON.stringify(body, null, 2));
-    console.log('WA entry:', JSON.stringify(entry));
-    console.log('WA change.value keys:', change ? Object.keys(change).join(', ') : 'NO CHANGE');
-    console.log('WA incomingMsg:', JSON.stringify(incomingMsg));
-    console.log('WA statuses:', JSON.stringify(change?.statuses));
-
     if (!incomingMsg) {
-      console.log('IGNORED - no messages array in payload');
       return jsonResponse({ status: 'ignored' });
     }
 
