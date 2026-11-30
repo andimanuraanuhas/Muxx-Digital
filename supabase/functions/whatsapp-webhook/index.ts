@@ -95,20 +95,29 @@ async function generateGeminiReply(
 
   const prompt = `${systemPrompt}\n\nRecent conversation:\n${historyText}\nClient: ${incomingText}\nMuxx:`;
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.6, maxOutputTokens: 300 },
-      }),
-    },
-  );
-  if (!res.ok) return '';
-  const data = await res.json();
-  return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+  const models = ['gemini-3.8-flash', 'gemini-2.5-flash'];
+  for (const model of models) {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.6, maxOutputTokens: 300 },
+        }),
+      },
+    );
+    if (res.ok) {
+      const data = await res.json();
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+      if (reply) return reply;
+    } else {
+      const errText = await res.text().catch(() => '');
+      console.error(`Gemini ${model} error (${res.status}):`, errText);
+    }
+  }
+  return '';
 }
 
 Deno.serve(async (req) => {
