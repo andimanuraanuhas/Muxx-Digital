@@ -640,11 +640,11 @@ export default function WhatsAppHub() {
 
       {/* Business Settings Modal */}
       {settingsModalOpen && (
-        <div className="modal-overlay" onClick={() => setSettingsModalOpen(false)}>
-          <div className="modal-content glass-card wa-settings-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
+        <div className="wa-modal-overlay" onClick={() => setSettingsModalOpen(false)}>
+          <div className="wa-settings-modal glass-card animate-scale-in" onClick={(e) => e.stopPropagation()}>
+            <div className="wa-modal-header">
               <h3>WhatsApp Business Connection</h3>
-              <button type="button" className="icon-btn" onClick={() => setSettingsModalOpen(false)}>
+              <button type="button" className="wa-modal-close" onClick={() => setSettingsModalOpen(false)} aria-label="Close">
                 <X size={18} />
               </button>
             </div>
