@@ -230,8 +230,6 @@ export default function Contact() {
                   <div className="map-mini-container">
                     <iframe
                       src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d588.9658783609602!2d79.91042296370556!3d6.760786634145573!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae2454471d0cd5d%3A0xcdb1a36abd27e203!2sMuxx%20Digital!5e0!3m2!1sen!2ssg!4v1792414495578!5m2!1sen!2ssg"
-                      width="100%"
-                      height="210"
                       style={{ border: 0 }}
                       allowFullScreen=""
                       loading="lazy"
