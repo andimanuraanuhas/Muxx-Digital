@@ -476,3 +476,65 @@
   font-size: var(--text-xs);
   color: var(--text-muted);
 }
+
+/* ─── Shared Dashboard Page Header, Empty & Loading States ─── */
+.dashboard-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.dashboard-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  flex-wrap: wrap;
+}
+
+.dashboard-page-title {
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+}
+
+.dashboard-page-subtitle {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  margin: 0;
+}
+
+.loading-state,
+.empty-state,
+.empty-state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-3xl) var(--space-xl);
+  gap: var(--space-sm);
+  color: var(--text-secondary);
+}
+
+.empty-state .empty-icon,
+.empty-state-card .empty-icon {
+  color: var(--text-muted);
+  margin-bottom: var(--space-xs);
+}
+
+.empty-state h3,
+.empty-state-card h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--text-primary);
+}
+
+.empty-state p,
+.empty-state-card p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  max-width: 420px;
+}

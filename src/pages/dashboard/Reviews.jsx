@@ -12,7 +12,7 @@ export default function ReviewsManagement() {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all'); // all, approved, pending
-  const { showConfirm, showToast } = useModal();
+  const { confirm, toast } = useModal();
 
   useEffect(() => {
     fetchReviews();
@@ -29,29 +29,25 @@ export default function ReviewsManagement() {
     const nextStatus = !rev.approved;
     await toggleReviewApproval(rev.id, rev.approved);
     setReviews(reviews.map(r => r.id === rev.id ? { ...r, approved: nextStatus } : r));
-    showToast({
-      type: 'success',
-      title: nextStatus ? 'Review Approved' : 'Review Hidden',
-      message: nextStatus ? `"${rev.name}" review is now live on the website!` : `Review has been hidden from the public site.`
-    });
+    toast(
+      nextStatus ? `"${rev.name}" review is now live on the website!` : 'Review has been hidden from the public site.',
+      nextStatus ? 'success' : 'info',
+    );
   };
 
-  const handleDelete = (rev) => {
-    showConfirm({
+  const handleDelete = async (rev) => {
+    const ok = await confirm({
       title: 'Delete Review?',
       message: `Are you sure you want to delete the review by "${rev.name}"? This cannot be undone.`,
       confirmText: 'Delete',
-      type: 'danger',
-      onConfirm: async () => {
-        await deleteReview(rev.id);
-        setReviews(reviews.filter(r => r.id !== rev.id));
-        showToast({
-          type: 'success',
-          title: 'Review Deleted',
-          message: 'The review was successfully removed.'
-        });
-      }
+      cancelText: 'Cancel',
+      variant: 'danger',
     });
+    if (ok) {
+      await deleteReview(rev.id);
+      setReviews(reviews.filter(r => r.id !== rev.id));
+      toast('The review was successfully removed.', 'success');
+    }
   };
 
   const filteredReviews = reviews.filter(r => {
@@ -118,7 +114,7 @@ export default function ReviewsManagement() {
               <div className="admin-review-card-header">
                 <div className="admin-review-author">
                   <div className="admin-review-avatar">
-                    {rev.avatar || rev.name.slice(0, 2).toUpperCase()}
+                    {rev.avatar || (rev.name || 'C').slice(0, 2).toUpperCase()}
                   </div>
                   <div>
                     <h3 className="admin-review-name">{rev.name}</h3>

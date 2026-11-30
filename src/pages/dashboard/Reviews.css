@@ -47,8 +47,17 @@
 
 .reviews-admin-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   gap: var(--space-xl);
+}
+
+.star-filled {
+  color: #fbbf24;
+  fill: #fbbf24;
+}
+
+.star-empty {
+  color: rgba(255, 255, 255, 0.2);
 }
 
 .admin-review-card {
