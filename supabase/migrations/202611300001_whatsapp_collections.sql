@@ -18,6 +18,7 @@ alter table public.app_records
       'clientChats',
       'clientChatMessages',
       'whatsappSettings',
-      'whatsappLogs'
+      'whatsappLogs',
+      'whatsappMessages'
     )
   );

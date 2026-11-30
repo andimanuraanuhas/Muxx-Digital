@@ -90,7 +90,8 @@ create table if not exists public.app_records (
       'clientChats',
       'clientChatMessages',
       'whatsappSettings',
-      'whatsappLogs'
+      'whatsappLogs',
+      'whatsappMessages'
     )
   ),
   id              text        not null default gen_random_uuid()::text,

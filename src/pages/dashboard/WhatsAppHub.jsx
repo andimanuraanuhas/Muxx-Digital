@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   MessageSquare, Search, Send, Copy, Check, Phone, Building2,
-  ExternalLink, Settings, Plus, Clock, Package, Sparkles, X, UserCheck
+  ExternalLink, Settings, Plus, Clock, Package, Sparkles, X, UserCheck, Bot
 } from 'lucide-react';
 import { useModal } from '../../context/ModalContext';
-import { createRecord, listRecords, updateRecord } from '../../services/supabaseRecords';
+import { getSupabase } from '../../supabase';
+import { createRecord, listRecords, subscribeToRecords, updateRecord } from '../../services/supabaseRecords';
 import { listCustomerProfiles } from '../../services/profileService';
 import { getAllPackageOrders } from '../../services/packagesService';
 import { getAllInquiries } from '../../services/inquiriesService';
@@ -19,6 +20,17 @@ import {
 import './WhatsAppHub.css';
 
 const SETTINGS_STORAGE_KEY = 'muxx_whatsapp_business_settings';
+const WEBHOOK_URL = `${import.meta.env.VITE_SUPABASE_URL || 'https://ucgngddxzomwhowrtfmf.supabase.co'}/functions/v1/whatsapp-webhook`;
+
+const DEFAULT_AI_PROMPT = `You are Muxx AI, the official WhatsApp assistant for Muxx Digital (a creative agency & digital production house in Sri Lanka).
+Services: Graphic Design, Video Editing, Web Development, UI/UX Design, Brand Identity, and Videography.
+Website: https://muxx-digital.vercel.app
+Support & WhatsApp: +94 77 296 4020
+Rules:
+- Reply warmly, concisely, and professionally (max 3-4 short sentences).
+- Match the customer's language (English, Sinhala, or Singlish).
+- For exact quotes or custom orders, invite them to share their project details or check packages at https://muxx-digital.vercel.app/pricing.
+- Never invent fake order statuses or prices.`;
 
 function formatLkr(amount) {
   const num = Number(amount);
@@ -35,34 +47,50 @@ export default function WhatsAppHub() {
   const [contacts, setContacts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [logs, setLogs] = useState([]);
+  const [liveMessages, setLiveMessages] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState('');
   const [filterTab, setFilterTab] = useState('all'); // 'all' | 'orders' | 'pending' | 'leads'
   const [selectedKey, setSelectedKey] = useState('');
+  const [workspaceMode, setWorkspaceMode] = useState('live'); // 'live' | 'templates'
 
   // Quick custom number mode
   const [quickMode, setQuickMode] = useState(Boolean(initialPhone));
   const [customPhone, setCustomPhone] = useState(initialPhone);
   const [customName, setCustomName] = useState(initialName);
 
-  // Message composer
+  // Live Cloud API reply
+  const [liveReply, setLiveReply] = useState('');
+  const [sendingLive, setSendingLive] = useState(false);
+
+  // Template composer
   const [activeTemplateId, setActiveTemplateId] = useState('welcome');
   const [messageText, setMessageText] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copiedWebhook, setCopiedWebhook] = useState(false);
 
   // Interaction note
   const [noteText, setNoteText] = useState('');
   const [savingNote, setSavingNote] = useState(false);
 
-  // Business WhatsApp Settings
+  // Business WhatsApp & AI Bot Settings
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  const [aiModalOpen, setAiModalOpen] = useState(false);
   const [businessSettings, setBusinessSettings] = useState(() => {
+    const defaults = {
+      ...DEFAULT_BUSINESS_WHATSAPP,
+      phoneNumberId: '',
+      accessToken: '',
+      verifyToken: 'muxx_webhook_verify_2024',
+      aiEnabled: true,
+      aiPrompt: DEFAULT_AI_PROMPT,
+    };
     try {
       const cached = localStorage.getItem(SETTINGS_STORAGE_KEY);
-      return cached ? JSON.parse(cached) : DEFAULT_BUSINESS_WHATSAPP;
+      return cached ? { ...defaults, ...JSON.parse(cached) } : defaults;
     } catch {
-      return DEFAULT_BUSINESS_WHATSAPP;
+      return defaults;
     }
   });
   const [settingsRecordId, setSettingsRecordId] = useState(null);
@@ -90,7 +118,13 @@ export default function WhatsAppHub() {
       if (savedSettings.length > 0) {
         const latest = savedSettings[0];
         setSettingsRecordId(latest.id);
-        const merged = { ...DEFAULT_BUSINESS_WHATSAPP, ...latest };
+        const merged = {
+          ...DEFAULT_BUSINESS_WHATSAPP,
+          verifyToken: 'muxx_webhook_verify_2024',
+          aiEnabled: true,
+          aiPrompt: DEFAULT_AI_PROMPT,
+          ...latest,
+        };
         setBusinessSettings(merged);
         setSettingsForm(merged);
         try {
@@ -103,9 +137,7 @@ export default function WhatsAppHub() {
       setOrders(allOrders);
       setLogs(allLogs);
 
-      // Build unified contact directory keyed by normalized phone or email
       const map = new Map();
-
       const upsertContact = (item) => {
         const formattedPhone = formatWhatsAppNumber(item.phone);
         const key = formattedPhone || (item.email ? item.email.toLowerCase() : `id-${item.id}`);
@@ -166,13 +198,43 @@ export default function WhatsAppHub() {
       setLoading(false);
     });
 
+    const unsubMessages = subscribeToRecords(
+      'whatsappMessages',
+      (msgs) => {
+        if (active) setLiveMessages(msgs || []);
+      },
+      () => {},
+      { orderBy: 'created_at', ascending: true },
+    );
+
     return () => {
       active = false;
+      unsubMessages();
     };
   }, [initialPhone]);
 
+  // Merge any incoming WhatsApp senders not yet in contacts
+  const allContacts = useMemo(() => {
+    const map = new Map(contacts.map((c) => [c.key, c]));
+    liveMessages.forEach((m) => {
+      const phone = formatWhatsAppNumber(m.phone);
+      if (!phone || map.has(phone)) return;
+      map.set(phone, {
+        key: phone,
+        name: m.clientName || `+${phone}`,
+        businessName: '',
+        email: '',
+        phone: `+${phone}`,
+        formattedPhone: phone,
+        sources: ['WhatsApp'],
+        hasInquiry: false,
+      });
+    });
+    return Array.from(map.values());
+  }, [contacts, liveMessages]);
+
   const enrichedContacts = useMemo(() => {
-    return contacts.map((c) => {
+    return allContacts.map((c) => {
       const clientOrders = orders.filter((o) => {
         const orderPhone = formatWhatsAppNumber(o.customerPhone);
         const matchPhone = c.formattedPhone && orderPhone && c.formattedPhone === orderPhone;
@@ -186,14 +248,18 @@ export default function WhatsAppHub() {
           || o.balancePaymentStatus === 'Pending Verification'
           || (o.balanceAmount > 0 && o.balancePaymentStatus !== 'Approved'),
       );
+      const threadCount = c.formattedPhone
+        ? liveMessages.filter((m) => formatWhatsAppNumber(m.phone) === c.formattedPhone).length
+        : 0;
       return {
         ...c,
         orders: clientOrders,
         latestOrder: clientOrders[0] || null,
         pendingPayment,
+        threadCount,
       };
     });
-  }, [contacts, orders]);
+  }, [allContacts, orders, liveMessages]);
 
   const filteredContacts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -220,8 +286,8 @@ export default function WhatsAppHub() {
   const activePhone = quickMode ? customPhone : selectedContact?.phone || '';
   const activeName = quickMode ? (customName || 'there') : (selectedContact?.name || 'there');
   const activeLatestOrder = selectedContact?.latestOrder || null;
+  const normalizedActivePhone = formatWhatsAppNumber(activePhone);
 
-  // Populate composer when contact or template changes
   useEffect(() => {
     const tpl = WHATSAPP_TEMPLATES.find((t) => t.id === activeTemplateId) || WHATSAPP_TEMPLATES[0];
     const filled = fillWhatsAppTemplate(tpl.body, {
@@ -233,16 +299,22 @@ export default function WhatsAppHub() {
     setMessageText(filled);
   }, [activeTemplateId, activeName, activeLatestOrder]);
 
+  const activeLiveThread = useMemo(() => {
+    if (!normalizedActivePhone) return [];
+    return liveMessages.filter((m) => formatWhatsAppNumber(m.phone) === normalizedActivePhone);
+  }, [liveMessages, normalizedActivePhone]);
+
   const clientLogs = useMemo(() => {
-    const targetPhone = formatWhatsAppNumber(activePhone);
     const targetEmail = selectedContact?.email?.toLowerCase() || '';
     return logs.filter((log) => {
       const logPhone = formatWhatsAppNumber(log.phone);
-      if (targetPhone && logPhone && targetPhone === logPhone) return true;
+      if (normalizedActivePhone && logPhone && normalizedActivePhone === logPhone) return true;
       if (targetEmail && log.email && targetEmail === log.email.toLowerCase()) return true;
       return false;
     });
-  }, [logs, activePhone, selectedContact]);
+  }, [logs, normalizedActivePhone, selectedContact]);
+
+  const isCloudApiConnected = Boolean(businessSettings.phoneNumberId && businessSettings.accessToken);
 
   const handleCopyMessage = async () => {
     if (!messageText.trim()) return;
@@ -253,6 +325,47 @@ export default function WhatsAppHub() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast('Could not copy message', 'error');
+    }
+  };
+
+  const handleCopyWebhook = async () => {
+    try {
+      await navigator.clipboard.writeText(WEBHOOK_URL);
+      setCopiedWebhook(true);
+      toast('Webhook URL copied', 'success');
+      setTimeout(() => setCopiedWebhook(false), 2000);
+    } catch {
+      toast('Could not copy URL', 'error');
+    }
+  };
+
+  const handleSendCloudApi = async (e) => {
+    e.preventDefault();
+    if (!normalizedActivePhone || !liveReply.trim()) return;
+    setSendingLive(true);
+    try {
+      const { data: { session } } = await getSupabase().auth.getSession();
+      const res = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session?.access_token || ''}`,
+        },
+        body: JSON.stringify({
+          action: 'send',
+          to: normalizedActivePhone,
+          clientName: activeName,
+          text: liveReply.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || 'Failed to send via WhatsApp Cloud API');
+      setLiveReply('');
+      toast('Sent via WhatsApp Cloud API!', 'success');
+    } catch (error) {
+      toast(error.message, 'error');
+    } finally {
+      setSendingLive(false);
     }
   };
 
@@ -268,7 +381,7 @@ export default function WhatsAppHub() {
     try {
       const entry = await createRecord('whatsappLogs', {
         clientName: activeName,
-        phone: formatWhatsAppNumber(activePhone),
+        phone: normalizedActivePhone,
         email: selectedContact?.email || '',
         type: 'whatsapp_sent',
         message: messageText,
@@ -287,7 +400,7 @@ export default function WhatsAppHub() {
     try {
       const entry = await createRecord('whatsappLogs', {
         clientName: activeName,
-        phone: formatWhatsAppNumber(activePhone),
+        phone: normalizedActivePhone,
         email: selectedContact?.email || '',
         type: 'note',
         message: noteText.trim(),
@@ -303,13 +416,18 @@ export default function WhatsAppHub() {
     }
   };
 
-  const handleSaveSettings = async (e) => {
-    e.preventDefault();
-    const cleanPhone = formatWhatsAppNumber(settingsForm.displayPhone || settingsForm.phone);
+  const persistSettings = async (nextSettings, closeTarget) => {
+    const cleanPhone = formatWhatsAppNumber(nextSettings.displayPhone || nextSettings.phone);
     const updated = {
-      businessName: settingsForm.businessName.trim() || 'Muxx Digital',
-      displayPhone: settingsForm.displayPhone.trim() || '+94 77 296 4020',
+      businessName: nextSettings.businessName?.trim() || 'Muxx Digital',
+      displayPhone: nextSettings.displayPhone?.trim() || '+94 77 296 4020',
       phone: cleanPhone || '94772964020',
+      phoneNumberId: (nextSettings.phoneNumberId || '').trim(),
+      accessToken: (nextSettings.accessToken || '').trim(),
+      verifyToken: (nextSettings.verifyToken || 'muxx_webhook_verify_2024').trim(),
+      aiEnabled: nextSettings.aiEnabled !== false,
+      aiPrompt: (nextSettings.aiPrompt || DEFAULT_AI_PROMPT).trim(),
+      geminiKey: import.meta.env.VITE_GEMINI_API_KEY || '',
     };
 
     try {
@@ -321,8 +439,9 @@ export default function WhatsAppHub() {
       }
       setBusinessSettings(updated);
       localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(updated));
-      setSettingsModalOpen(false);
-      toast('WhatsApp Business settings saved!', 'success');
+      if (closeTarget === 'settings') setSettingsModalOpen(false);
+      if (closeTarget === 'ai') setAiModalOpen(false);
+      toast('WhatsApp & AI Bot settings saved!', 'success');
     } catch (error) {
       toast(`Could not save settings: ${error.message}`, 'error');
     }
@@ -338,7 +457,7 @@ export default function WhatsAppHub() {
             WhatsApp Business Hub
           </h1>
           <p className="page-subtitle">
-            Manage clients, send order &amp; payment updates, and log WhatsApp Business follow-ups from one place.
+            Handle clients directly from the dashboard with Meta Cloud API, Gemini AI Auto-Reply, and quick templates.
           </p>
         </div>
 
@@ -349,10 +468,19 @@ export default function WhatsAppHub() {
           </div>
           <button
             type="button"
-            className="btn btn-secondary wa-action-btn"
+            className={`btn wa-action-btn ${businessSettings.aiEnabled ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => {
-              setQuickMode((v) => !v);
+              setSettingsForm(businessSettings);
+              setAiModalOpen(true);
             }}
+          >
+            <Bot size={15} />
+            <span>AI Bot: {businessSettings.aiEnabled ? 'ON' : 'OFF'}</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary wa-action-btn"
+            onClick={() => setQuickMode((v) => !v)}
           >
             <Plus size={15} />
             <span>{quickMode ? 'Back to Clients' : 'Quick Number'}</span>
@@ -366,7 +494,7 @@ export default function WhatsAppHub() {
             }}
           >
             <Settings size={15} />
-            <span>Business Setup</span>
+            <span>API &amp; Setup</span>
           </button>
         </div>
       </div>
@@ -427,12 +555,13 @@ export default function WhatsAppHub() {
                     <div className="wa-contact-meta">
                       <div className="wa-contact-top">
                         <span className="wa-contact-name">{c.name}</span>
-                        {c.pendingPayment && (
+                        {c.threadCount > 0 ? (
+                          <span className="wa-mini-tag ok">{c.threadCount} msg</span>
+                        ) : c.pendingPayment ? (
                           <span className="wa-mini-tag warn">Due</span>
-                        )}
-                        {!c.pendingPayment && c.orders.length > 0 && (
+                        ) : c.orders.length > 0 ? (
                           <span className="wa-mini-tag ok">{c.orders.length} Ord</span>
-                        )}
+                        ) : null}
                       </div>
                       <div className="wa-contact-sub">
                         {c.phone ? c.phone : (c.email || 'No phone number')}
@@ -474,7 +603,7 @@ export default function WhatsAppHub() {
                       <input
                         type="text"
                         className="input-field"
-                        placeholder="e.g. 077 123 4567"
+                        placeholder="e.g. +94 77 296 4020"
                         value={customPhone}
                         onChange={(e) => setCustomPhone(e.target.value)}
                       />
@@ -507,18 +636,36 @@ export default function WhatsAppHub() {
                   </div>
                 )}
 
-                {!quickMode && selectedContact && (
-                  <div className="wa-client-quick-links">
-                    <Link to="/dashboard/client-chats" className="btn btn-secondary wa-sm-btn">
-                      <MessageSquare size={14} />
-                      <span>Web Chat</span>
-                    </Link>
-                    <Link to="/dashboard/orders" className="btn btn-secondary wa-sm-btn">
-                      <Package size={14} />
-                      <span>Orders ({selectedContact.orders.length})</span>
-                    </Link>
+                <div className="wa-client-quick-links">
+                  <div className="wa-mode-switch">
+                    <button
+                      type="button"
+                      className={`wa-mode-btn ${workspaceMode === 'live' ? 'active' : ''}`}
+                      onClick={() => setWorkspaceMode('live')}
+                    >
+                      Live Inbox
+                    </button>
+                    <button
+                      type="button"
+                      className={`wa-mode-btn ${workspaceMode === 'templates' ? 'active' : ''}`}
+                      onClick={() => setWorkspaceMode('templates')}
+                    >
+                      Templates
+                    </button>
                   </div>
-                )}
+                  {!quickMode && selectedContact && (
+                    <>
+                      <Link to="/dashboard/client-chats" className="btn btn-secondary wa-sm-btn">
+                        <MessageSquare size={14} />
+                        <span>Web Chat</span>
+                      </Link>
+                      <Link to="/dashboard/orders" className="btn btn-secondary wa-sm-btn">
+                        <Package size={14} />
+                        <span>Orders ({selectedContact.orders.length})</span>
+                      </Link>
+                    </>
+                  )}
+                </div>
               </div>
 
               {/* Latest Order Snapshot */}
@@ -538,59 +685,122 @@ export default function WhatsAppHub() {
                 </div>
               )}
 
-              {/* Smart Templates */}
-              <div className="wa-templates-section">
-                <div className="wa-section-label">Quick Message Templates</div>
-                <div className="wa-templates-grid">
-                  {WHATSAPP_TEMPLATES.map((tpl) => (
-                    <button
-                      key={tpl.id}
-                      type="button"
-                      className={`wa-template-chip ${activeTemplateId === tpl.id ? 'active' : ''}`}
-                      onClick={() => setActiveTemplateId(tpl.id)}
-                    >
-                      {tpl.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              {workspaceMode === 'live' ? (
+                <div className="wa-live-inbox">
+                  {!isCloudApiConnected && (
+                    <div className="wa-api-notice">
+                      <span>
+                        Meta Cloud API not connected yet — add your <strong>Phone Number ID</strong> &amp; <strong>Access Token</strong> in{' '}
+                        <button type="button" className="wa-inline-link" onClick={() => setSettingsModalOpen(true)}>
+                          API &amp; Setup
+                        </button>{' '}
+                        to send/receive messages directly here, or switch to <strong>Templates</strong> for free 1-click WhatsApp Web sending.
+                      </span>
+                    </div>
+                  )}
 
-              {/* Composer */}
-              <div className="wa-composer">
-                <textarea
-                  rows={5}
-                  value={messageText}
-                  onChange={(e) => setMessageText(e.target.value)}
-                  placeholder="Write your WhatsApp message here..."
-                />
-                <div className="wa-composer-actions">
-                  <span className="wa-number-preview">
-                    {formatWhatsAppNumber(activePhone)
-                      ? `Sending to: +${formatWhatsAppNumber(activePhone)}`
-                      : 'Enter or select a valid phone number'}
-                  </span>
-                  <div className="wa-composer-btns">
+                  <div className="wa-thread-box">
+                    {activeLiveThread.length === 0 ? (
+                      <div className="wa-empty-thread">
+                        <Bot size={28} />
+                        <p>No live Cloud API messages with {activeName} yet.</p>
+                      </div>
+                    ) : (
+                      activeLiveThread.map((msg) => (
+                        <div
+                          key={msg.id}
+                          className={`wa-bubble ${msg.sender === 'client' ? 'incoming' : 'outgoing'}`}
+                        >
+                          <div className="wa-bubble-meta">
+                            <span>
+                              {msg.sender === 'client' ? activeName : msg.sender === 'ai' ? 'Muxx AI Bot' : 'Admin'}
+                            </span>
+                            <span>{msg.sentAt ? new Date(msg.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
+                          </div>
+                          <p>{msg.text}</p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  <form onSubmit={handleSendCloudApi} className="wa-live-composer">
+                    <input
+                      type="text"
+                      className="input-field"
+                      placeholder={isCloudApiConnected
+                        ? `Reply to ${activeName} via WhatsApp Cloud API...`
+                        : 'Connect Meta Cloud API in API & Setup to reply directly...'}
+                      value={liveReply}
+                      onChange={(e) => setLiveReply(e.target.value)}
+                      disabled={!isCloudApiConnected || !normalizedActivePhone}
+                    />
                     <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={handleCopyMessage}
-                    >
-                      {copied ? <Check size={15} /> : <Copy size={15} />}
-                      <span>{copied ? 'Copied' : 'Copy Text'}</span>
-                    </button>
-                    <button
-                      type="button"
+                      type="submit"
                       className="btn wa-send-btn"
-                      onClick={handleSendWhatsApp}
-                      disabled={!formatWhatsAppNumber(activePhone) || !messageText.trim()}
+                      disabled={sendingLive || !isCloudApiConnected || !normalizedActivePhone || !liveReply.trim()}
                     >
                       <Send size={15} />
-                      <span>Send via WhatsApp Business</span>
-                      <ExternalLink size={13} />
+                      <span>{sendingLive ? 'Sending...' : 'Send Reply'}</span>
                     </button>
-                  </div>
+                  </form>
                 </div>
-              </div>
+              ) : (
+                <>
+                  {/* Smart Templates */}
+                  <div className="wa-templates-section">
+                    <div className="wa-section-label">Quick Message Templates</div>
+                    <div className="wa-templates-grid">
+                      {WHATSAPP_TEMPLATES.map((tpl) => (
+                        <button
+                          key={tpl.id}
+                          type="button"
+                          className={`wa-template-chip ${activeTemplateId === tpl.id ? 'active' : ''}`}
+                          onClick={() => setActiveTemplateId(tpl.id)}
+                        >
+                          {tpl.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Composer */}
+                  <div className="wa-composer">
+                    <textarea
+                      rows={5}
+                      value={messageText}
+                      onChange={(e) => setMessageText(e.target.value)}
+                      placeholder="Write your WhatsApp message here..."
+                    />
+                    <div className="wa-composer-actions">
+                      <span className="wa-number-preview">
+                        {normalizedActivePhone
+                          ? `Sending to: +${normalizedActivePhone}`
+                          : 'Enter or select a valid phone number'}
+                      </span>
+                      <div className="wa-composer-btns">
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          onClick={handleCopyMessage}
+                        >
+                          {copied ? <Check size={15} /> : <Copy size={15} />}
+                          <span>{copied ? 'Copied' : 'Copy Text'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn wa-send-btn"
+                          onClick={handleSendWhatsApp}
+                          disabled={!normalizedActivePhone || !messageText.trim()}
+                        >
+                          <Send size={15} />
+                          <span>Send via WhatsApp Business</span>
+                          <ExternalLink size={13} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
 
               {/* Interaction History & Follow-up Notes */}
               <div className="wa-history-section">
@@ -638,40 +848,81 @@ export default function WhatsAppHub() {
         </section>
       </div>
 
-      {/* Business Settings Modal */}
+      {/* Business & Meta Cloud API Settings Modal */}
       {settingsModalOpen && (
         <div className="wa-modal-overlay" onClick={() => setSettingsModalOpen(false)}>
           <div className="wa-settings-modal glass-card animate-scale-in" onClick={(e) => e.stopPropagation()}>
             <div className="wa-modal-header">
-              <h3>WhatsApp Business Connection</h3>
+              <h3>WhatsApp Business &amp; Cloud API</h3>
               <button type="button" className="wa-modal-close" onClick={() => setSettingsModalOpen(false)} aria-label="Close">
                 <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleSaveSettings} className="wa-settings-form">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void persistSettings(settingsForm, 'settings');
+              }}
+              className="wa-settings-form"
+            >
               <div className="input-group">
                 <label className="input-label">Business Display Name</label>
                 <input
                   type="text"
                   className="input-field"
-                  value={settingsForm.businessName}
+                  value={settingsForm.businessName || ''}
                   onChange={(e) => setSettingsForm({ ...settingsForm, businessName: e.target.value })}
                   required
                 />
               </div>
               <div className="input-group">
-                <label className="input-label">Connected WhatsApp Business Number</label>
+                <label className="input-label">WhatsApp Business Number</label>
                 <input
                   type="text"
                   className="input-field"
                   placeholder="+94 77 296 4020"
-                  value={settingsForm.displayPhone}
+                  value={settingsForm.displayPhone || ''}
                   onChange={(e) => setSettingsForm({ ...settingsForm, displayPhone: e.target.value })}
                   required
                 />
-                <small className="wa-help-text">
-                  Ensure you are signed into this WhatsApp Business account on WhatsApp Desktop or web.whatsapp.com for instant 1-click messaging.
-                </small>
+              </div>
+              <div className="input-group">
+                <label className="input-label">Meta Phone Number ID</label>
+                <input
+                  type="text"
+                  className="input-field"
+                  placeholder="e.g. 1590412660811994"
+                  value={settingsForm.phoneNumberId || ''}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, phoneNumberId: e.target.value })}
+                />
+              </div>
+              <div className="input-group">
+                <label className="input-label">Meta Access Token</label>
+                <input
+                  type="password"
+                  className="input-field"
+                  placeholder="EAA..."
+                  value={settingsForm.accessToken || ''}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, accessToken: e.target.value })}
+                />
+              </div>
+              <div className="input-group">
+                <label className="input-label">Webhook Callback URL (Paste in Meta)</label>
+                <div className="wa-copy-row">
+                  <input type="text" className="input-field" value={WEBHOOK_URL} readOnly />
+                  <button type="button" className="btn btn-secondary" onClick={handleCopyWebhook}>
+                    {copiedWebhook ? <Check size={14} /> : <Copy size={14} />}
+                  </button>
+                </div>
+              </div>
+              <div className="input-group">
+                <label className="input-label">Webhook Verify Token</label>
+                <input
+                  type="text"
+                  className="input-field"
+                  value={settingsForm.verifyToken || ''}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, verifyToken: e.target.value })}
+                />
               </div>
               <div className="wa-modal-footer">
                 <button type="button" className="btn btn-secondary" onClick={() => setSettingsModalOpen(false)}>
@@ -679,6 +930,59 @@ export default function WhatsAppHub() {
                 </button>
                 <button type="submit" className="btn btn-primary">
                   Save Connection
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* AI Bot Training Modal */}
+      {aiModalOpen && (
+        <div className="wa-modal-overlay" onClick={() => setAiModalOpen(false)}>
+          <div className="wa-settings-modal wa-ai-modal glass-card animate-scale-in" onClick={(e) => e.stopPropagation()}>
+            <div className="wa-modal-header">
+              <h3>WhatsApp AI Bot Training</h3>
+              <button type="button" className="wa-modal-close" onClick={() => setAiModalOpen(false)} aria-label="Close">
+                <X size={18} />
+              </button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void persistSettings(settingsForm, 'ai');
+              }}
+              className="wa-settings-form"
+            >
+              <label className="wa-toggle-row">
+                <input
+                  type="checkbox"
+                  checked={Boolean(settingsForm.aiEnabled)}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, aiEnabled: e.target.checked })}
+                />
+                <span>Enable Gemini AI Auto-Reply for incoming WhatsApp messages</span>
+              </label>
+
+              <div className="input-group">
+                <label className="input-label">AI Bot Instructions &amp; Business Knowledge</label>
+                <textarea
+                  rows={8}
+                  className="input-field wa-ai-textarea"
+                  value={settingsForm.aiPrompt || ''}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, aiPrompt: e.target.value })}
+                  placeholder="Train your AI bot with your services, prices, tone, and rules..."
+                />
+                <small className="wa-help-text">
+                  The AI Bot automatically replies in English, Sinhala, or Singlish based on what the client sends.
+                </small>
+              </div>
+
+              <div className="wa-modal-footer">
+                <button type="button" className="btn btn-secondary" onClick={() => setAiModalOpen(false)}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  Save AI Training
                 </button>
               </div>
             </form>
