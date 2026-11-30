@@ -110,11 +110,11 @@ export default function Navbar() {
           ))}
           {isAuthenticated ? (
             <Link
-              to={isAdmin ? '/dashboard' : '/client-dashboard'}
+              to="/client-dashboard"
               className="mobile-link"
               onClick={handleNavClick}
             >
-              {isAdmin ? 'Admin Dashboard' : 'Client Dashboard'}
+              Client Dashboard
             </Link>
           ) : (
             <>

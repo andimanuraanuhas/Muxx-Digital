@@ -85,7 +85,7 @@ export default function Account() {
       return;
     }
 
-    navigate(nextPath || (isAdmin ? '/dashboard' : '/client-dashboard'), { replace: true });
+    navigate(nextPath || '/client-dashboard', { replace: true });
   };
 
   const handleDetailsSubmit = (event) => {
@@ -194,18 +194,10 @@ export default function Account() {
                 <h1>Welcome{userProfile?.name ? `, ${userProfile.name}` : ' back'}!</h1>
                 <p className="account-description">You are signed in as {user?.email}.</p>
                 <div className="account-actions">
-                  {isAdmin ? (
-                    <Link to="/dashboard" className="btn btn-primary">
-                      Open Admin Dashboard <ArrowRight size={17} />
-                    </Link>
-                  ) : (
-                    <>
-                      <Link to="/client-dashboard" className="btn btn-primary">
-                        <ShoppingBag size={17} /> Open Client Dashboard
-                      </Link>
-                      <Link to="/pricing" className="btn btn-secondary">Browse Services</Link>
-                    </>
-                  )}
+                  <Link to="/client-dashboard" className="btn btn-primary">
+                    <ShoppingBag size={17} /> Open Client Dashboard
+                  </Link>
+                  <Link to="/pricing" className="btn btn-secondary">Browse Services</Link>
                   <button type="button" className="account-logout" onClick={handleLogout}>
                     <LogOut size={15} /> Sign out
                   </button>

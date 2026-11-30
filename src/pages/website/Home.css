@@ -343,25 +343,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 140px;
-  height: 60px;
-  padding: 0 24px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(148, 163, 184, 0.08);
-  border-radius: var(--radius-lg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  transition: all var(--transition-base);
+  min-width: 120px;
+  height: 56px;
+  padding: 0 18px;
+  background: transparent;
+  border: none;
+  transition: transform var(--transition-base), opacity var(--transition-base);
   cursor: default;
-  opacity: 0.75;
+  opacity: 0.78;
 }
 
 .brand-marquee-logo-card:hover {
   opacity: 1;
-  background: rgba(147, 51, 234, 0.08);
-  border-color: rgba(168, 85, 247, 0.35);
-  box-shadow: 0 8px 24px rgba(147, 51, 234, 0.18), 0 0 15px rgba(147, 51, 234, 0.1);
-  transform: translateY(-2px);
+  transform: translateY(-2px) scale(1.04);
 }
 
 /* Image logo render on website marquee */

@@ -3,9 +3,11 @@ import { Sparkles, Mail, Phone, MapPin, Clock, MessageSquare, ExternalLink, Send
 import './Contact.css';
 
 
-const WA_NUMBER = '94779474855';
+const WA_NUMBER = '94772964020';
+const WA_DISPLAY = '+94 77 296 4020';
 const WA_LINK   = `https://wa.me/${WA_NUMBER}`;
 const EMAIL     = 'info.muxxdigital@gmail.com';
+const MAPS_LINK = 'https://maps.app.goo.gl/3ae2454471d0cd5d';
 
 /* WhatsApp SVG icon (inline so no external dep needed) */
 function WAIcon({ size = 20, color = 'currentColor' }) {
@@ -32,35 +34,19 @@ const buildWAMessage = (service) => {
 export default function Contact() {
   const contactInfo = [
     {
-      id: 'wa',
-      icon: <WAIcon size={20} color="#25d366" />,
-      label: 'WhatsApp (Fastest)',
-      value: '+94 77 947 4855',
-      href: WA_LINK,
-      accent: 'green',
-    },
-    {
-      id: 'email',
-      icon: <Mail size={20} />,
-      label: 'Email',
-      value: EMAIL,
-      href: `mailto:${EMAIL}`,
-      accent: 'purple',
-    },
-    {
       id: 'phone',
       icon: <Phone size={20} />,
-      label: 'Phone',
-      value: '+94 77 947 4855',
-      href: 'tel:+94779474855',
+      label: 'Phone / Call',
+      value: WA_DISPLAY,
+      href: `tel:+${WA_NUMBER}`,
       accent: null,
     },
     {
       id: 'location',
       icon: <MapPin size={20} />,
-      label: 'Studio Location',
-      value: 'Muxx Digital, Sri Lanka',
-      href: 'https://maps.app.goo.gl/3ae2454471d0cd5d',
+      label: 'Studio Address',
+      value: 'Muxx Digital Studio, Piliyandala, Sri Lanka',
+      href: MAPS_LINK,
       accent: null,
     },
     {
@@ -129,7 +115,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <div className="channel-label">WhatsApp — Fastest Response</div>
-                    <div className="channel-value">+94 77 947 4855</div>
+                    <div className="channel-value">{WA_DISPLAY}</div>
                   </div>
                   <div className="channel-badge channel-badge--live">● Live</div>
                 </div>
@@ -239,12 +225,12 @@ export default function Contact() {
                       <span>Studio Location &amp; Navigation</span>
                     </div>
                     <a
-                      href="https://maps.app.goo.gl/3ae2454471d0cd5d"
+                      href={MAPS_LINK}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="map-open-link"
                     >
-                      Open Maps <ExternalLink size={13} />
+                      Get Directions <ExternalLink size={13} />
                     </a>
                   </div>
                   <div className="map-mini-container">

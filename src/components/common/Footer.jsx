@@ -68,7 +68,6 @@ export default function Footer() {
             <Link to="/portfolio" className="footer-link">Portfolio</Link>
             <Link to="/pricing" className="footer-link">Pricing &amp; Packages</Link>
             <Link to="/contact" className="footer-link">Contact</Link>
-            <Link to="/admin/login" className="footer-link">Admin Portal</Link>
           </div>
 
           <div className="footer-links-group">
@@ -76,14 +75,14 @@ export default function Footer() {
 
             {/* WhatsApp */}
             <a
-              href="https://wa.me/94779474855"
+              href="https://wa.me/94772964020"
               target="_blank"
               rel="noopener noreferrer"
               className="footer-link footer-contact-link footer-wa-link"
               id="footer-whatsapp"
             >
               <WAIcon />
-              +94 77 947 4855
+              +94 77 296 4020
             </a>
 
             {/* Email */}
@@ -97,9 +96,9 @@ export default function Footer() {
             </a>
 
             {/* Phone */}
-            <a href="tel:+94779474855" className="footer-link footer-contact-link">
+            <a href="tel:+94772964020" className="footer-link footer-contact-link">
               <Phone size={14} />
-              +94 77 947 4855
+              +94 77 296 4020
             </a>
 
             {/* Location */}
