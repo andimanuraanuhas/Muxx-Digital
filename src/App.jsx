@@ -14,6 +14,7 @@ import Portfolio from './pages/website/Portfolio';
 import About from './pages/website/About';
 import Contact from './pages/website/Contact';
 import Account from './pages/website/Account';
+import Privacy from './pages/website/Privacy';
 import Login from './pages/dashboard/Login';
 import Dashboard from './pages/dashboard/Dashboard';
 import Projects from './pages/dashboard/Projects';
@@ -124,6 +125,7 @@ function AppRoutes() {
       <Route path="/portfolio" element={<WebsiteLayout><Portfolio /></WebsiteLayout>} />
       <Route path="/about" element={<WebsiteLayout><About /></WebsiteLayout>} />
       <Route path="/contact" element={<WebsiteLayout><Contact /></WebsiteLayout>} />
+      <Route path="/privacy" element={<WebsiteLayout><Privacy /></WebsiteLayout>} />
       <Route path="/account" element={<Account />} />
       
       {/* Auth */}
