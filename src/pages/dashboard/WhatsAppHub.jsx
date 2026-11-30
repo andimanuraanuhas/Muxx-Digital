@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   MessageSquare, Search, Send, Copy, Check, Phone, Building2,
@@ -39,6 +39,29 @@ function formatLkr(amount) {
   return `LKR ${num.toLocaleString('en-LK')}`;
 }
 
+// Avatar color from name
+function avatarColor(name = '') {
+  const colors = [
+    '#6366f1','#8b5cf6','#ec4899','#f59e0b','#10b981',
+    '#3b82f6','#ef4444','#06b6d4','#84cc16','#f97316',
+  ];
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return colors[Math.abs(hash) % colors.length];
+}
+
+function formatMsgTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const now = new Date();
+  const isToday = d.toDateString() === now.toDateString();
+  if (isToday) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString([], { day: '2-digit', month: 'short' });
+}
+
 export default function WhatsAppHub() {
   const { toast } = useModal();
   const [searchParams] = useSearchParams();
@@ -77,6 +100,21 @@ export default function WhatsAppHub() {
 
   // Quick Replies panel
   const [quickRepliesOpen, setQuickRepliesOpen] = useState(false);
+
+  // Thread auto-scroll ref & scroll-to-bottom indicator
+  const threadBoxRef = useRef(null);
+  const isAtBottomRef = useRef(true);
+  const prevActiveLenRef = useRef(0);
+  const hasAutoSelectedRef = useRef(false);
+  const [showScrollBtn, setShowScrollBtn] = useState(false);
+  const [newBelowCount, setNewBelowCount] = useState(0);
+
+  // Seen tracking: Set of contact keys that admin has opened (seen)
+  const [seenKeys, setSeenKeys] = useState(() => {
+    try { return new Set(JSON.parse(localStorage.getItem('muxx_wa_seen') || '[]')); } catch { return new Set(); }
+  });
+  // Track last seen message count per key to detect new messages
+  const prevThreadCountRef = useRef({});
 
   // Quotation modal
   const [quotationOpen, setQuotationOpen] = useState(false);
@@ -263,8 +301,13 @@ export default function WhatsAppHub() {
           || o.balancePaymentStatus === 'Pending Verification'
           || (o.balanceAmount > 0 && o.balancePaymentStatus !== 'Approved'),
       );
-      const threadCount = c.formattedPhone
-        ? liveMessages.filter((m) => formatWhatsAppNumber(m.phone) === c.formattedPhone).length
+      const thread = c.formattedPhone
+        ? liveMessages.filter((m) => formatWhatsAppNumber(m.phone) === c.formattedPhone)
+        : [];
+      const threadCount = thread.length;
+      const lastMsg = thread[thread.length - 1] || null;
+      const unreadCount = c.formattedPhone && !seenKeys.has(c.formattedPhone)
+        ? thread.filter((m) => m.sender === 'client').length
         : 0;
       return {
         ...c,
@@ -272,9 +315,19 @@ export default function WhatsAppHub() {
         latestOrder: clientOrders[0] || null,
         pendingPayment,
         threadCount,
+        lastMsg,
+        unreadCount,
       };
+    }).sort((a, b) => {
+      // Sort by last message time descending
+      const ta = a.lastMsg?.sentAt || a.lastMsg?.created_at || '';
+      const tb = b.lastMsg?.sentAt || b.lastMsg?.created_at || '';
+      if (ta && tb) return tb.localeCompare(ta);
+      if (ta) return -1;
+      if (tb) return 1;
+      return (a.name || '').localeCompare(b.name || '');
     });
-  }, [allContacts, orders, liveMessages]);
+  }, [allContacts, orders, liveMessages, seenKeys]);
 
   const filteredContacts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -330,6 +383,91 @@ export default function WhatsAppHub() {
   }, [logs, normalizedActivePhone, selectedContact]);
 
   const isCloudApiConnected = Boolean(businessSettings.phoneNumberId && businessSettings.accessToken);
+
+  // Auto-select the contact with the latest message on initial load/reload
+  useEffect(() => {
+    if (initialPhone || hasAutoSelectedRef.current || enrichedContacts.length === 0) return;
+    if (liveMessages.length > 0 && enrichedContacts[0]?.lastMsg) {
+      setSelectedKey(enrichedContacts[0].key);
+      hasAutoSelectedRef.current = true;
+    }
+  }, [initialPhone, enrichedContacts, liveMessages.length]);
+
+  const scrollToBottom = (smooth = true) => {
+    const el = threadBoxRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+    isAtBottomRef.current = true;
+    setShowScrollBtn(false);
+    setNewBelowCount(0);
+  };
+
+  const handleThreadScroll = () => {
+    const el = threadBoxRef.current;
+    if (!el) return;
+    const distFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    const atBottom = distFromBottom < 48;
+    isAtBottomRef.current = atBottom;
+    setShowScrollBtn(!atBottom);
+    if (atBottom) setNewBelowCount(0);
+  };
+
+  // Reset scroll to bottom when switching contacts
+  useEffect(() => {
+    isAtBottomRef.current = true;
+    prevActiveLenRef.current = activeLiveThread.length;
+    setShowScrollBtn(false);
+    setNewBelowCount(0);
+    requestAnimationFrame(() => scrollToBottom(false));
+  }, [normalizedActivePhone]);
+
+  // Auto-scroll on new messages if already at bottom; otherwise show floating indicator
+  useEffect(() => {
+    const prevLen = prevActiveLenRef.current;
+    const currLen = activeLiveThread.length;
+    prevActiveLenRef.current = currLen;
+    if (currLen === 0) return;
+
+    if (isAtBottomRef.current || currLen <= prevLen) {
+      requestAnimationFrame(() => scrollToBottom(currLen > prevLen));
+    } else {
+      setNewBelowCount((c) => c + (currLen - prevLen));
+      setShowScrollBtn(true);
+    }
+  }, [activeLiveThread.length]);
+
+  // Mark current contact as seen when opened; persist to localStorage
+  useEffect(() => {
+    if (!normalizedActivePhone) return;
+    setSeenKeys((prev) => {
+      const next = new Set(prev);
+      next.add(normalizedActivePhone);
+      try { localStorage.setItem('muxx_wa_seen', JSON.stringify([...next])); } catch {}
+      return next;
+    });
+  }, [normalizedActivePhone]);
+
+  // Detect new incoming client messages on NON-active threads → mark as unseen
+  useEffect(() => {
+    liveMessages.forEach((m) => {
+      if (m.sender !== 'client') return;
+      const phone = formatWhatsAppNumber(m.phone);
+      if (!phone || phone === normalizedActivePhone) return;
+      const prev = prevThreadCountRef.current[phone] || 0;
+      const curr = liveMessages.filter(
+        (x) => formatWhatsAppNumber(x.phone) === phone && x.sender === 'client',
+      ).length;
+      if (curr > prev) {
+        setSeenKeys((s) => {
+          const next = new Set(s);
+          next.delete(phone);
+          try { localStorage.setItem('muxx_wa_seen', JSON.stringify([...next])); } catch {}
+          return next;
+        });
+      }
+      prevThreadCountRef.current[phone] = curr;
+    });
+  }, [liveMessages, normalizedActivePhone]);
 
   const handleCopyMessage = async () => {
     if (!messageText.trim()) return;
@@ -633,32 +771,39 @@ export default function WhatsAppHub() {
             ) : (
               filteredContacts.map((c) => {
                 const isSelected = !quickMode && selectedKey === c.key;
+                const dpColor = avatarColor(c.name || c.phone || 'C');
+                const hasUnread = c.unreadCount > 0 && !isSelected;
                 return (
                   <button
                     key={c.key}
                     type="button"
-                    className={`wa-contact-item ${isSelected ? 'selected' : ''}`}
+                    className={`wa-contact-item ${isSelected ? 'selected' : ''} ${hasUnread ? 'has-unread' : ''}`}
                     onClick={() => {
                       setQuickMode(false);
                       setSelectedKey(c.key);
                     }}
                   >
-                    <div className="wa-contact-avatar">
+                    <div className="wa-contact-avatar" style={{ background: dpColor }}>
                       {(c.name || 'C').charAt(0).toUpperCase()}
                     </div>
                     <div className="wa-contact-meta">
                       <div className="wa-contact-top">
-                        <span className="wa-contact-name">{c.name}</span>
-                        {c.threadCount > 0 ? (
-                          <span className="wa-mini-tag ok">{c.threadCount} msg</span>
+                        <span className={`wa-contact-name ${hasUnread ? 'bold' : ''}`}>{c.name}</span>
+                        <span className={`wa-contact-time ${hasUnread ? 'unread' : ''}`}>
+                          {c.lastMsg ? formatMsgTime(c.lastMsg.sentAt || c.lastMsg.created_at) : ''}
+                        </span>
+                      </div>
+                      <div className="wa-contact-bottom">
+                        <span className="wa-contact-sub">
+                          {c.lastMsg
+                            ? (c.lastMsg.sender === 'admin' || c.lastMsg.sender === 'ai' ? '✓ ' : '') + (c.lastMsg.text || '').slice(0, 32) + ((c.lastMsg.text || '').length > 32 ? '…' : '')
+                            : (c.phone || c.email || 'No phone number')}
+                        </span>
+                        {hasUnread ? (
+                          <span className="wa-unread-badge">{c.unreadCount}</span>
                         ) : c.pendingPayment ? (
                           <span className="wa-mini-tag warn">Due</span>
-                        ) : c.orders.length > 0 ? (
-                          <span className="wa-mini-tag ok">{c.orders.length} Ord</span>
                         ) : null}
-                      </div>
-                      <div className="wa-contact-sub">
-                        {c.phone ? c.phone : (c.email || 'No phone number')}
                       </div>
                     </div>
                   </button>
@@ -705,7 +850,10 @@ export default function WhatsAppHub() {
                   </div>
                 ) : (
                   <div className="wa-client-identity">
-                    <div className="wa-client-avatar-lg">
+                    <div
+                      className="wa-client-avatar-lg"
+                      style={{ background: avatarColor(selectedContact.name || selectedContact.phone || 'C') }}
+                    >
                       {(selectedContact.name || 'C').charAt(0).toUpperCase()}
                     </div>
                     <div>
@@ -793,27 +941,57 @@ export default function WhatsAppHub() {
                     </div>
                   )}
 
-                  <div className="wa-thread-box">
-                    {activeLiveThread.length === 0 ? (
-                      <div className="wa-empty-thread">
-                        <Bot size={28} />
-                        <p>No live Cloud API messages with {activeName} yet.</p>
-                      </div>
-                    ) : (
-                      activeLiveThread.map((msg) => (
-                        <div
-                          key={msg.id}
-                          className={`wa-bubble ${msg.sender === 'client' ? 'incoming' : 'outgoing'}`}
-                        >
-                          <div className="wa-bubble-meta">
-                            <span>
-                              {msg.sender === 'client' ? activeName : msg.sender === 'ai' ? 'Muxx AI Bot' : 'Admin'}
-                            </span>
-                            <span>{msg.sentAt ? new Date(msg.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
-                          </div>
-                          <p>{msg.text}</p>
+                  <div className="wa-thread-wrap">
+                    <div className="wa-thread-box" ref={threadBoxRef} onScroll={handleThreadScroll}>
+                      {activeLiveThread.length === 0 ? (
+                        <div className="wa-empty-thread">
+                          <Bot size={28} />
+                          <p>No live Cloud API messages with {activeName} yet.</p>
                         </div>
-                      ))
+                      ) : (
+                        activeLiveThread.map((msg, idx) => {
+                          const isClient = msg.sender === 'client';
+                          const isLast = idx === activeLiveThread.length - 1;
+                          const isOutgoing = !isClient;
+                          const senderLabel = isClient ? activeName : msg.sender === 'ai' ? '🤖 Muxx AI' : 'Admin';
+                          const clientDpColor = avatarColor(activeName);
+                          return (
+                            <div key={msg.id} className={`wa-bubble-row ${isClient ? 'incoming' : 'outgoing'}`}>
+                              {isClient && (
+                                <div className="wa-bubble-dp" style={{ background: clientDpColor }}>
+                                  {(activeName || 'C').charAt(0).toUpperCase()}
+                                </div>
+                              )}
+                              <div className={`wa-bubble ${isClient ? 'incoming' : 'outgoing'}`}>
+                                <div className="wa-bubble-meta">
+                                  <span>{senderLabel}</span>
+                                  <span>{msg.sentAt ? new Date(msg.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
+                                </div>
+                                <p>{msg.text}</p>
+                                {isOutgoing && (
+                                  <div className="wa-seen-tick">
+                                    {isLast ? <span className="wa-tick seen">✓✓ Seen</span> : <span className="wa-tick">✓✓</span>}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    {showScrollBtn && (
+                      <button
+                        type="button"
+                        className={`wa-scroll-bottom-btn ${newBelowCount > 0 ? 'has-new' : ''}`}
+                        onClick={() => scrollToBottom(true)}
+                        title="Scroll to latest message"
+                      >
+                        {newBelowCount > 0 && (
+                          <span className="wa-scroll-new-badge">{newBelowCount} new</span>
+                        )}
+                        <ChevronDown size={16} />
+                      </button>
                     )}
                   </div>
 

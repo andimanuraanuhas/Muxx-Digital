@@ -956,3 +956,159 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ─── Contact List upgrades ─── */
+.wa-contact-time {
+  font-size: 10px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.wa-contact-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.wa-contact-name.bold {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.wa-contact-item.has-unread .wa-contact-name {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.wa-unread-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #22c55e;
+  color: #000;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ─── Chat bubble row with DP ─── */
+.wa-bubble-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 85%;
+}
+
+.wa-bubble-row.incoming {
+  align-self: flex-start;
+}
+
+.wa-bubble-row.outgoing {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.wa-bubble-row.outgoing .wa-bubble {
+  align-self: flex-end;
+}
+
+.wa-bubble-row.incoming .wa-bubble {
+  align-self: flex-start;
+}
+
+.wa-bubble-dp {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+  margin-bottom: 2px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+/* Override bubble alignment inside row */
+.wa-bubble-row .wa-bubble {
+  max-width: 100%;
+}
+
+/* ─── Seen tick ─── */
+.wa-seen-tick {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 3px;
+}
+
+.wa-tick {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: -0.5px;
+}
+
+.wa-tick.seen {
+  color: #60a5fa;
+  font-weight: 600;
+}
+
+/* ─── Unread Time & Scroll-to-bottom Floating Button ─── */
+.wa-contact-time.unread {
+  color: #22c55e;
+  font-weight: 700;
+}
+
+.wa-thread-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.wa-scroll-bottom-btn {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(18, 22, 34, 0.92);
+  color: var(--text-primary);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.wa-scroll-bottom-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(30, 36, 54, 0.98);
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.wa-scroll-bottom-btn.has-new {
+  border-color: rgba(34, 197, 94, 0.55);
+  background: rgba(16, 40, 28, 0.95);
+  color: #86efac;
+  padding: 7px 12px;
+}
+
+.wa-scroll-new-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #22c55e;
+}
