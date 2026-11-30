@@ -1,7 +1,7 @@
 export const DEFAULT_BUSINESS_WHATSAPP = {
   businessName: 'Muxx Digital',
-  phone: '94779474855',
-  displayPhone: '077 9 474 855',
+  phone: '94772964020',
+  displayPhone: '+94 77 296 4020',
 };
 
 /**

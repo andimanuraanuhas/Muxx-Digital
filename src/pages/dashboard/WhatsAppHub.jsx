@@ -308,8 +308,8 @@ export default function WhatsAppHub() {
     const cleanPhone = formatWhatsAppNumber(settingsForm.displayPhone || settingsForm.phone);
     const updated = {
       businessName: settingsForm.businessName.trim() || 'Muxx Digital',
-      displayPhone: settingsForm.displayPhone.trim() || '077 9 474 855',
-      phone: cleanPhone || '94779474855',
+      displayPhone: settingsForm.displayPhone.trim() || '+94 77 296 4020',
+      phone: cleanPhone || '94772964020',
     };
 
     try {
@@ -664,7 +664,7 @@ export default function WhatsAppHub() {
                 <input
                   type="text"
                   className="input-field"
-                  placeholder="077 9 474 855"
+                  placeholder="+94 77 296 4020"
                   value={settingsForm.displayPhone}
                   onChange={(e) => setSettingsForm({ ...settingsForm, displayPhone: e.target.value })}
                   required

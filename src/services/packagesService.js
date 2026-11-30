@@ -253,7 +253,7 @@ export const BANK_DETAILS = {
   accountName: 'MUXX DIGITAL',
   accountNumber: '8012345678',
   branch: 'City Branch',
-  contactPhone: '077 9 474 855',
+  contactPhone: '+94 77 296 4020',
   website: 'www.muxx.digital'
 };
 
