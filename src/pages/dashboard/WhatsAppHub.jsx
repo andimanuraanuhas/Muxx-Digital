@@ -951,47 +951,6 @@ export default function WhatsAppHub() {
                 </>
               )}
 
-              {/* Interaction History & Follow-up Notes */}
-              <div className="wa-history-section">
-                <div className="wa-section-label">
-                  <Clock size={14} />
-                  <span>Client Follow-up &amp; WhatsApp Log ({clientLogs.length})</span>
-                </div>
-
-                <form onSubmit={handleAddNote} className="wa-note-form">
-                  <input
-                    type="text"
-                    className="input-field"
-                    placeholder="Add a call/WhatsApp follow-up note (e.g. Client confirmed design, paying Friday)..."
-                    value={noteText}
-                    onChange={(e) => setNoteText(e.target.value)}
-                  />
-                  <button type="submit" className="btn btn-primary" disabled={savingNote || !noteText.trim()}>
-                    <UserCheck size={15} />
-                    <span>Log Note</span>
-                  </button>
-                </form>
-
-                <div className="wa-logs-list">
-                  {clientLogs.length === 0 ? (
-                    <div className="wa-no-logs">No WhatsApp messages or notes logged for this client yet.</div>
-                  ) : (
-                    clientLogs.map((log) => (
-                      <div key={log.id} className="wa-log-item">
-                        <div className="wa-log-meta">
-                          <span className={`wa-log-type ${log.type === 'whatsapp_sent' ? 'sent' : 'note'}`}>
-                            {log.type === 'whatsapp_sent' ? 'WhatsApp Sent' : 'Admin Note'}
-                          </span>
-                          <span className="wa-log-time">
-                            {log.sentAt ? new Date(log.sentAt).toLocaleString() : ''}
-                          </span>
-                        </div>
-                        <p className="wa-log-msg">{log.message}</p>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
             </>
           )}
         </section>
