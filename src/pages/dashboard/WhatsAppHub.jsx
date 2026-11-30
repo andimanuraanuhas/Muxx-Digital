@@ -203,6 +203,7 @@ export default function WhatsAppHub() {
           email: '',
           phone: '',
           formattedPhone: '',
+          avatarUrl: '',
           sources: [],
           hasInquiry: false,
         };
@@ -214,6 +215,7 @@ export default function WhatsAppHub() {
           email: existing.email || item.email || '',
           phone: existing.phone || item.phone || '',
           formattedPhone: existing.formattedPhone || formattedPhone,
+          avatarUrl: existing.avatarUrl || item.avatarUrl || item.photoURL || item.avatar || '',
           sources: Array.from(new Set([...existing.sources, item.source])),
           hasInquiry: existing.hasInquiry || item.source === 'Inquiry',
         });
@@ -442,7 +444,10 @@ export default function WhatsAppHub() {
     setSeenKeys((prev) => {
       const next = new Set(prev);
       next.add(normalizedActivePhone);
-      try { localStorage.setItem('muxx_wa_seen', JSON.stringify([...next])); } catch {}
+      try {
+        localStorage.setItem('muxx_wa_seen', JSON.stringify([...next]));
+        window.dispatchEvent(new Event('muxx_wa_seen_updated'));
+      } catch {}
       return next;
     });
   }, [normalizedActivePhone]);
@@ -461,7 +466,10 @@ export default function WhatsAppHub() {
         setSeenKeys((s) => {
           const next = new Set(s);
           next.delete(phone);
-          try { localStorage.setItem('muxx_wa_seen', JSON.stringify([...next])); } catch {}
+          try {
+            localStorage.setItem('muxx_wa_seen', JSON.stringify([...next]));
+            window.dispatchEvent(new Event('muxx_wa_seen_updated'));
+          } catch {}
           return next;
         });
       }
@@ -784,7 +792,11 @@ export default function WhatsAppHub() {
                     }}
                   >
                     <div className="wa-contact-avatar" style={{ background: dpColor }}>
-                      {(c.name || 'C').charAt(0).toUpperCase()}
+                      {c.avatarUrl ? (
+                        <img src={c.avatarUrl} alt={c.name} className="wa-avatar-img" />
+                      ) : (
+                        (c.name || 'C').charAt(0).toUpperCase()
+                      )}
                     </div>
                     <div className="wa-contact-meta">
                       <div className="wa-contact-top">
@@ -795,9 +807,16 @@ export default function WhatsAppHub() {
                       </div>
                       <div className="wa-contact-bottom">
                         <span className="wa-contact-sub">
-                          {c.lastMsg
-                            ? (c.lastMsg.sender === 'admin' || c.lastMsg.sender === 'ai' ? '✓ ' : '') + (c.lastMsg.text || '').slice(0, 32) + ((c.lastMsg.text || '').length > 32 ? '…' : '')
-                            : (c.phone || c.email || 'No phone number')}
+                          {c.lastMsg ? (
+                            <>
+                              {(c.lastMsg.sender === 'admin' || c.lastMsg.sender === 'ai') && (
+                                <span className="wa-sidebar-tick">✓✓ </span>
+                              )}
+                              {(c.lastMsg.text || '').slice(0, 32) + ((c.lastMsg.text || '').length > 32 ? '…' : '')}
+                            </>
+                          ) : (
+                            c.phone || c.email || 'No phone number'
+                          )}
                         </span>
                         {hasUnread ? (
                           <span className="wa-unread-badge">{c.unreadCount}</span>
@@ -854,7 +873,11 @@ export default function WhatsAppHub() {
                       className="wa-client-avatar-lg"
                       style={{ background: avatarColor(selectedContact.name || selectedContact.phone || 'C') }}
                     >
-                      {(selectedContact.name || 'C').charAt(0).toUpperCase()}
+                      {selectedContact.avatarUrl ? (
+                        <img src={selectedContact.avatarUrl} alt={selectedContact.name} className="wa-avatar-img" />
+                      ) : (
+                        (selectedContact.name || 'C').charAt(0).toUpperCase()
+                      )}
                     </div>
                     <div>
                       <div className="wa-client-name-row">
@@ -907,6 +930,18 @@ export default function WhatsAppHub() {
                       </Link>
                     </>
                   )}
+                  <button
+                    type="button"
+                    className="btn btn-secondary wa-sm-btn wa-close-chat-btn"
+                    onClick={() => {
+                      setQuickMode(false);
+                      setSelectedKey('');
+                    }}
+                    title="Close chat"
+                  >
+                    <X size={14} />
+                    <span>Close</span>
+                  </button>
                 </div>
               </div>
 
@@ -959,7 +994,11 @@ export default function WhatsAppHub() {
                             <div key={msg.id} className={`wa-bubble-row ${isClient ? 'incoming' : 'outgoing'}`}>
                               {isClient && (
                                 <div className="wa-bubble-dp" style={{ background: clientDpColor }}>
-                                  {(activeName || 'C').charAt(0).toUpperCase()}
+                                  {selectedContact?.avatarUrl ? (
+                                    <img src={selectedContact.avatarUrl} alt={activeName} className="wa-avatar-img" />
+                                  ) : (
+                                    (activeName || 'C').charAt(0).toUpperCase()
+                                  )}
                                 </div>
                               )}
                               <div className={`wa-bubble ${isClient ? 'incoming' : 'outgoing'}`}>
@@ -970,7 +1009,7 @@ export default function WhatsAppHub() {
                                 <p>{msg.text}</p>
                                 {isOutgoing && (
                                   <div className="wa-seen-tick">
-                                    {isLast ? <span className="wa-tick seen">✓✓ Seen</span> : <span className="wa-tick">✓✓</span>}
+                                    <span className="wa-tick seen">{isLast ? '✓✓ Seen' : '✓✓'}</span>
                                   </div>
                                 )}
                               </div>
