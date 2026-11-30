@@ -710,11 +710,16 @@
 
 .service-card {
   position: relative;
+  height: 100%;
   padding: var(--space-2xl);
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
   overflow: hidden;
+}
+
+.service-link {
+  margin-top: auto;
 }
 
 .coming-soon-badge {

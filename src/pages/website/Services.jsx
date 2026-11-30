@@ -45,8 +45,15 @@ const services = [
     description: 'Cinematic video production that tells your story dynamically. From creative direction and on-set shooting to cinematic drone capture.',
     features: ['Commercial Shoots', 'Brand Stories & Promos', 'Event Aftermovies', 'Social Reels & Shorts', 'Aerial & Drone Footage', 'On-Location Directing'],
     color: 'cyan',
-    comingSoon: true,
-    badge: 'Available Soon',
+    badge: 'Production',
+  },
+  {
+    icon: <Layers size={32} />,
+    title: 'Brand Identity',
+    description: 'Cohesive visual identities that make your business unforgettable. From primary logos and typography to complete brand guidelines.',
+    features: ['Logo Systems', 'Color & Typography', 'Brand Guidelines', 'Stationery & Mockups', 'Social Media Kits', 'Rebranding'],
+    color: 'purple',
+    badge: 'Identity',
   },
 ];
 

@@ -42,7 +42,12 @@ const services = [
     title: 'Videography',
     description: 'High-end commercial video production, brand stories, and cinematic event coverage.',
     color: 'purple',
-    comingSoon: true,
+  },
+  {
+    icon: <Layers size={28} />,
+    title: 'Brand Identity',
+    description: 'Complete brand identity systems, logos, color palettes, and guidelines built to stand out.',
+    color: 'cyan',
   },
 ];
 
