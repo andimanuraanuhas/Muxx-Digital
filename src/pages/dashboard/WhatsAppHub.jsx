@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   MessageSquare, Search, Send, Copy, Check, Phone, Building2,
-  ExternalLink, Settings, Plus, Clock, Package, Sparkles, X, UserCheck, Bot
+  ExternalLink, Settings, Plus, Clock, Package, Sparkles, X, UserCheck, Bot,
+  Zap, FileText, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { useModal } from '../../context/ModalContext';
 import { getSupabase } from '../../supabase';
@@ -73,6 +74,19 @@ export default function WhatsAppHub() {
   // Interaction note
   const [noteText, setNoteText] = useState('');
   const [savingNote, setSavingNote] = useState(false);
+
+  // Quick Replies panel
+  const [quickRepliesOpen, setQuickRepliesOpen] = useState(false);
+
+  // Quotation modal
+  const [quotationOpen, setQuotationOpen] = useState(false);
+  const [quotationForm, setQuotationForm] = useState({
+    service: '',
+    description: '',
+    price: '',
+    validity: '7',
+    notes: '',
+  });
 
   // Business WhatsApp & AI Bot Settings
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
@@ -417,6 +431,85 @@ export default function WhatsAppHub() {
     }
   };
 
+  // Quick reply: send a preset message directly via Cloud API
+  const handleQuickReply = async (text) => {
+    if (!normalizedActivePhone || !isCloudApiConnected) return;
+    setSendingLive(true);
+    try {
+      const { data: { session } } = await getSupabase().auth.getSession();
+      const res = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session?.access_token || ''}`,
+        },
+        body: JSON.stringify({
+          action: 'send',
+          to: normalizedActivePhone,
+          clientName: activeName,
+          text,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || 'Failed to send');
+      toast('Quick reply sent!', 'success');
+    } catch (error) {
+      toast(error.message, 'error');
+    } finally {
+      setSendingLive(false);
+    }
+  };
+
+  // Quotation: build message and send via Cloud API or copy
+  const handleSendQuotation = async (e) => {
+    e.preventDefault();
+    const { service, description, price, validity, notes } = quotationForm;
+    if (!service || !price) { toast('Service and price required', 'error'); return; }
+    const lines = [
+      `📋 *MUXX DIGITAL — QUOTATION*`,
+      `━━━━━━━━━━━━━━━━`,
+      `👤 *Client:* ${activeName}`,
+      `🛠 *Service:* ${service}`,
+      description ? `📝 *Details:* ${description}` : null,
+      `💰 *Price:* LKR ${Number(price).toLocaleString('en-LK')}`,
+      `⏳ *Valid for:* ${validity} days`,
+      notes ? `📌 *Notes:* ${notes}` : null,
+      `━━━━━━━━━━━━━━━━`,
+      `To confirm, reply *YES* or contact us at https://muxx-digital.vercel.app`,
+    ].filter(Boolean).join('\n');
+
+    if (isCloudApiConnected && normalizedActivePhone) {
+      setSendingLive(true);
+      try {
+        const { data: { session } } = await getSupabase().auth.getSession();
+        const res = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session?.access_token || ''}`,
+          },
+          body: JSON.stringify({ action: 'send', to: normalizedActivePhone, clientName: activeName, text: lines }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error || 'Failed to send');
+        toast('Quotation sent via WhatsApp!', 'success');
+        setQuotationOpen(false);
+        setQuotationForm({ service: '', description: '', price: '', validity: '7', notes: '' });
+      } catch (error) {
+        toast(error.message, 'error');
+      } finally {
+        setSendingLive(false);
+      }
+    } else {
+      // Fallback: copy to clipboard + open WhatsApp web
+      await navigator.clipboard.writeText(lines).catch(() => {});
+      const url = buildWhatsAppUrl(activePhone, lines);
+      if (url) window.open(url, '_blank', 'noopener,noreferrer');
+      toast('Quotation copied & WhatsApp opened!', 'success');
+      setQuotationOpen(false);
+    }
+  };
+
   const persistSettings = async (nextSettings, closeTarget) => {
     const cleanPhone = formatWhatsAppNumber(nextSettings.displayPhone || nextSettings.phone);
     const updated = {
@@ -724,6 +817,61 @@ export default function WhatsAppHub() {
                     )}
                   </div>
 
+                  {/* Quick Replies Bar */}
+                  <div className="wa-quick-replies-section">
+                    <button
+                      type="button"
+                      className="wa-quick-replies-toggle"
+                      onClick={() => setQuickRepliesOpen((v) => !v)}
+                    >
+                      <Zap size={13} />
+                      <span>Quick Replies</span>
+                      {quickRepliesOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                    </button>
+                    <button
+                      type="button"
+                      className="wa-quotation-btn"
+                      onClick={() => {
+                        setQuotationForm({ service: '', description: '', price: '', validity: '7', notes: '' });
+                        setQuotationOpen(true);
+                      }}
+                    >
+                      <FileText size={13} />
+                      <span>Send Quotation</span>
+                    </button>
+                  </div>
+
+                  {quickRepliesOpen && (
+                    <div className="wa-quick-replies-grid">
+                      {[
+                        { label: '👋 Greeting', text: `Hi ${activeName}! 👋 Welcome to Muxx Digital. How can I help you today?` },
+                        { label: '🛠 Services', text: `Here are our services at Muxx Digital:\n\n🎨 Graphic Design\n🎬 Video Editing\n💻 Web Development\n🖥 UI/UX Design\n🏷 Brand Identity\n📸 Videography\n\nWhich service are you interested in? 😊` },
+                        { label: '💰 Pricing', text: `Check our full pricing & packages at:\n👉 https://muxx-digital.vercel.app/pricing\n\nOr let me know what you need and I'll send you a custom quote! 📋` },
+                        { label: '📋 Portfolio', text: `Check out our portfolio & recent work:\n👉 https://muxx-digital.vercel.app\n\nFeel free to browse and let us know what style you prefer! 🎨` },
+                        { label: '⏱ Timeline', text: `Our typical turnaround times:\n• Logo/Brand: 3–5 days\n• Web Design: 7–14 days\n• Video Edit: 2–4 days\n• Full Branding: 7–10 days\n\nUrgent? Let us know! ⚡` },
+                        { label: '✅ Confirm Order', text: `To confirm your order:\n1️⃣ Share your project brief\n2️⃣ Confirm the package\n3️⃣ Make the advance payment\n\nWe'll get started right away! 🚀` },
+                        { label: '💳 Payment Info', text: `Payment options:\n🏦 Bank Transfer (details on request)\n📱 Dialog/Hutch eZ Cash\n💳 Card via our website\n\nAdvance payment required to start. 😊` },
+                        { label: '🙏 Thank You', text: `Thank you ${activeName}! 🙏 We appreciate your trust in Muxx Digital. We'll keep you updated throughout the process! 😊` },
+                      ].map((qr) => (
+                        <button
+                          key={qr.label}
+                          type="button"
+                          className="wa-qr-chip"
+                          onClick={() => {
+                            if (isCloudApiConnected && normalizedActivePhone) {
+                              void handleQuickReply(qr.text);
+                            } else {
+                              setLiveReply(qr.text);
+                              setQuickRepliesOpen(false);
+                            }
+                          }}
+                        >
+                          {qr.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
                   <form onSubmit={handleSendCloudApi} className="wa-live-composer">
                     <input
                       type="text"
@@ -995,6 +1143,131 @@ export default function WhatsAppHub() {
                 </button>
                 <button type="submit" className="btn btn-primary">
                   Save AI Training
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Quotation Builder Modal */}
+      {quotationOpen && (
+        <div className="wa-modal-overlay" onClick={() => setQuotationOpen(false)}>
+          <div className="wa-settings-modal wa-quotation-modal glass-card animate-scale-in" onClick={(e) => e.stopPropagation()}>
+            <div className="wa-modal-header">
+              <h3><FileText size={16} /> Send Quotation to {activeName}</h3>
+              <button type="button" className="wa-modal-close" onClick={() => setQuotationOpen(false)} aria-label="Close">
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={handleSendQuotation} className="wa-settings-form">
+
+              <div className="wa-quotation-preview">
+                <span>📋 MUXX DIGITAL — QUOTATION</span>
+                <span>Client: <strong>{activeName}</strong></span>
+              </div>
+
+              <div className="wa-quotation-grid">
+                <div className="input-group">
+                  <label className="input-label">Service / Product *</label>
+                  <select
+                    className="input-field"
+                    value={quotationForm.service}
+                    onChange={(e) => setQuotationForm({ ...quotationForm, service: e.target.value })}
+                    required
+                  >
+                    <option value="">— Select service —</option>
+                    <option>Logo Design</option>
+                    <option>Brand Identity Package</option>
+                    <option>Social Media Post Design</option>
+                    <option>Flyer / Banner Design</option>
+                    <option>Business Card Design</option>
+                    <option>Website Design & Development</option>
+                    <option>UI/UX Design</option>
+                    <option>Video Editing</option>
+                    <option>Promotional Video</option>
+                    <option>Reels / Short Video</option>
+                    <option>Videography</option>
+                    <option>Custom Package</option>
+                  </select>
+                </div>
+
+                <div className="input-group">
+                  <label className="input-label">Price (LKR) *</label>
+                  <input
+                    type="number"
+                    className="input-field"
+                    placeholder="e.g. 15000"
+                    min="0"
+                    value={quotationForm.price}
+                    onChange={(e) => setQuotationForm({ ...quotationForm, price: e.target.value })}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="input-group">
+                <label className="input-label">Project Details / Scope</label>
+                <textarea
+                  rows={3}
+                  className="input-field"
+                  placeholder="e.g. 2 logo concepts, 3 revisions, source files included..."
+                  value={quotationForm.description}
+                  onChange={(e) => setQuotationForm({ ...quotationForm, description: e.target.value })}
+                />
+              </div>
+
+              <div className="wa-quotation-grid">
+                <div className="input-group">
+                  <label className="input-label">Valid For (days)</label>
+                  <select
+                    className="input-field"
+                    value={quotationForm.validity}
+                    onChange={(e) => setQuotationForm({ ...quotationForm, validity: e.target.value })}
+                  >
+                    <option value="3">3 days</option>
+                    <option value="7">7 days</option>
+                    <option value="14">14 days</option>
+                    <option value="30">30 days</option>
+                  </select>
+                </div>
+                <div className="input-group">
+                  <label className="input-label">Extra Notes</label>
+                  <input
+                    type="text"
+                    className="input-field"
+                    placeholder="e.g. 50% advance required"
+                    value={quotationForm.notes}
+                    onChange={(e) => setQuotationForm({ ...quotationForm, notes: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              {quotationForm.service && quotationForm.price && (
+                <div className="wa-quotation-message-preview">
+                  <div className="wa-qp-label">Message Preview</div>
+                  <pre className="wa-qp-text">{[
+                    `📋 *MUXX DIGITAL — QUOTATION*`,
+                    `━━━━━━━━━━━━━━━━`,
+                    `👤 *Client:* ${activeName}`,
+                    `🛠 *Service:* ${quotationForm.service}`,
+                    quotationForm.description ? `📝 *Details:* ${quotationForm.description}` : null,
+                    `💰 *Price:* LKR ${Number(quotationForm.price || 0).toLocaleString('en-LK')}`,
+                    `⏳ *Valid for:* ${quotationForm.validity} days`,
+                    quotationForm.notes ? `📌 *Notes:* ${quotationForm.notes}` : null,
+                    `━━━━━━━━━━━━━━━━`,
+                    `To confirm, reply *YES* or visit https://muxx-digital.vercel.app`,
+                  ].filter(Boolean).join('\n')}</pre>
+                </div>
+              )}
+
+              <div className="wa-modal-footer">
+                <button type="button" className="btn btn-secondary" onClick={() => setQuotationOpen(false)}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={sendingLive}>
+                  <Send size={14} />
+                  {sendingLive ? 'Sending...' : isCloudApiConnected && normalizedActivePhone ? 'Send via WhatsApp' : 'Copy & Open WhatsApp'}
                 </button>
               </div>
             </form>
