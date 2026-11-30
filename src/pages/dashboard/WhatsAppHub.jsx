@@ -82,6 +82,7 @@ export default function WhatsAppHub() {
       ...DEFAULT_BUSINESS_WHATSAPP,
       phoneNumberId: '',
       accessToken: '',
+      geminiKey: import.meta.env.VITE_GEMINI_API_KEY || '',
       verifyToken: 'muxx_webhook_verify_2024',
       aiEnabled: true,
       aiPrompt: DEFAULT_AI_PROMPT,
@@ -427,7 +428,7 @@ export default function WhatsAppHub() {
       verifyToken: (nextSettings.verifyToken || 'muxx_webhook_verify_2024').trim(),
       aiEnabled: nextSettings.aiEnabled !== false,
       aiPrompt: (nextSettings.aiPrompt || DEFAULT_AI_PROMPT).trim(),
-      geminiKey: import.meta.env.VITE_GEMINI_API_KEY || '',
+      geminiKey: (nextSettings.geminiKey || import.meta.env.VITE_GEMINI_API_KEY || '').trim(),
     };
 
     try {
@@ -923,6 +924,17 @@ export default function WhatsAppHub() {
                   value={settingsForm.verifyToken || ''}
                   onChange={(e) => setSettingsForm({ ...settingsForm, verifyToken: e.target.value })}
                 />
+              </div>
+              <div className="input-group">
+                <label className="input-label">Gemini API Key (for AI Auto-Reply)</label>
+                <input
+                  type="password"
+                  className="input-field"
+                  placeholder="AIza... or AQ.Ab8..."
+                  value={settingsForm.geminiKey || ''}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, geminiKey: e.target.value })}
+                />
+                <small className="wa-help-text">Required for Gemini AI auto-reply to work.</small>
               </div>
               <div className="wa-modal-footer">
                 <button type="button" className="btn btn-secondary" onClick={() => setSettingsModalOpen(false)}>
