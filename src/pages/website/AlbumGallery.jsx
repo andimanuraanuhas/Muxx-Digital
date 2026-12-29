@@ -5,7 +5,7 @@ import {
   Camera, Check, Download, Lock, CheckSquare, Square,
   ChevronLeft, ChevronRight, X, Sparkles, Loader2, Archive, Layers
 } from 'lucide-react';
-import { getAlbumBySlug, getEdgeDownloadUrl, incrementAlbumViews } from '../../services/albumsService';
+import { fetchDriveFolderPhotos, getAlbumBySlug, getEdgeDownloadUrl, incrementAlbumViews } from '../../services/albumsService';
 import './AlbumGallery.css';
 
 export default function AlbumGallery() {
@@ -33,6 +33,29 @@ export default function AlbumGallery() {
         if (data) {
           incrementAlbumViews(data);
           if (!data.pin) setUnlocked(true);
+
+          // Auto-sync any newly added photos from the linked Google Drive folder
+          if (data.driveUrl) {
+            fetchDriveFolderPhotos(data.driveUrl)
+              .then((freshPhotos) => {
+                if (!active || !freshPhotos?.length) return;
+                setAlbum((prev) => {
+                  if (!prev) return prev;
+                  const mergedMap = new Map((prev.photos || []).map((p) => [p.id, p]));
+                  let added = false;
+                  freshPhotos.forEach((p) => {
+                    if (!mergedMap.has(p.id)) {
+                      mergedMap.set(p.id, p);
+                      added = true;
+                    }
+                  });
+                  return added ? { ...prev, photos: Array.from(mergedMap.values()) } : prev;
+                });
+              })
+              .catch(() => {
+                // Keep saved album photos if Drive auto-sync fails
+              });
+          }
         }
       })
       .finally(() => {

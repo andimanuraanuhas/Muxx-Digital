@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Camera, Plus, Link2, Copy, Check, ExternalLink, Trash2,
-  RefreshCw, Lock, Eye, EyeOff, FolderOpen, MessageCircle, Images, X
+  RefreshCw, Lock, Eye, EyeOff, FolderOpen, MessageCircle, Images, X, Pencil
 } from 'lucide-react';
 import {
   createAlbum,
@@ -18,6 +18,8 @@ export default function Albums() {
   const [albums, setAlbums] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingAlbum, setEditingAlbum] = useState(null);
+  const [syncingId, setSyncingId] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
 
   // Form state
@@ -47,6 +49,7 @@ export default function Albums() {
   }, []);
 
   const resetForm = () => {
+    setEditingAlbum(null);
     setTitle('');
     setClientName('');
     setEventDate('');
@@ -55,6 +58,19 @@ export default function Albums() {
     setManualLinks('');
     setPhotos([]);
     setDriveError('');
+  };
+
+  const openEditModal = (album) => {
+    setEditingAlbum(album);
+    setTitle(album.title || '');
+    setClientName(album.clientName || '');
+    setEventDate(album.eventDate || '');
+    setDriveUrl(album.driveUrl || '');
+    setPin(album.pin || '');
+    setManualLinks('');
+    setPhotos(Array.isArray(album.photos) ? album.photos : []);
+    setDriveError('');
+    setModalOpen(true);
   };
 
   const handleLoadFromDrive = async () => {
@@ -98,17 +114,30 @@ export default function Albums() {
 
     setSaving(true);
     try {
-      await createAlbum({
-        title: title.trim(),
-        clientName: clientName.trim(),
-        eventDate: eventDate.trim(),
-        driveUrl: driveUrl.trim(),
-        driveFolderId: extractDriveFolderId(driveUrl.trim()),
-        pin: pin.trim(),
-        photos: combinedPhotos,
-        coverUrl: combinedPhotos[0]?.thumbUrl || '',
-        active: true,
-      });
+      if (editingAlbum) {
+        await updateAlbum(editingAlbum.id, {
+          title: title.trim(),
+          clientName: clientName.trim(),
+          eventDate: eventDate.trim(),
+          driveUrl: driveUrl.trim(),
+          driveFolderId: extractDriveFolderId(driveUrl.trim()),
+          pin: pin.trim(),
+          photos: combinedPhotos,
+          coverUrl: combinedPhotos[0]?.thumbUrl || editingAlbum.coverUrl || '',
+        });
+      } else {
+        await createAlbum({
+          title: title.trim(),
+          clientName: clientName.trim(),
+          eventDate: eventDate.trim(),
+          driveUrl: driveUrl.trim(),
+          driveFolderId: extractDriveFolderId(driveUrl.trim()),
+          pin: pin.trim(),
+          photos: combinedPhotos,
+          coverUrl: combinedPhotos[0]?.thumbUrl || '',
+          active: true,
+        });
+      }
       resetForm();
       setModalOpen(false);
       await loadAlbums();
@@ -136,6 +165,28 @@ export default function Albums() {
   const toggleActive = async (album) => {
     await updateAlbum(album.id, { active: album.active === false });
     await loadAlbums();
+  };
+
+  const handleSyncDrive = async (album) => {
+    if (!album.driveUrl || syncingId) return;
+    setSyncingId(album.id);
+    try {
+      const fresh = await fetchDriveFolderPhotos(album.driveUrl);
+      if (fresh.length > 0) {
+        const existingMap = new Map((album.photos || []).map((p) => [p.id, p]));
+        fresh.forEach((p) => existingMap.set(p.id, p));
+        const merged = Array.from(existingMap.values());
+        await updateAlbum(album.id, {
+          photos: merged,
+          coverUrl: merged[0]?.thumbUrl || album.coverUrl || '',
+        });
+        await loadAlbums();
+      }
+    } catch {
+      // keep existing photos if Drive folder check fails
+    } finally {
+      setSyncingId(null);
+    }
   };
 
   const handleDelete = async (album) => {
@@ -257,6 +308,25 @@ export default function Albums() {
                     <button
                       type="button"
                       className="album-icon-btn"
+                      onClick={() => openEditModal(album)}
+                      title="Edit album"
+                    >
+                      <Pencil size={15} />
+                    </button>
+                    {album.driveUrl && (
+                      <button
+                        type="button"
+                        className="album-icon-btn"
+                        onClick={() => handleSyncDrive(album)}
+                        disabled={syncingId === album.id}
+                        title="Sync new photos from Drive"
+                      >
+                        <RefreshCw size={15} className={syncingId === album.id ? 'album-spin' : ''} />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="album-icon-btn"
                       onClick={() => toggleActive(album)}
                       title={isActive ? 'Hide album' : 'Show album'}
                     >
@@ -282,7 +352,7 @@ export default function Albums() {
         <div className="album-modal-backdrop" onClick={() => setModalOpen(false)}>
           <div className="album-modal glass-card" onClick={(e) => e.stopPropagation()}>
             <div className="album-modal-header">
-              <h2>Create Client Photo Album</h2>
+              <h2>{editingAlbum ? 'Edit Photo Album' : 'Create Client Photo Album'}</h2>
               <button type="button" className="album-icon-btn" onClick={() => setModalOpen(false)}>
                 <X size={18} />
               </button>
@@ -387,7 +457,9 @@ export default function Albums() {
                   Cancel
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={saving}>
-                  {saving ? 'Creating…' : 'Generate Client Album Link'}
+                  {saving
+                    ? (editingAlbum ? 'Saving…' : 'Creating…')
+                    : (editingAlbum ? 'Save Album Changes' : 'Generate Client Album Link')}
                 </button>
               </div>
             </form>
