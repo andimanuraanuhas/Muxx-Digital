@@ -525,6 +525,12 @@ ul, ol {
   border: 1px solid rgba(251, 146, 60, 0.25);
 }
 
+.badge-blue {
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+
 /* ---- Status Indicators ---- */
 .status-dot {
   width: 8px;
