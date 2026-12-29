@@ -60,9 +60,9 @@
 
 .about-story-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(340px, 0.92fr);
   align-items: center;
-  gap: clamp(32px, 5vw, 72px);
+  gap: clamp(32px, 4.5vw, 64px);
 }
 
 .about-story-content,
@@ -71,7 +71,7 @@
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  gap: 21px;
+  gap: 18px;
 }
 
 .about-story-content .btn {
@@ -79,12 +79,12 @@
 }
 
 .about-story-title {
-  max-width: 700px;
+  max-width: 620px;
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 3.5vw, 3.3rem);
+  font-size: clamp(2rem, 3.2vw, 3rem);
   font-weight: 750;
   letter-spacing: -0.035em;
-  line-height: 1.08;
+  line-height: 1.1;
   text-wrap: balance;
 }
 
@@ -93,31 +93,32 @@
 }
 
 .about-story-text {
-  max-width: 68ch;
+  max-width: 58ch;
   margin: 0;
   color: var(--text-secondary);
-  font-size: 1rem;
-  line-height: 1.82;
+  font-size: 0.96rem;
+  line-height: 1.72;
 }
 
 .about-story-highlights {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 4px;
+  gap: 8px;
+  margin-top: 2px;
 }
 
 .story-highlight-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
+  gap: 6px;
+  padding: 6px 12px;
   border: 1px solid rgba(168, 85, 247, 0.24);
   border-radius: 999px;
   background: rgba(168, 85, 247, 0.08);
   color: #e2e8f0;
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   font-weight: 600;
+  white-space: nowrap;
   transition: border-color 220ms ease, background 220ms ease;
 }
 
