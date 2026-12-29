@@ -358,28 +358,34 @@ export default function AlbumGallery() {
               <button
                 type="button"
                 className="gallery-dl-option"
-                onClick={() => downloadBulkZip(downloadModalPhotos)}
-              >
-                <div className="gallery-dl-option-icon is-zip">
-                  <Archive size={22} />
-                </div>
-                <div className="gallery-dl-option-text">
-                  <strong>Download as ZIP (.zip)</strong>
-                  <span>All {downloadModalPhotos.length} original photos bundled in one file</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                className="gallery-dl-option"
                 onClick={() => downloadOneByOne(downloadModalPhotos)}
               >
                 <div className="gallery-dl-option-icon is-single">
                   <Layers size={22} />
                 </div>
                 <div className="gallery-dl-option-text">
-                  <strong>Download One by One</strong>
-                  <span>Save each original photo individually to your device</span>
+                  <div className="gallery-dl-option-title">
+                    <strong>Download One by One</strong>
+                    <span className="gallery-dl-badge is-mobile">Recommended · Phones &amp; Tablets</span>
+                  </div>
+                  <span>Save each original photo directly to your gallery</span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                className="gallery-dl-option"
+                onClick={() => downloadBulkZip(downloadModalPhotos)}
+              >
+                <div className="gallery-dl-option-icon is-zip">
+                  <Archive size={22} />
+                </div>
+                <div className="gallery-dl-option-text">
+                  <div className="gallery-dl-option-title">
+                    <strong>Download as ZIP (.zip)</strong>
+                    <span className="gallery-dl-badge is-pc">Recommended · PC &amp; Laptops</span>
+                  </div>
+                  <span>All {downloadModalPhotos.length} original photos bundled in one file</span>
                 </div>
               </button>
             </div>

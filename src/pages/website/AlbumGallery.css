@@ -406,14 +406,42 @@
 .gallery-dl-option-text {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
+  min-width: 0;
+}
+
+.gallery-dl-option-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .gallery-dl-option-text strong {
   font-size: 0.95rem;
 }
 
-.gallery-dl-option-text span {
+.gallery-dl-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+
+.gallery-dl-badge.is-mobile {
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.gallery-dl-badge.is-pc {
+  background: rgba(168, 85, 247, 0.16);
+  color: #d8b4fe;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.gallery-dl-option-text > span {
   font-size: 0.8rem;
   color: var(--text-secondary);
 }
