@@ -101,6 +101,14 @@ export async function fetchDriveFolderPhotos(driveUrl) {
     const { data, error } = await supabase.functions.invoke('drive-album', {
       body: { folderId },
     });
+    if (error) {
+      const msg = String(error.message || '');
+      if (msg.includes('404') || msg.includes('NOT_FOUND') || msg.includes('Failed to send a request')) {
+        throw new Error(
+          'Supabase Edge Function "drive-album" is not deployed yet. Run `npx supabase functions deploy drive-album --no-verify-jwt` in your terminal, or paste individual photo links below.'
+        );
+      }
+    }
     if (!error && data?.files?.length > 0) {
       return data.files.map((f, i) => normalizePhotoEntry(f, i));
     }
