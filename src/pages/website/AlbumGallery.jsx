@@ -366,7 +366,7 @@ export default function AlbumGallery() {
                 <div className="gallery-dl-option-text">
                   <div className="gallery-dl-option-title">
                     <strong>Download One by One</strong>
-                    <span className="gallery-dl-badge is-mobile">Recommended · Phones &amp; Tablets</span>
+                    <span className="gallery-dl-badge is-mobile">Recommended · Mobile Phones &amp; Tablets</span>
                   </div>
                   <span>Save each original photo directly to your gallery</span>
                 </div>
