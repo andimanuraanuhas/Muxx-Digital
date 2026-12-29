@@ -165,6 +165,20 @@ export async function getAlbumBySlug(slug) {
   return readLocalAlbums().find((a) => a.slug === slug || a.id === slug) || null;
 }
 
+export async function incrementAlbumViews(album) {
+  if (!album?.id || !supabase || String(album.id).startsWith('local-')) return;
+  try {
+    const key = `muxx_album_viewed_${album.id}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+    await supabase.functions.invoke('drive-album', {
+      body: { action: 'view', id: album.id, slug: album.slug },
+    });
+  } catch {
+    // ignore view tracking errors
+  }
+}
+
 export async function createAlbum(albumData) {
   const payload = {
     ...albumData,

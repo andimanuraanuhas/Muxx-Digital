@@ -5,7 +5,7 @@ import {
   Camera, Check, Download, Lock, CheckSquare, Square,
   ChevronLeft, ChevronRight, X, Sparkles, Loader2, Archive, Layers
 } from 'lucide-react';
-import { getAlbumBySlug, getEdgeDownloadUrl } from '../../services/albumsService';
+import { getAlbumBySlug, getEdgeDownloadUrl, incrementAlbumViews } from '../../services/albumsService';
 import './AlbumGallery.css';
 
 export default function AlbumGallery() {
@@ -30,7 +30,10 @@ export default function AlbumGallery() {
       .then((data) => {
         if (!active) return;
         setAlbum(data);
-        if (data && !data.pin) setUnlocked(true);
+        if (data) {
+          incrementAlbumViews(data);
+          if (!data.pin) setUnlocked(true);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);

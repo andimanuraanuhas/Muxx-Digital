@@ -15,7 +15,17 @@
   }
 
   #admin-dashboard-container .dashboard-topbar {
-    flex: 0 0 62px;
+    flex: 0 0 auto;
+    min-height: calc(62px + env(safe-area-inset-top, 0px));
+    height: auto;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  html[data-capacitor-android="true"] #admin-dashboard-container .dashboard-topbar {
+    min-height: calc(62px + max(env(safe-area-inset-top, 0px), 32px));
+    padding-top: max(env(safe-area-inset-top, 0px), 32px);
   }
 
   #admin-dashboard-container .dashboard-content-area {

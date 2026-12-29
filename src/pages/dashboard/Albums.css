@@ -89,6 +89,7 @@
 }
 
 .album-count-pill,
+.album-views-pill,
 .album-pin-pill {
   position: absolute;
   bottom: 10px;
@@ -102,6 +103,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  backdrop-filter: blur(8px);
 }
 
 .album-count-pill {
@@ -111,6 +113,14 @@
 .album-pin-pill {
   left: 10px;
   color: #c4a2ff;
+}
+
+.album-views-pill {
+  top: 10px;
+  right: 10px;
+  bottom: auto;
+  color: #bae6fd;
+  border-color: rgba(56, 189, 248, 0.28);
 }
 
 .album-body {

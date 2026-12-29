@@ -4,10 +4,16 @@
   top: 0;
   left: 0;
   right: 0;
-  height: var(--navbar-height);
+  height: calc(var(--navbar-height) + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
   z-index: var(--z-navbar);
   transition: all var(--transition-base);
   border-bottom: 1px solid transparent;
+}
+
+html[data-capacitor-android="true"] .navbar {
+  height: calc(var(--navbar-height) + max(env(safe-area-inset-top, 0px), 32px));
+  padding-top: max(env(safe-area-inset-top, 0px), 32px);
 }
 
 .navbar-scrolled {

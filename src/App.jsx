@@ -114,6 +114,13 @@ function AppManifestManager() {
   const { isAuthenticated, isAdmin } = useAuth();
 
   useEffect(() => {
+    const cap = window.Capacitor;
+    if (cap?.isNativePlatform?.() && cap?.getPlatform?.() === 'android') {
+      document.documentElement.setAttribute('data-capacitor-android', 'true');
+    }
+  }, []);
+
+  useEffect(() => {
     let manifestHref = '';
     if (location.pathname === '/dashboard/login' || (isAdmin && location.pathname.startsWith('/dashboard'))) {
       manifestHref = '/admin.webmanifest';

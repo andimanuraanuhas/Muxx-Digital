@@ -108,8 +108,48 @@ Deno.serve(async (req) => {
       });
     }
 
-    // List files in a public Google Drive folder
+    // List files in a public Google Drive folder OR track album view
     const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
+
+    if (body.action === 'view' && (body.id || body.slug)) {
+      const supabaseUrl = Deno.env.get('SUPABASE_URL');
+      const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+      if (supabaseUrl && serviceKey) {
+        const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+        const adminClient = createClient(supabaseUrl, serviceKey);
+
+        let query = adminClient
+          .from('app_records')
+          .select('id, record')
+          .eq('collection_name', 'photoAlbums');
+
+        if (body.id) {
+          query = query.eq('id', body.id);
+        } else {
+          query = query.contains('record', { slug: body.slug });
+        }
+
+        const { data: rows } = await query.limit(1);
+        const row = rows?.[0];
+        if (row) {
+          const nextViews = Number(row.record?.views || 0) + 1;
+          const nextRecord = { ...row.record, views: nextViews };
+          await adminClient
+            .from('app_records')
+            .update({ record: nextRecord })
+            .eq('id', row.id);
+          return new Response(JSON.stringify({ views: nextViews }), {
+            status: 200,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+      }
+      return new Response(JSON.stringify({ ok: false }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const folderId = body.folderId || url.searchParams.get('folderId');
 
     if (!folderId) {

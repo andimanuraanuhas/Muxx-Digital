@@ -1,7 +1,7 @@
 {
-  "version": "1.1.0",
-  "build": 2,
+  "version": "1.1.1",
+  "build": 3,
   "title": "New Update Available",
-  "message": "Client Photo Albums, improved mobile UI, and latest Muxx Digital updates are ready.",
+  "message": "Fixed Android status bar spacing & added Album View Counts in Admin.",
   "apkUrl": ""
 }

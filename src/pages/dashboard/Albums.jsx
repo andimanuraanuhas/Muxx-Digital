@@ -202,6 +202,9 @@ export default function Albums() {
                     </div>
                   )}
                   <span className="album-count-pill">{count} Photos</span>
+                  <span className="album-views-pill">
+                    <Eye size={11} /> {Number(album.views || 0)} Views
+                  </span>
                   {album.pin && (
                     <span className="album-pin-pill">
                       <Lock size={11} /> PIN: {album.pin}
