@@ -1,7 +1,7 @@
 {
-  "version": "1.2.0",
-  "build": 4,
+  "version": "1.3.0",
+  "build": 5,
   "title": "New Update Available",
-  "message": "Added Fingerprint/PIN App Lock, Pull-to-Refresh, and WhatsApp send fixes.",
+  "message": "Native Android Fingerprint Unlock is now supported.",
   "apkUrl": ""
 }

@@ -1,3 +1,6 @@
+import { Capacitor } from '@capacitor/core';
+import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
+
 const PIN_HASH_KEY = 'muxx_admin_pin_hash';
 const BIOMETRIC_CRED_KEY = 'muxx_admin_bio_cred_id';
 const LOCK_SETUP_DISMISSED_KEY = 'muxx_admin_lock_setup_dismissed';
@@ -91,6 +94,10 @@ export function removeBiometricLock() {
 
 export async function isBiometricSupported() {
   try {
+    if (Capacitor.isNativePlatform()) {
+      const info = await BiometricAuth.checkBiometry();
+      return Boolean(info?.isAvailable || info?.deviceIsSecure);
+    }
     if (!window.PublicKeyCredential || !navigator.credentials?.create) return false;
     return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
   } catch {
@@ -102,6 +109,19 @@ export async function registerBiometricLock(userLabel = 'Muxx Admin') {
   const supported = await isBiometricSupported();
   if (!supported) {
     throw new Error('Fingerprint / biometric unlock is not available on this device or browser.');
+  }
+
+  if (Capacitor.isNativePlatform()) {
+    await BiometricAuth.authenticate({
+      reason: 'Verify your fingerprint to enable App Lock',
+      cancelTitle: 'Cancel',
+      allowDeviceCredential: true,
+      androidTitle: 'Register Fingerprint',
+      androidSubtitle: 'Touch the fingerprint sensor to enable quick unlock',
+    });
+    localStorage.setItem(BIOMETRIC_CRED_KEY, 'native-biometric');
+    localStorage.removeItem(LOCK_SETUP_DISMISSED_KEY);
+    return true;
   }
 
   const challenge = new Uint8Array(32);
@@ -145,6 +165,17 @@ export async function registerBiometricLock(userLabel = 'Muxx Admin') {
 export async function verifyBiometricLock() {
   const credId = localStorage.getItem(BIOMETRIC_CRED_KEY);
   if (!credId) throw new Error('Fingerprint is not registered.');
+
+  if (Capacitor.isNativePlatform() || credId === 'native-biometric') {
+    await BiometricAuth.authenticate({
+      reason: 'Unlock Muxx Digital Admin',
+      cancelTitle: 'Use PIN',
+      allowDeviceCredential: true,
+      androidTitle: 'Muxx Digital Admin',
+      androidSubtitle: 'Verify your fingerprint to unlock',
+    });
+    return true;
+  }
 
   const challenge = new Uint8Array(32);
   window.crypto.getRandomValues(challenge);
