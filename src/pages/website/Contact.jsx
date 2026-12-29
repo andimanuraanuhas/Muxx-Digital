@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Sparkles, Mail, Phone, MapPin, Clock, MessageSquare, ExternalLink, Send, ArrowRight } from 'lucide-react';
+import { Mail, Phone, MapPin, Clock, MessageSquare, ExternalLink, Send, ArrowRight } from 'lucide-react';
 import './Contact.css';
 
 
@@ -7,7 +7,7 @@ const WA_NUMBER = '94772964020';
 const WA_DISPLAY = '+94 77 296 4020';
 const WA_LINK   = `https://wa.me/${WA_NUMBER}`;
 const EMAIL     = 'info.muxxdigital@gmail.com';
-const MAPS_LINK = 'https://maps.app.goo.gl/3ae2454471d0cd5d';
+const MAPS_LINK = 'https://www.google.com/maps/search/?api=1&query=Padukka%2C+Sri+Lanka';
 
 /* WhatsApp SVG icon (inline so no external dep needed) */
 function WAIcon({ size = 20, color = 'currentColor' }) {
@@ -26,8 +26,8 @@ const services = [
 
 const buildWAMessage = (service) => {
   const msg = service
-    ? `Hi Muxx Digital! I'm interested in your *${service}* service. Can we discuss?`
-    : `Hi Muxx Digital! I'd like to discuss a project with you.`;
+    ? `Hi MUXX Digital! I'm interested in your *${service}* service. Can we discuss?`
+    : `Hi MUXX Digital! I'd like to discuss a project with you.`;
   return `${WA_LINK}?text=${encodeURIComponent(msg)}`;
 };
 
@@ -36,7 +36,7 @@ export default function Contact() {
     {
       id: 'phone',
       icon: <Phone size={20} />,
-      label: 'Phone / Call',
+      label: 'Phone / WhatsApp',
       value: WA_DISPLAY,
       href: `tel:+${WA_NUMBER}`,
       accent: null,
@@ -44,9 +44,9 @@ export default function Contact() {
     {
       id: 'location',
       icon: <MapPin size={20} />,
-      label: 'Studio Address',
-      value: 'Muxx Digital Studio, Piliyandala, Sri Lanka',
-      href: MAPS_LINK,
+      label: 'Location',
+      value: 'Padukka, Sri Lanka',
+      href: null,
       accent: null,
     },
     {
@@ -216,7 +216,7 @@ export default function Contact() {
                   <div className="map-mini-header">
                     <div className="map-mini-title">
                       <MapPin size={16} className="map-pin-pulse" />
-                      <span>Studio Location &amp; Navigation</span>
+                      <span>Location &amp; Navigation</span>
                     </div>
                     <a
                       href={MAPS_LINK}
@@ -229,12 +229,12 @@ export default function Contact() {
                   </div>
                   <div className="map-mini-container">
                     <iframe
-                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d588.9658783609602!2d79.91042296370556!3d6.760786634145573!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae2454471d0cd5d%3A0xcdb1a36abd27e203!2sMuxx%20Digital!5e0!3m2!1sen!2ssg!4v1792414495578!5m2!1sen!2ssg"
+                      src="https://maps.google.com/maps?q=Padukka%2C%20Sri%20Lanka&output=embed"
                       style={{ border: 0 }}
                       allowFullScreen=""
                       loading="lazy"
                       referrerPolicy="strict-origin-when-cross-origin"
-                      title="Muxx Digital Studio Location"
+                      title="MUXX Digital Location in Padukka, Sri Lanka"
                       className="map-mini-iframe"
                     />
                   </div>
@@ -253,7 +253,7 @@ export default function Contact() {
             transition={{ duration: 0.5 }}
           >
             <div className="rg-badge">
-              <Sparkles size={16} className="promise-icon" />
+              <Clock size={16} className="promise-icon" />
               <span>Quick Response Guaranteed</span>
             </div>
             <div className="rg-items">

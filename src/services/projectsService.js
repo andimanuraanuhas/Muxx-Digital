@@ -12,79 +12,34 @@ const LOCAL_STORAGE_KEY = 'muxx_projects';
 // Default initial projects seed
 export const DEFAULT_PROJECTS = [
   {
-    id: 'proj-1',
-    title: 'Brand Identity & Guidelines 2026',
-    client: 'Apex Tech Inc.',
-    service: 'Graphic Design',
+    id: 'verified-mandaram',
+    title: 'Mandaram (මන්දාරම්)',
+    service: 'Graphic Design & Event Visuals',
     category: 'graphic',
-    status: 'Completed',
     publishedToPortfolio: true,
-    budget: '$850',
-    deadline: '2026-10-24',
-    progress: 100,
     color: '#a855f7',
-    tags: ['Branding', 'Logo Design', 'Guidelines'],
-    description: 'Complete visual identity overhaul, logo kit, typography scale and packaging vectors for Apex Tech Inc.'
+    tags: ['Event Branding', 'Campaign Graphics', 'Concert Visuals'],
+    description: 'Event branding, promotional campaign graphics, and visual production for live concert promotions.'
   },
   {
-    id: 'proj-2',
-    title: 'Autumn Collection Commercial Ad',
-    client: 'Velvet Streetwear',
-    service: 'Video Editing',
-    category: 'video',
-    status: 'Completed',
+    id: 'verified-tropical-ritual',
+    title: 'Tropical Ritual (Waveform Events)',
+    service: 'Graphic Design & Branding',
+    category: 'graphic',
     publishedToPortfolio: true,
-    budget: '$1,200',
-    deadline: '2026-10-22',
-    progress: 100,
     color: '#22d3ee',
-    tags: ['Motion Graphics', 'Commercial Cut', 'Color Grading'],
-    description: '60s cinematic streetwear campaign video with heavy bass sync, custom motion titles, and cinematic color grade.'
+    tags: ['Event Flyer', 'Visual Identity', 'Waveform Events'],
+    description: 'High-energy rave event promotional flyer and visual identity for Tropical Ritual on 21 June 2026 at The Traveling Bruncher.'
   },
   {
-    id: 'proj-3',
-    title: 'E-Commerce React Web App',
-    client: 'CloudFlow Lanka',
-    service: 'Web Development',
-    category: 'web',
-    status: 'Completed',
-    publishedToPortfolio: true,
-    budget: '$2,400',
-    deadline: '2026-11-05',
-    progress: 100,
-    color: '#34d399',
-    tags: ['React', 'Online Store', 'Stripe'],
-    description: 'Custom React digital commerce platform with interactive shopping bag, fast checkout and responsive dark layout.'
-  },
-  {
-    id: 'proj-4',
-    title: 'Fitness Tracking iOS App UI/UX',
-    client: 'Pulse Gym',
-    service: 'UI/UX Design',
-    category: 'uiux',
-    status: 'Completed',
-    publishedToPortfolio: true,
-    budget: '$950',
-    deadline: '2026-10-30',
-    progress: 100,
-    color: '#f472b6',
-    tags: ['Mobile App', 'Figma', 'Prototypes'],
-    description: 'Modern wellness and workout logger mobile UI with dark glass aesthetic and comprehensive user journey maps.'
-  },
-  {
-    id: 'proj-6',
-    title: 'Cinematic Fashion Brand Story',
-    client: 'Aura Colombo',
-    service: 'Videography',
+    id: 'verified-podcast-production',
+    title: 'Podcast Shooting & Production',
+    service: 'Videography & Video Editing',
     category: 'videography',
-    status: 'Completed',
     publishedToPortfolio: true,
-    budget: '$1,800',
-    deadline: '2026-11-12',
-    progress: 100,
-    color: '#c084fc',
-    tags: ['Videography', '4K Commercial', 'Directing'],
-    description: 'Commercial brand narrative shot on Sony Cinema Line capturing urban night aesthetics and artisan tailoring.'
+    color: '#34d399',
+    tags: ['Multi-Camera', 'Studio Setup', 'Post-Production'],
+    description: 'Multi-camera podcast shooting, studio visual setup, audio-video syncing, and post-production editing.'
   }
 ];
 

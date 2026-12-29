@@ -1,0 +1,435 @@
+@media (max-width: 768px) {
+  #admin-dashboard-container {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: hidden;
+  }
+
+  #admin-dashboard-container .dashboard-main-wrapper {
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #admin-dashboard-container .dashboard-topbar {
+    flex: 0 0 62px;
+  }
+
+  #admin-dashboard-container .dashboard-content-area {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 14px calc(100px + env(safe-area-inset-bottom));
+  }
+
+  #admin-dashboard-container .dashboard-content,
+  #admin-dashboard-container .admin-overview-page,
+  #admin-dashboard-container .admin-projects-page,
+  #admin-dashboard-container .admin-clients-page,
+  #admin-dashboard-container .admin-tasks-page,
+  #admin-dashboard-container .admin-messages-page,
+  #admin-dashboard-container .admin-packages-page,
+  #admin-dashboard-container .admin-brands-page,
+  #admin-dashboard-container .wa-hub-page,
+  #admin-dashboard-container .client-chats-page,
+  #admin-dashboard-container .project-calendar-page {
+    width: 100%;
+    min-width: 0;
+    gap: 16px;
+  }
+
+  #admin-dashboard-container .dashboard-content > *,
+  #admin-dashboard-container [class$="-page"] > * {
+    min-width: 0;
+  }
+
+  #admin-dashboard-container .dashboard-page-title,
+  #admin-dashboard-container .projects-page-title,
+  #admin-dashboard-container .clients-page-title,
+  #admin-dashboard-container .tasks-page-title,
+  #admin-dashboard-container .messages-page-title,
+  #admin-dashboard-container .brands-title,
+  #admin-dashboard-container .packages-title,
+  #admin-dashboard-container .client-chats-page-header h1 {
+    margin: 0;
+    font-size: clamp(20px, 5.7vw, 24px);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  #admin-dashboard-container .dashboard-page-subtitle,
+  #admin-dashboard-container .projects-page-subtitle,
+  #admin-dashboard-container .clients-page-subtitle,
+  #admin-dashboard-container .tasks-page-subtitle,
+  #admin-dashboard-container .messages-page-subtitle,
+  #admin-dashboard-container .brands-subtitle,
+  #admin-dashboard-container .packages-subtitle,
+  #admin-dashboard-container .client-chats-page-header p {
+    margin: 5px 0 0;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  #admin-dashboard-container .projects-header,
+  #admin-dashboard-container .clients-header,
+  #admin-dashboard-container .tasks-header,
+  #admin-dashboard-container .messages-header,
+  #admin-dashboard-container .brands-page-header,
+  #admin-dashboard-container .packages-page-header,
+  #admin-dashboard-container .wa-hub-header,
+  #admin-dashboard-container .client-chats-page-header,
+  #admin-dashboard-container .dashboard-page-header {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  #admin-dashboard-container .btn,
+  #admin-dashboard-container .filter-chip,
+  #admin-dashboard-container .tab-pill-btn {
+    min-height: 42px;
+  }
+
+  #admin-dashboard-container .projects-filter-bar {
+    align-items: stretch;
+    padding: 12px;
+    border-radius: 17px;
+  }
+
+  #admin-dashboard-container .projects-filter-bar .search-box,
+  #admin-dashboard-container .clients-search-bar .search-box {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #admin-dashboard-container .filter-selects {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #admin-dashboard-container .filter-dropdown:not(.compact) {
+    min-width: 0;
+    width: 100%;
+    padding-inline: 9px;
+  }
+
+  #admin-dashboard-container .project-manage-card,
+  #admin-dashboard-container .client-card,
+  #admin-dashboard-container .brand-card,
+  #admin-dashboard-container .admin-review-card,
+  #admin-dashboard-container .admin-pkg-card {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  #admin-dashboard-container .clients-grid,
+  #admin-dashboard-container .projects-cards-grid,
+  #admin-dashboard-container .brands-grid,
+  #admin-dashboard-container .reviews-admin-grid,
+  #admin-dashboard-container .admin-packages-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  #admin-dashboard-container .header-right-actions {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #admin-dashboard-container .packages-tab-pills {
+    width: 100%;
+    display: flex;
+    overflow-x: auto;
+    border-radius: 15px;
+    scrollbar-width: none;
+  }
+
+  #admin-dashboard-container .packages-tab-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  #admin-dashboard-container .tab-pill-btn {
+    flex: 0 0 auto;
+    justify-content: center;
+    padding-inline: 11px;
+    white-space: nowrap;
+  }
+
+  #admin-dashboard-container .reviews-admin-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  #admin-dashboard-container .reviews-admin-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  #admin-dashboard-container .filter-chip {
+    flex: 0 0 auto;
+    padding-inline: 14px;
+    white-space: nowrap;
+  }
+
+  #admin-dashboard-container .modal-backdrop {
+    align-items: flex-end;
+    padding: 10px 0 0;
+  }
+
+  #admin-dashboard-container .modal-content {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 10px - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+  }
+
+  #admin-dashboard-container .modal-header {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  #admin-dashboard-container .modal-header h2 {
+    font-size: 19px;
+    line-height: 1.3;
+  }
+
+  #admin-dashboard-container .form-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  #admin-dashboard-container .modal-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  #admin-dashboard-container .modal-actions > * {
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: 8px;
+    white-space: normal;
+  }
+
+  #admin-dashboard-container .wa-modal-overlay {
+    align-items: flex-end;
+    padding: 10px 0 0;
+  }
+
+  #admin-dashboard-container .wa-settings-modal {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 10px - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 22px 22px 0 0;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+
+  #admin-dashboard-container .wa-modal-footer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #admin-dashboard-container .wa-modal-footer > * {
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: 8px;
+    white-space: normal;
+  }
+
+  #admin-dashboard-container .table-responsive {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  #admin-dashboard-container .orders-table {
+    min-width: 680px;
+  }
+
+  #admin-dashboard-container .admin-orders-table-wrap {
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  #admin-dashboard-container .admin-tasks-page .tasks-header > .btn,
+  #admin-dashboard-container .admin-projects-page .projects-header > .btn,
+  #admin-dashboard-container .admin-brands-page .brands-page-header > .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  #admin-dashboard-container .kanban-board {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 2px 2px 12px;
+    margin-right: -14px;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  #admin-dashboard-container .kanban-column {
+    flex: 0 0 min(82vw, 320px);
+    width: min(82vw, 320px);
+    min-height: 0;
+    max-height: calc(100dvh - 220px);
+    scroll-snap-align: start;
+  }
+
+  #admin-dashboard-container .kanban-cards-list {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  #admin-dashboard-container .messages-layout-grid {
+    display: block;
+    min-height: 0;
+  }
+
+  #admin-dashboard-container .messages-layout-grid.has-selected-message .messages-list-panel,
+  #admin-dashboard-container .messages-layout-grid:not(.has-selected-message) .message-detail-panel,
+  #admin-dashboard-container .messages-layout-grid:not(.has-selected-message) .no-message-selected {
+    display: none;
+  }
+
+  #admin-dashboard-container .messages-list-panel {
+    max-height: calc(100dvh - 205px);
+  }
+
+  #admin-dashboard-container .messages-scroll-area {
+    min-height: 180px;
+  }
+
+  #admin-dashboard-container .message-item-card {
+    min-height: 94px;
+    padding: 13px;
+  }
+
+  #admin-dashboard-container .message-detail-panel {
+    max-height: none;
+    min-height: calc(100dvh - 205px);
+    overflow: visible;
+    gap: 14px;
+    padding: 14px;
+  }
+
+  #admin-dashboard-container .mobile-inbox-back {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border-glass);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  #admin-dashboard-container .detail-top-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  #admin-dashboard-container .detail-sender-info {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #admin-dashboard-container .detail-sender-info > div:last-child {
+    min-width: 0;
+  }
+
+  #admin-dashboard-container .detail-sender-name {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  #admin-dashboard-container .detail-meta-row {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  #admin-dashboard-container .detail-link {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  #admin-dashboard-container .detail-badge-strip {
+    gap: 7px;
+  }
+
+  #admin-dashboard-container .detail-message-body,
+  #admin-dashboard-container .ai-reply-box {
+    padding: 14px;
+  }
+
+  #admin-dashboard-container .ai-reply-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #admin-dashboard-container .ai-reply-header .btn,
+  #admin-dashboard-container .draft-actions > * {
+    width: 100%;
+    min-height: 42px;
+  }
+
+  #admin-dashboard-container .draft-actions {
+    flex-direction: column;
+  }
+
+  #admin-dashboard-container .client-chats-workspace {
+    min-height: 0;
+    grid-template-rows: minmax(160px, 32dvh) minmax(360px, 1fr);
+  }
+
+  #admin-dashboard-container .client-chat-admin-conversation {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 420px) {
+  #admin-dashboard-container .dashboard-content-area {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  #admin-dashboard-container .filter-selects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #admin-dashboard-container .mobile-more-sheet {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+}

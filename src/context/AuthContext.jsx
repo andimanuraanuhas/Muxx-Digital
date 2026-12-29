@@ -246,6 +246,32 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const updateAdminProfile = async (profileUpdates) => {
+    if (!user || userProfile?.role !== 'admin') {
+      return { success: false, error: 'Sign in with an administrator account to update this profile.' };
+    }
+
+    const editableFields = new Set(['firstName', 'lastName', 'name', 'phone']);
+    const updates = Object.fromEntries(
+      Object.entries(profileUpdates).filter(([field]) => editableFields.has(field)),
+    );
+
+    if (user.isDemo) {
+      setUserProfile((current) => ({ ...current, ...updates }));
+      setUser((current) => current ? { ...current, displayName: updates.name || current.displayName } : current);
+      return { success: true, persisted: false };
+    }
+
+    try {
+      const profile = await updateUserProfile(user.uid, updates);
+      setUserProfile(profile);
+      setUser((current) => current ? { ...current, displayName: profile.name || current.displayName } : current);
+      return { success: true, persisted: true };
+    } catch (error) {
+      return { success: false, error: error.message, code: error.code };
+    }
+  };
+
   const loginWithGoogle = async () => {
     try {
       const { data, error } = await getSupabase().auth.signInWithOAuth({
@@ -305,6 +331,7 @@ export function AuthProvider({ children }) {
     createAccount,
     resendSignupConfirmation,
     updateCustomerProfile,
+    updateAdminProfile,
     loginWithGoogle,
     loginWithGoogleAsAdmin,
     logout,

@@ -1,0 +1,345 @@
+import { useEffect, useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import JSZip from 'jszip';
+import {
+  Camera, Check, Download, Lock, CheckSquare, Square,
+  ChevronLeft, ChevronRight, X, Sparkles, Loader2
+} from 'lucide-react';
+import { getAlbumBySlug, getEdgeDownloadUrl } from '../../services/albumsService';
+import './AlbumGallery.css';
+
+export default function AlbumGallery() {
+  const { slug } = useParams();
+  const [album, setAlbum] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [pinInput, setPinInput] = useState('');
+  const [unlocked, setUnlocked] = useState(false);
+  const [pinError, setPinError] = useState('');
+
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [lightboxIdx, setLightboxIdx] = useState(null);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    getAlbumBySlug(slug)
+      .then((data) => {
+        if (!active) return;
+        setAlbum(data);
+        if (data && !data.pin) setUnlocked(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
+  const photos = album?.photos || [];
+
+  const toggleSelect = (id) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const selectAll = () => {
+    if (selectedIds.size === photos.length) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(photos.map((p) => p.id)));
+    }
+  };
+
+  const triggerSingleDownload = async (photo) => {
+    const edgeUrl = getEdgeDownloadUrl(photo);
+    try {
+      const res = await fetch(edgeUrl);
+      if (!res.ok) throw new Error('Proxy unavailable');
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = photo.name || 'photo.jpg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(blobUrl);
+    } catch {
+      window.open(photo.directDownloadUrl || photo.fullUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const downloadBulkZip = async (targetPhotos) => {
+    if (!targetPhotos.length || downloading) return;
+    setDownloading(true);
+    const zip = new JSZip();
+    let successCount = 0;
+
+    try {
+      for (let i = 0; i < targetPhotos.length; i += 1) {
+        const photo = targetPhotos[i];
+        setDownloadProgress(`Preparing ${i + 1} / ${targetPhotos.length}…`);
+        try {
+          const res = await fetch(getEdgeDownloadUrl(photo));
+          if (res.ok) {
+            const blob = await res.blob();
+            zip.file(photo.name || `Photo-${i + 1}.jpg`, blob);
+            successCount += 1;
+          }
+        } catch {
+          // skip failed individual item
+        }
+      }
+
+      if (successCount === 0) {
+        // Fallback: open direct Drive download if proxy isn't deployed yet
+        targetPhotos.slice(0, 5).forEach((p) => {
+          window.open(p.directDownloadUrl || p.fullUrl, '_blank', 'noopener,noreferrer');
+        });
+        return;
+      }
+
+      setDownloadProgress('Creating ZIP file…');
+      const content = await zip.generateAsync({ type: 'blob' });
+      const blobUrl = URL.createObjectURL(content);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = `${(album?.title || 'Muxx-Album').replace(/[^a-z0-9-_]+/gi, '-')}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(blobUrl);
+    } finally {
+      setDownloading(false);
+      setDownloadProgress('');
+    }
+  };
+
+  const handlePinSubmit = (e) => {
+    e.preventDefault();
+    if (pinInput.trim() === String(album?.pin || '').trim()) {
+      setUnlocked(true);
+      setPinError('');
+    } else {
+      setPinError('Incorrect PIN. Please check with MUXX Digital.');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="gallery-state-screen">
+        <Loader2 size={32} className="gallery-spin" />
+        <p>Loading your photo album…</p>
+      </div>
+    );
+  }
+
+  if (!album) {
+    return (
+      <div className="gallery-state-screen">
+        <Camera size={44} />
+        <h2>Album Not Found</h2>
+        <p>This gallery link may have expired or been hidden.</p>
+        <Link to="/" className="btn btn-primary">Go to MUXX Digital</Link>
+      </div>
+    );
+  }
+
+  if (!unlocked) {
+    return (
+      <div className="gallery-state-screen">
+        <div className="gallery-pin-card glass-card">
+          <div className="gallery-pin-icon"><Lock size={26} /></div>
+          <h2>{album.title}</h2>
+          <p>Enter the 4-digit PIN provided by MUXX Digital to view and download this album.</p>
+          <form onSubmit={handlePinSubmit} className="gallery-pin-form">
+            <input
+              type="password"
+              placeholder="Enter PIN"
+              value={pinInput}
+              onChange={(e) => setPinInput(e.target.value)}
+              autoFocus
+            />
+            {pinError && <span className="gallery-pin-error">{pinError}</span>}
+            <button type="submit" className="btn btn-primary btn-block">Unlock Album</button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  const selectedPhotos = photos.filter((p) => selectedIds.has(p.id));
+
+  return (
+    <div className="gallery-page">
+      <div className="container">
+        <header className="gallery-hero">
+          <div className="section-badge">
+            <Sparkles size={13} /> MUXX Digital Client Gallery
+          </div>
+          <h1 className="gallery-title">{album.title}</h1>
+          {(album.clientName || album.eventDate) && (
+            <p className="gallery-subtitle">
+              {album.clientName}{album.clientName && album.eventDate ? ' · ' : ''}{album.eventDate} · {photos.length} Photos
+            </p>
+          )}
+
+          <div className="gallery-toolbar">
+            <button type="button" className="btn btn-outline btn-sm" onClick={selectAll}>
+              {selectedIds.size === photos.length ? <CheckSquare size={15} /> : <Square size={15} />}
+              <span>{selectedIds.size === photos.length ? 'Deselect All' : 'Select All'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              disabled={downloading || photos.length === 0}
+              onClick={() => downloadBulkZip(photos)}
+            >
+              {downloading ? <Loader2 size={15} className="gallery-spin" /> : <Download size={15} />}
+              <span>{downloading ? downloadProgress : `Download All (${photos.length})`}</span>
+            </button>
+          </div>
+        </header>
+
+        <div className="gallery-grid">
+          {photos.map((photo, index) => {
+            const isSelected = selectedIds.has(photo.id);
+            return (
+              <div
+                key={photo.id}
+                className={`gallery-item ${isSelected ? 'is-selected' : ''}`}
+              >
+                <img
+                  src={photo.thumbUrl}
+                  alt={photo.name}
+                  loading="lazy"
+                  onClick={() => setLightboxIdx(index)}
+                />
+
+                <button
+                  type="button"
+                  className={`gallery-select-btn ${isSelected ? 'is-selected' : ''}`}
+                  onClick={() => toggleSelect(photo.id)}
+                  aria-label={`Select ${photo.name}`}
+                >
+                  {isSelected && <Check size={14} />}
+                </button>
+
+                <button
+                  type="button"
+                  className="gallery-single-dl"
+                  onClick={() => triggerSingleDownload(photo)}
+                  aria-label={`Download ${photo.name}`}
+                  title="Download this photo"
+                >
+                  <Download size={14} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {selectedIds.size > 0 && (
+        <div className="gallery-floating-bar">
+          <div className="gallery-floating-inner glass-card">
+            <span className="gallery-selected-count">
+              <strong>{selectedIds.size}</strong> photo{selectedIds.size > 1 ? 's' : ''} selected
+            </span>
+            <div className="gallery-floating-actions">
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setSelectedIds(new Set())}
+                disabled={downloading}
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => downloadBulkZip(selectedPhotos)}
+                disabled={downloading}
+              >
+                {downloading ? <Loader2 size={15} className="gallery-spin" /> : <Download size={15} />}
+                <span>{downloading ? downloadProgress : 'Download Selected (.zip)'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {lightboxIdx !== null && photos[lightboxIdx] && (
+        <div className="gallery-lightbox" onClick={() => setLightboxIdx(null)}>
+          <button
+            type="button"
+            className="lightbox-close"
+            onClick={() => setLightboxIdx(null)}
+            aria-label="Close preview"
+          >
+            <X size={22} />
+          </button>
+
+          {lightboxIdx > 0 && (
+            <button
+              type="button"
+              className="lightbox-nav prev"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLightboxIdx(lightboxIdx - 1);
+              }}
+              aria-label="Previous photo"
+            >
+              <ChevronLeft size={26} />
+            </button>
+          )}
+
+          <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
+            <img src={photos[lightboxIdx].fullUrl} alt={photos[lightboxIdx].name} />
+            <div className="lightbox-bar">
+              <span>{photos[lightboxIdx].name}</span>
+              <div className="lightbox-bar-actions">
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => toggleSelect(photos[lightboxIdx].id)}
+                >
+                  {selectedIds.has(photos[lightboxIdx].id) ? 'Selected ✓' : 'Select'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => triggerSingleDownload(photos[lightboxIdx])}
+                >
+                  <Download size={14} /> Download
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {lightboxIdx < photos.length - 1 && (
+            <button
+              type="button"
+              className="lightbox-nav next"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLightboxIdx(lightboxIdx + 1);
+              }}
+              aria-label="Next photo"
+            >
+              <ChevronRight size={26} />
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

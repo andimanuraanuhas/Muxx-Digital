@@ -1,46 +1,48 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ModalProvider } from './context/ModalContext';
 import { CartProvider } from './context/CartContext';
-import Navbar from './components/common/Navbar';
-import Footer from './components/common/Footer';
-import Home from './pages/website/Home';
-import Services from './pages/website/Services';
-import Pricing from './pages/website/Pricing';
-import Checkout from './pages/website/Checkout';
-import ClientDashboard from './pages/website/ClientDashboard';
-import Portfolio from './pages/website/Portfolio';
-import About from './pages/website/About';
-import Contact from './pages/website/Contact';
-import Account from './pages/website/Account';
-import Privacy from './pages/website/Privacy';
-import Login from './pages/dashboard/Login';
-import Dashboard from './pages/dashboard/Dashboard';
-import Projects from './pages/dashboard/Projects';
-import Clients from './pages/dashboard/Clients';
-import Tasks from './pages/dashboard/Tasks';
-import Messages from './pages/dashboard/Messages';
-import ClientChats from './pages/dashboard/ClientChats';
-import WhatsAppHub from './pages/dashboard/WhatsAppHub';
-import Reviews from './pages/dashboard/Reviews';
-import Brands from './pages/dashboard/Brands';
-import AdminPackages from './pages/dashboard/Packages';
-import DashboardLayout from './components/dashboard/DashboardLayout';
+import LoadingScreen from './components/common/LoadingScreen';
 import ChatWidget from './components/ai/ChatWidget';
 import ScrollToTop from './components/common/ScrollToTop';
 import './index.css';
+
+const Navbar = lazy(() => import('./components/common/Navbar'));
+const Footer = lazy(() => import('./components/common/Footer'));
+const Home = lazy(() => import('./pages/website/Home'));
+const Services = lazy(() => import('./pages/website/Services'));
+const Pricing = lazy(() => import('./pages/website/Pricing'));
+const Checkout = lazy(() => import('./pages/website/Checkout'));
+const ClientDashboard = lazy(() => import('./pages/website/ClientDashboard'));
+const Portfolio = lazy(() => import('./pages/website/Portfolio'));
+const About = lazy(() => import('./pages/website/About'));
+const Contact = lazy(() => import('./pages/website/Contact'));
+const Account = lazy(() => import('./pages/website/Account'));
+const Privacy = lazy(() => import('./pages/website/Privacy'));
+const Login = lazy(() => import('./pages/dashboard/Login'));
+const Dashboard = lazy(() => import('./pages/dashboard/Dashboard'));
+const Projects = lazy(() => import('./pages/dashboard/Projects'));
+const ProjectCalendar = lazy(() => import('./pages/dashboard/ProjectCalendar'));
+const Clients = lazy(() => import('./pages/dashboard/Clients'));
+const Tasks = lazy(() => import('./pages/dashboard/Tasks'));
+const Messages = lazy(() => import('./pages/dashboard/Messages'));
+const ClientChats = lazy(() => import('./pages/dashboard/ClientChats'));
+const WhatsAppHub = lazy(() => import('./pages/dashboard/WhatsAppHub'));
+const Reviews = lazy(() => import('./pages/dashboard/Reviews'));
+const Brands = lazy(() => import('./pages/dashboard/Brands'));
+const AdminAlbums = lazy(() => import('./pages/dashboard/Albums'));
+const AlbumGallery = lazy(() => import('./pages/website/AlbumGallery'));
+const AdminPackages = lazy(() => import('./pages/dashboard/Packages'));
+const AdminProfile = lazy(() => import('./pages/dashboard/Profile'));
+const DashboardLayout = lazy(() => import('./components/dashboard/DashboardLayout'));
 
 // Protected Route component
 function ProtectedRoute({ children }) {
   const { isAuthenticated, isAdmin, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="loading-screen">
-        <div className="spinner" style={{ width: 40, height: 40 }}></div>
-      </div>
-    );
+    return <LoadingScreen />;
   }
 
   if (!isAuthenticated) return <Navigate to="/dashboard/login" replace />;
@@ -51,11 +53,7 @@ function CustomerRoute({ children }) {
   const { isAuthenticated, isAdmin, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="loading-screen">
-        <div className="spinner" style={{ width: 40, height: 40 }}></div>
-      </div>
-    );
+    return <LoadingScreen />;
   }
 
   if (!isAuthenticated) return <Navigate to="/account?next=%2Fclient-dashboard" replace />;
@@ -64,10 +62,44 @@ function CustomerRoute({ children }) {
 
 // Website layout (public pages)
 function WebsiteLayout({ children }) {
+  const { pathname } = useLocation();
+  const mainRef = useRef(null);
+
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main || !('IntersectionObserver' in window)) return;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return;
+
+    const targets = Array.from(main.querySelectorAll('section:not(.hero):not(.page-hero)'));
+    const footer = main.parentElement?.querySelector('footer');
+    if (footer) targets.push(footer);
+
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('scroll-reveal-visible');
+          currentObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.12,
+      rootMargin: '0px 0px -6% 0px',
+    });
+
+    targets.forEach((target) => {
+      target.classList.add('scroll-reveal');
+      observer.observe(target);
+    });
+
+    return () => observer.disconnect();
+  }, [pathname]);
+
   return (
     <>
       <Navbar />
-      <main>{children}</main>
+      <main ref={mainRef}>{children}</main>
       <Footer />
       <ChatWidget />
     </>
@@ -80,7 +112,7 @@ function AppManifestManager() {
 
   useEffect(() => {
     let manifestHref = '';
-    if (isAdmin && location.pathname.startsWith('/dashboard') && location.pathname !== '/dashboard/login') {
+    if (location.pathname === '/dashboard/login' || (isAdmin && location.pathname.startsWith('/dashboard'))) {
       manifestHref = '/admin.webmanifest';
     } else if (isAuthenticated && !isAdmin && location.pathname.startsWith('/client-dashboard')) {
       manifestHref = '/client.webmanifest';
@@ -110,6 +142,7 @@ function AppRoutes() {
   return (
     <>
       <AppManifestManager />
+      <Suspense fallback={<LoadingScreen />}>
       <Routes>
       {/* Public Website Routes */}
       <Route path="/" element={<WebsiteLayout><Home /></WebsiteLayout>} />
@@ -123,6 +156,7 @@ function AppRoutes() {
       } />
       <Route path="/packages" element={<Navigate to="/pricing" replace />} />
       <Route path="/portfolio" element={<WebsiteLayout><Portfolio /></WebsiteLayout>} />
+      <Route path="/album/:slug" element={<WebsiteLayout><AlbumGallery /></WebsiteLayout>} />
       <Route path="/about" element={<WebsiteLayout><About /></WebsiteLayout>} />
       <Route path="/contact" element={<WebsiteLayout><Contact /></WebsiteLayout>} />
       <Route path="/privacy" element={<WebsiteLayout><Privacy /></WebsiteLayout>} />
@@ -141,6 +175,7 @@ function AppRoutes() {
       }>
         <Route index element={<Dashboard />} />
         <Route path="projects" element={<Projects />} />
+        <Route path="calendar" element={<ProjectCalendar />} />
         <Route path="clients" element={<Clients />} />
         <Route path="tasks" element={<Tasks />} />
         <Route path="messages" element={<Messages />} />
@@ -148,13 +183,16 @@ function AppRoutes() {
         <Route path="whatsapp" element={<WhatsAppHub />} />
         <Route path="reviews" element={<Reviews />} />
         <Route path="brands" element={<Brands />} />
+        <Route path="albums" element={<AdminAlbums />} />
+        <Route path="profile" element={<AdminProfile />} />
         <Route path="packages" element={<AdminPackages />} />
         <Route path="orders" element={<AdminPackages defaultTab="orders" />} />
       </Route>
 
       {/* Catch all */}
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+      </Routes>
+      </Suspense>
     </>
   );
 }

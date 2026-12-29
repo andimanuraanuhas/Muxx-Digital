@@ -182,15 +182,15 @@ export default function Account() {
         </aside>
 
         <section className="account-panel">
-          <Link to="/" className="account-logo" aria-label="Muxx Digital Home">
-            <img src="/muxx-logo.png" alt="Muxx Digital Logo" />
+          <Link to="/" className="account-logo" aria-label="MUXX Digital Home">
+            <img src="/muxx-logo.png" alt="MUXX Digital Logo" />
           </Link>
 
           <section className="account-card">
             {isAuthenticated ? (
               <div className="account-signed-in">
                 <div className="account-icon"><UserRound size={25} /></div>
-                <p className="account-eyebrow">Your Muxx Digital account</p>
+                <p className="account-eyebrow">Your MUXX Digital account</p>
                 <h1>Welcome{userProfile?.name ? `, ${userProfile.name}` : ' back'}!</h1>
                 <p className="account-description">You are signed in as {user?.email}.</p>
                 <div className="account-actions">
@@ -452,13 +452,13 @@ export default function Account() {
                 </form>
 
                 <p className="account-switch">
-                  New to Muxx Digital?
+                  New to MUXX Digital?
                   <button type="button" onClick={switchMode}>Create an account</button>
                 </p>
               </>
             )}
 
-            <Link to="/" className="account-back-link">Back to Muxx Digital</Link>
+            <Link to="/" className="account-back-link">Back to MUXX Digital</Link>
           </section>
         </section>
       </div>

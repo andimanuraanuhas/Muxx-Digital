@@ -40,8 +40,8 @@ export default function Navbar() {
     <nav className={`navbar ${isScrolled ? 'navbar-scrolled' : ''}`} id="main-navbar">
       <div className="navbar-container container">
         {/* Logo */}
-        <Link to="/" className="navbar-logo" id="navbar-logo" aria-label="Muxx Digital Home" onClick={handleNavClick}>
-          <img src="/muxx-logo.png" alt="Muxx Digital Logo" className="brand-logo-img" />
+        <Link to="/" className="navbar-logo" id="navbar-logo" aria-label="MUXX Digital Home" onClick={handleNavClick}>
+          <img src="/muxx-logo.png" alt="MUXX Digital Logo" className="brand-logo-img" />
         </Link>
 
         {/* Desktop Nav */}

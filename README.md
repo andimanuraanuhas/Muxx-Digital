@@ -2,6 +2,26 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
+## Vercel deployment
+
+The Vercel project builds this Vite app with `npm run build` and publishes `dist`. Keep the SPA rewrite in `vercel.json` so direct dashboard links continue to work. Add the required `VITE_` variables from `.env.example` in the Vercel project's Environment Variables; never commit `.env`.
+
+## Android app (Capacitor)
+
+The Android app packages the same built web app used by Vercel. Install Android Studio with an Android SDK and emulator, then run:
+
+```sh
+npm install
+npm run android:sync
+npm run android:open
+```
+
+In Android Studio, select an emulator and press **Run** to preview the app. To create a debug APK, use **Build → Build Bundle(s) / APK(s) → Build APK(s)**. Android Studio writes it to `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+Build the web assets with the required `.env` values before syncing. For a release APK, use **Build → Generate Signed Bundle / APK** and keep the signing key private and backed up; do not commit it. The Android app uses the same Supabase backend, so production authentication redirect URLs must also allow the Capacitor app origin.
+
+The Android launcher and splash artwork is generated from `assets/logo.png`; after changing it, run `npm run android:assets` and then `npm run android:sync`.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

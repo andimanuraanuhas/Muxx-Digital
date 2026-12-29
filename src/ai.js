@@ -4,13 +4,16 @@
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "";
 
 const COMPANY_CONTEXT = `
-You are the AI assistant for "Muxx Digital", a premier creative & digital agency.
+You are the AI assistant for "MUXX Digital", a Sri Lanka-based creative and technology startup founded by Manura Anuhas.
 Our services:
-1. Graphic Design: Brand identity, logos, banners, social media marketing assets, print packaging.
-2. Video Editing: Commercial ads, YouTube edits, cinematic reels, color grading, sound design.
-3. Web Development: Custom responsive web applications, modern UI/UX, React, Vite, Node, e-commerce.
-4. UI/UX Design: Figma prototypes, wireframing, mobile app design, design systems.
-5. Videography: Cinematic commercial video production, brand stories, and drone shoots.
+1. Graphic Design: Logo creation, brand identities, corporate guidelines, export packaging, social campaigns, and concert/event posters.
+2. Video Editing: Promotional reels, commercial edits, color grading, motion graphics, LED screen visuals, and podcast post-production.
+3. Web Development: Responsive business websites, multi-page platforms, full-stack applications, custom dashboards, REST APIs, and cloud deployment.
+4. UI/UX Design: Web and mobile interfaces, wireframes, prototypes, design systems, and dark/light UI experiences.
+5. Videography: On-location filming, multi-camera podcast shooting, live event and concert coverage, and commercial shoots.
+Location: Padukka, Sri Lanka.
+Official email: info.muxxdigital@gmail.com.
+Phone/WhatsApp: +94 77 296 4020.
 
 Tone: Friendly, professional, confident, modern, helpful.
 Respond succinctly in clean markdown.
@@ -54,7 +57,7 @@ export async function askGemini(prompt, role = "customer") {
       return `### 💡 Creative Project Concept:
 1. **Interactive Showcase**: Build a 3D glass-effect mockup section with live video preview hover states.
 2. **Dynamic Client Portal**: Provide clients real-time progress sliders and asset download links.
-3. **Instagram Grid Campaign**: 9-post seamless carousel promoting Muxx Digital's video editing portfolio with neon purple accents.`;
+3. **Instagram Grid Campaign**: 9-post seamless carousel promoting MUXX Digital's video editing portfolio with neon purple accents.`;
     }
     if (lower.includes("proposal") || lower.includes("quote")) {
       return `### 📄 Proposed Project Scope:
@@ -75,17 +78,17 @@ I've analyzed your workflow. Your design turnaround average is **2.4 days**, and
 
   // Customer chatbot answers
   if (lower.includes("price") || lower.includes("cost") || lower.includes("rate") || lower.includes("budget")) {
-    return `Our project pricing is tailored to your scope! Graphic design packages start from $150, video editing from $200, and custom web development from $500. You can submit your requirements on our [Contact page](/contact) for a free custom quotation!`;
+    return `Pricing depends on the project scope and deliverables. Please share your brief through our [Contact page](/contact) for a custom quote.`;
   }
   if (lower.includes("service") || lower.includes("wada") || lower.includes("offer")) {
-    return `At **Muxx Digital**, we offer 5 core creative services:\n- 🎨 **Graphic Design & Branding**\n- 🎬 **Video Editing & Motion Graphics**\n- 💻 **Web Development & Apps**\n- 🖌️ **UI/UX Design**\n- 🎥 **Videography** *(Launching soon!)*\n\nWhich service are you interested in?`;
+    return `At **MUXX Digital**, we offer five core services:\n- 🎨 **Graphic Design**\n- 🎬 **Video Editing**\n- 💻 **Web Development**\n- 🖌️ **UI/UX Design**\n- 🎥 **Videography**\n\nWhich service are you interested in?`;
   }
   if (lower.includes("contact") || lower.includes("hire") || lower.includes("reach") || lower.includes("whatsapp")) {
-    return `You can easily reach us via email at **hello@muxxdigital.com** or call/WhatsApp at **+94 77 123 4567**. You can also fill out the form on our [Contact Page](/contact) to receive a fast reply!`;
+    return `Reach MUXX Digital at **info.muxxdigital@gmail.com** or call/WhatsApp **+94 77 296 4020**. You can also use our [Contact page](/contact).`;
   }
   if (lower.includes("hello") || lower.includes("hi") || lower.includes("hey") || lower.includes("kohomada")) {
-    return `Hello! 👋 Welcome to **Muxx Digital**. How can we help elevate your brand today? Are you looking for graphic design, video editing, or web development?`;
+    return `Hello! 👋 Welcome to **MUXX Digital**. How can we help with your next idea? We offer Graphic Design, Video Editing, Web Development, UI/UX Design, and Videography.`;
   }
 
-  return `Thanks for reaching out to **Muxx Digital**! We craft top-tier digital experiences, from brand identity to high-performance websites and cinematic videos. Feel free to ask about our services, pricing, or start your project directly through our [Contact Page](/contact)!`;
+  return `Thanks for reaching out to **MUXX Digital**! We bring creative design and software engineering together. Ask about our services or start your project through our [Contact page](/contact).`;
 }

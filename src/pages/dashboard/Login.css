@@ -196,6 +196,9 @@
 
 .admin-app-install {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
   justify-content: center;
   margin-top: var(--space-lg);
   text-align: center;
@@ -343,7 +346,11 @@
 
   .login-panel {
     min-height: 100vh;
-    padding: 40px 24px;
+    min-height: 100dvh;
+    padding:
+      calc(32px + env(safe-area-inset-top))
+      24px
+      calc(32px + env(safe-area-inset-bottom));
   }
 }
 

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, ArrowUp, Globe } from 'lucide-react';
+import { Mail, Phone, MapPin, ArrowUp } from 'lucide-react';
 import './Footer.css';
 
 const EMAIL = 'info.muxxdigital@gmail.com';
@@ -29,26 +29,25 @@ export default function Footer() {
 
           {/* Brand column — logo + image + tagline + socials */}
           <div className="footer-brand">
-            <Link to="/" className="footer-logo" aria-label="Muxx Digital Home">
-              <img src="/muxx-logo.png" alt="Muxx Digital Logo" className="brand-logo-img footer-logo-img" />
+            <Link to="/" className="footer-logo" aria-label="MUXX Digital Home">
+              <img src="/muxx-logo.png" alt="MUXX Digital Logo" className="brand-logo-img footer-logo-img" />
             </Link>
 
             <p className="footer-tagline">
-              Crafting digital experiences that inspire, engage, and deliver results.
-              Your vision, our expertise.
+              Modern Unique eXperience &amp; eXcellence.
             </p>
             <div className="footer-socials">
-              <a href="https://www.instagram.com/muxxdigital.lk/" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Instagram" id="footer-instagram">
+              <a href="https://www.instagram.com/muxx.digital.sl/" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Instagram" id="footer-instagram">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
               </a>
-              <a href="https://www.facebook.com/muxxdigital.lk/" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Facebook" id="footer-facebook">
+              <a href="https://www.facebook.com/muxx.digital/" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Facebook" id="footer-facebook">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
               </a>
-              <a href="https://www.tiktok.com/@muxxdigital.lk/" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="TikTok" id="footer-tiktok">
+              <a href="https://www.tiktok.com/@muxx.digital/" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="TikTok" id="footer-tiktok">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.78a4.85 4.85 0 0 1-1-.09z"/></svg>
               </a>
-              <a href="#" className="social-link" aria-label="Website" id="footer-website">
-                <Globe size={18} />
+              <a href="https://www.linkedin.com/company/muxx-digital/" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="LinkedIn" id="footer-linkedin">
+                <span aria-hidden="true">in</span>
               </a>
             </div>
           </div>
@@ -104,7 +103,7 @@ export default function Footer() {
             {/* Location */}
             <span className="footer-link footer-contact-link">
               <MapPin size={14} />
-              Sri Lanka
+              Padukka, Sri Lanka
             </span>
           </div>
         </div>
@@ -115,7 +114,7 @@ export default function Footer() {
         {/* Bottom Section */}
         <div className="footer-bottom">
           <p className="footer-copyright">
-            © {new Date().getFullYear()} Muxx Digital. All rights reserved.
+            © 2026 MUXX Digital. All Rights Reserved.
           </p>
           <button className="btn-icon scroll-top-btn" onClick={scrollToTop} aria-label="Scroll to top" id="scroll-to-top">
             <ArrowUp size={18} />

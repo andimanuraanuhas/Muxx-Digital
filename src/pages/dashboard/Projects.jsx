@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
   FolderKanban, Plus, Search, Filter, Clock, CheckCircle,
   MoreVertical, Trash2, Edit3, X, User, DollarSign, Calendar,
-  Globe, Eye, EyeOff
+  Globe, Eye, EyeOff, ChevronDown, Check
 } from 'lucide-react';
 import { useModal } from '../../context/ModalContext';
 import { 
@@ -15,6 +16,135 @@ import {
   DEFAULT_PROJECTS 
 } from '../../services/projectsService';
 import './Projects.css';
+
+const SERVICE_FILTER_OPTIONS = [
+  { value: 'All', label: 'All Services' },
+  { value: 'Graphic Design', label: 'Graphic Design' },
+  { value: 'Video Editing', label: 'Video Editing' },
+  { value: 'Web Development', label: 'Web Development' },
+  { value: 'UI/UX Design', label: 'UI/UX Design' },
+  { value: 'Videography', label: 'Videography' },
+];
+
+const STATUS_FILTER_OPTIONS = [
+  { value: 'All', label: 'All Statuses' },
+  { value: 'New', label: 'New' },
+  { value: 'In Progress', label: 'In Progress' },
+  { value: 'Review', label: 'Review' },
+  { value: 'Completed', label: 'Completed' },
+];
+
+const PROJECT_STATUS_OPTIONS = STATUS_FILTER_OPTIONS.filter((option) => option.value !== 'All');
+
+function ProjectFilterPicker({ id, label, value, options, onChange, compact = false, triggerClassName = '' }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef(null);
+  const firstOptionRef = useRef(null);
+  const selectedOption = options.find((option) => option.value === value) || options[0];
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    firstOptionRef.current?.focus();
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousBodyOverflow;
+    };
+  }, [isOpen]);
+
+  const closePicker = () => {
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  return (
+    <div className={`project-filter-select ${compact ? 'project-filter-select-compact' : ''}`}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`input-field filter-dropdown ${compact ? 'compact' : ''} ${triggerClassName}`}
+        aria-label={`${label}: ${selectedOption.label}. ${compact ? 'Change status' : 'Change filter'}`}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen(true)}
+      >
+        <span className="project-filter-copy">
+          {!compact && <span className="project-filter-label">{label}</span>}
+          <span className="project-filter-value">{selectedOption.label}</span>
+        </span>
+        <ChevronDown size={16} aria-hidden="true" />
+      </button>
+
+      {isOpen && createPortal(
+        <div
+          className="project-filter-overlay"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closePicker();
+          }}
+        >
+          <section
+            className="project-filter-dialog glass-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`${id}-filter-title`}
+          >
+            <div className="project-filter-handle" aria-hidden="true" />
+            <header className="project-filter-dialog-header">
+              <div>
+                <span className="project-filter-eyebrow">{compact ? 'UPDATE PROJECT' : 'PROJECT FILTER'}</span>
+                <h2 id={`${id}-filter-title`}>
+                  {compact ? 'Change project status' : `Filter by ${label.toLowerCase()}`}
+                </h2>
+              </div>
+              <button
+                type="button"
+                className="project-filter-close"
+                onClick={closePicker}
+                aria-label="Close filter options"
+              >
+                <X size={18} />
+              </button>
+            </header>
+            <div className="project-filter-options" role="listbox" aria-label={`${label} options`}>
+              {options.map((option, index) => {
+                const isSelected = option.value === value;
+                return (
+                  <button
+                    key={option.value}
+                    ref={index === 0 ? firstOptionRef : undefined}
+                    type="button"
+                    className={`project-filter-option ${isSelected ? 'selected' : ''}`}
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      onChange(option.value);
+                      closePicker();
+                    }}
+                  >
+                    <span>{option.label}</span>
+                    <span className="project-filter-check">
+                      {isSelected && <Check size={16} aria-hidden="true" />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        </div>,
+        document.body,
+      )}
+    </div>
+  );
+}
 
 export default function Projects() {
   const { confirm, toast } = useModal();
@@ -185,30 +315,20 @@ export default function Projects() {
         </div>
 
         <div className="filter-selects">
-          <select
-            className="input-field filter-dropdown"
+          <ProjectFilterPicker
+            id="service"
+            label="Service"
             value={selectedService}
-            onChange={(e) => setSelectedService(e.target.value)}
-          >
-            <option value="All">All Services</option>
-            <option value="Graphic Design">Graphic Design</option>
-            <option value="Video Editing">Video Editing</option>
-            <option value="Web Development">Web Development</option>
-            <option value="UI/UX Design">UI/UX Design</option>
-            <option value="Videography">Videography</option>
-          </select>
-
-          <select
-            className="input-field filter-dropdown"
+            options={SERVICE_FILTER_OPTIONS}
+            onChange={setSelectedService}
+          />
+          <ProjectFilterPicker
+            id="status"
+            label="Status"
             value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
-          >
-            <option value="All">All Statuses</option>
-            <option value="New">New</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Review">Review</option>
-            <option value="Completed">Completed</option>
-          </select>
+            options={STATUS_FILTER_OPTIONS}
+            onChange={setSelectedStatus}
+          />
         </div>
       </div>
 
@@ -230,10 +350,14 @@ export default function Projects() {
                   <span>{p.publishedToPortfolio !== false ? 'Published' : 'Hidden'}</span>
                 </button>
 
-                <select
+                <ProjectFilterPicker
+                  id={`project-${p.id}-status`}
+                  label="Status"
                   value={p.status}
-                  onChange={(e) => handleStatusChange(p.id, e.target.value)}
-                  className={`status-select ${
+                  options={PROJECT_STATUS_OPTIONS}
+                  onChange={(newStatus) => { void handleStatusChange(p.id, newStatus); }}
+                  compact
+                  triggerClassName={`status-select ${
                     p.status === 'Completed'
                       ? 'select-green'
                       : p.status === 'Review'
@@ -242,12 +366,7 @@ export default function Projects() {
                       ? 'select-cyan'
                       : 'select-purple'
                   }`}
-                >
-                  <option value="New">New</option>
-                  <option value="In Progress">In Progress</option>
-                  <option value="Review">Review</option>
-                  <option value="Completed">Completed</option>
-                </select>
+                />
                 <button
                   className="delete-project-btn"
                   onClick={() => handleDeleteProject(p.id, p.title)}

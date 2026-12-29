@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, BadgeCheck, Building2, CalendarDays, Camera, ChevronDown,
   CheckCircle2, Clock3, Download, Eye, LayoutDashboard, ListChecks, LogOut,
-  MapPin, MessageCircle, PackageCheck, Pencil, Plus, Search, ShoppingBag, Sparkles,
+  MapPin, MessageCircle, PackageCheck, Pencil, Plus, Search, ShoppingBag, Compass,
   Phone, Store, Upload, UserRound, X, Zap
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -495,7 +495,7 @@ export default function ClientDashboard() {
   const verifiedCount = orders.filter((order) => getStatusKey(order.status) === 'verified').length;
   const name = userProfile?.name || user?.displayName || 'there';
   const supportPhone = BANK_DETAILS.contactPhone.replace(/\D/g, '').replace(/^0/, '94');
-  const supportLink = `https://wa.me/${supportPhone}?text=${encodeURIComponent('Hi Muxx Digital, I need help with my order.')}`;
+  const supportLink = `https://wa.me/${supportPhone}?text=${encodeURIComponent('Hi MUXX Digital, I need help with my order.')}`;
   const profileTasks = [
     {
       id: 'phone',
@@ -956,7 +956,7 @@ export default function ClientDashboard() {
       <div className="container client-dashboard-container">
         <section className="client-dashboard-hero">
           <div className="client-hero-copy">
-            <span className="client-portal-label"><Sparkles size={14} /> Your Muxx workspace</span>
+            <span className="client-portal-label"><LayoutDashboard size={14} /> Your Muxx workspace</span>
             <h1>Good to see you, <span>{name.split(' ')[0]}</span></h1>
             <p>Order creative services, follow progress, and keep everything for your projects in one place.</p>
             <div className="client-hero-actions">
@@ -1343,7 +1343,7 @@ export default function ClientDashboard() {
                     {item.catalogType === 'package' ? 'Package' : item.category || 'Service'}
                   </span>
                   <h3>{item.name}</h3>
-                  <p>{item.description || item.period || 'Creative service by Muxx Digital.'}</p>
+                  <p>{item.description || item.period || 'Creative service by MUXX Digital.'}</p>
                   <div className="client-service-footer">
                     <strong>{item.currency || 'LKR'} {Number(item.price || 0).toLocaleString()}</strong>
                     <button type="button" onClick={() => handleStartOrder(item)} aria-label={`Order ${item.name}`}>
@@ -1401,7 +1401,7 @@ export default function ClientDashboard() {
                       {item.catalogType === 'package' ? item.badge || 'Package' : item.category || 'Service'}
                     </span>
                     <h3>{item.name}</h3>
-                    <p>{item.description || item.period || 'A tailored creative service from Muxx Digital.'}</p>
+                    <p>{item.description || item.period || 'A tailored creative service from MUXX Digital.'}</p>
                     {item.features?.length > 0 && (
                       <ul className="client-package-features">
                         {item.features.slice(0, 3).map((feature) => (
@@ -1652,7 +1652,7 @@ export default function ClientDashboard() {
                 <MessageCircle size={16} /> Message team
               </button>
               <a
-                href={`https://wa.me/${supportPhone}?text=${encodeURIComponent(`Hi Muxx Digital, I have an update about order ${selectedOrder.id.slice(0, 8).toUpperCase()}.`)}`}
+                href={`https://wa.me/${supportPhone}?text=${encodeURIComponent(`Hi MUXX Digital, I have an update about order ${selectedOrder.id.slice(0, 8).toUpperCase()}.`)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="btn btn-primary"
@@ -1988,7 +1988,7 @@ export default function ClientDashboard() {
                 <span className={index <= tourStep ? 'is-active' : ''} key={step.title} />
               ))}
             </div>
-            <div className="client-tour-icon"><Sparkles size={25} /></div>
+            <div className="client-tour-icon"><Compass size={25} /></div>
             <h2 id="client-tour-title">{ONBOARDING_STEPS[tourStep].title}</h2>
             <p>{ONBOARDING_STEPS[tourStep].description}</p>
             {tourError && <div className="client-dashboard-error" role="alert">{tourError}</div>}

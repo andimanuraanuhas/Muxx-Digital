@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
-  Sparkles, CheckCircle, ArrowRight, MessageCircle,
+  CheckCircle, ArrowRight, MessageCircle,
   Filter, Check, Star, Zap, Clock, ShieldCheck, ChevronRight,
   Search, X, Package, LayoutGrid
 } from 'lucide-react';
@@ -18,7 +18,7 @@ import './Pricing.css';
 
 function getDiscussionLink(serviceName) {
   const phone = BANK_DETAILS.contactPhone.replace(/\D/g, '').replace(/^0/, '94');
-  const message = `Hi Muxx Digital, I would like to discuss ${serviceName} before placing an order.`;
+  const message = `Hi MUXX Digital, I would like to discuss ${serviceName} before placing an order.`;
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
@@ -90,7 +90,7 @@ export default function Pricing() {
         <div className="container">
           <div className="pricing-hero-content">
             <div className="section-badge">
-              <Sparkles size={14} />
+              <Package size={14} />
               Transparent Pricing &amp; Packages
             </div>
             <h1 className="pricing-hero-title">
@@ -143,10 +143,10 @@ export default function Pricing() {
                             <motion.div
                               key={pkg.id || idx}
                               className={`pricing-card glass-card theme-${pkg.colorTheme || 'purple'} ${pkg.highlight ? 'pricing-card-highlight' : ''}`}
-                              initial={{ opacity: 0, y: 48, scale: 0.92 }}
+                              initial={{ opacity: 0, y: 28, scale: 0.96 }}
                               whileInView={{ opacity: 1, y: 0, scale: pkg.highlight ? 1.02 : 1 }}
                               whileHover={{ y: -8, scale: pkg.highlight ? 1.04 : 1.02 }}
-                              viewport={{ once: true, amount: 0.25 }}
+                              viewport={{ once: true, amount: 0.05 }}
                               transition={{
                                 duration: 0.55,
                                 delay: idx * 0.12,
@@ -157,7 +157,7 @@ export default function Pricing() {
                             >
                               {pkg.highlight && (
                                 <div className="pricing-popular-badge">
-                                  <Sparkles size={13} />
+                                  <Star size={13} />
                                   <span>Most Popular Choice</span>
                                 </div>
                               )}
@@ -231,10 +231,10 @@ export default function Pricing() {
                             <motion.div
                               key={pkg.id || idx}
                               className={`pricing-card glass-card theme-${pkg.colorTheme || 'purple'} ${pkg.highlight ? 'pricing-card-highlight' : ''}`}
-                              initial={{ opacity: 0, y: 48, scale: 0.92 }}
+                              initial={{ opacity: 0, y: 28, scale: 0.96 }}
                               whileInView={{ opacity: 1, y: 0, scale: pkg.highlight ? 1.02 : 1 }}
                               whileHover={{ y: -8, scale: pkg.highlight ? 1.04 : 1.02 }}
-                              viewport={{ once: true, amount: 0.25 }}
+                              viewport={{ once: true, amount: 0.05 }}
                               transition={{
                                 duration: 0.55,
                                 delay: idx * 0.12,
@@ -245,7 +245,7 @@ export default function Pricing() {
                             >
                               {pkg.highlight && (
                                 <div className="pricing-popular-badge">
-                                  <Sparkles size={13} />
+                                  <Star size={13} />
                                   <span>Most Popular Choice</span>
                                 </div>
                               )}
@@ -303,7 +303,7 @@ export default function Pricing() {
                 {/* "More Packages Coming Soon" — full-width banner */}
                 <div className="pricing-coming-soon-banner glass-card">
                   <div className="coming-soon-banner-icon">
-                    <Sparkles size={22} />
+                    <Clock size={22} />
                   </div>
                   <div className="coming-soon-banner-text">
                     <h4>More Packages Coming Soon</h4>

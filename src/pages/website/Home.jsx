@@ -1,14 +1,9 @@
-import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  ArrowRight, Palette, Video, Code, PenTool, Sparkles,
-  CheckCircle, Users, Award, Briefcase, Star, ChevronRight, Film,
-  Zap, Globe, Layers
+  ArrowRight, Palette, Video, Code, PenTool, ChevronRight, Film, Clock3,
+  Globe, Layers
 } from 'lucide-react';
-import ReviewsSection from '../../components/website/ReviewsSection';
-import { getApprovedReviews } from '../../services/reviewsService';
-import { getActiveBrands, DEFAULT_BRANDS } from '../../services/brandsService';
 import heroStatue from '../../assets/hero-statue.png';
 import './Home.css';
 
@@ -16,46 +11,60 @@ const services = [
   {
     icon: <Palette size={28} />,
     title: 'Graphic Design',
-    description: 'Eye-catching designs that communicate your brand\'s story with precision and creativity.',
+    description: 'Brand identities, corporate guidelines, export packaging, social campaigns, and concert or event graphics.',
     color: 'purple',
   },
   {
     icon: <Video size={28} />,
     title: 'Video Editing',
-    description: 'Professional video editing that transforms raw footage into compelling visual narratives.',
+    description: 'Promotional reels, commercial edits, color grading, motion graphics, LED visuals, and podcast post-production.',
     color: 'cyan',
   },
   {
     icon: <Code size={28} />,
     title: 'Web Development',
-    description: 'Modern, responsive websites and web applications built with cutting-edge technology.',
+    description: 'Responsive business websites, full-stack platforms, dashboards, REST APIs, and cloud deployment.',
     color: 'green',
   },
   {
     icon: <PenTool size={28} />,
     title: 'UI/UX Design',
-    description: 'Intuitive user interfaces and seamless experiences that delight and engage users.',
+    description: 'User-centered web and mobile interfaces, wireframes, prototypes, design systems, and dark/light experiences.',
     color: 'pink',
   },
   {
     icon: <Film size={28} />,
     title: 'Videography',
-    description: 'High-end commercial video production, brand stories, and cinematic event coverage.',
-    color: 'purple',
-  },
-  {
-    icon: <Layers size={28} />,
-    title: 'Brand Identity',
-    description: 'Complete brand identity systems, logos, color palettes, and guidelines built to stand out.',
-    color: 'cyan',
+    description: 'On-location filming, multi-camera podcasts, live event coverage, commercial shoots, and visual storytelling.',
+    color: 'orange',
   },
 ];
 
-const stats = [
-  { number: '50+', label: 'Projects Completed', icon: <Briefcase size={20} /> },
-  { number: '30+', label: 'Happy Clients', icon: <Users size={20} /> },
-  { number: '4+', label: 'Years Experience', icon: <Award size={20} /> },
-  { number: '5★', label: 'Client Rating', icon: <Star size={20} /> },
+const valuePillars = [
+  {
+    icon: <Layers size={22} />,
+    accent: '#a855f7',
+    title: 'Design + Code Fusion',
+    description: 'High-impact visual artistry backed by software engineering precision.',
+  },
+  {
+    icon: <ArrowRight size={22} />,
+    accent: '#22d3ee',
+    title: 'End-to-End Execution',
+    description: 'Complete creative and technical delivery, from brand concepts and video production to live web deployment.',
+  },
+  {
+    icon: <Film size={22} />,
+    accent: '#34d399',
+    title: 'Multi-Disciplinary Experience',
+    description: 'Creative work spanning music concerts, corporate branding, export packaging, podcasts, and web platforms.',
+  },
+  {
+    icon: <Code size={22} />,
+    accent: '#f472b6',
+    title: 'Modern Creative & Tech Stack',
+    description: 'Adobe Creative Cloud, Figma, DaVinci Resolve, React, Python, and professional production workflows.',
+  },
 ];
 
 const fadeInUp = {
@@ -80,66 +89,6 @@ const heroParticles = Array.from({ length: 20 }, () => ({
 }));
 
 export default function Home() {
-  const [reviewsData, setReviewsData] = useState({
-    count: 30,
-    rating: '5.0',
-    avatars: ['AP', 'KS', 'DS', 'MA']
-  });
-
-  const [brands, setBrands] = useState(DEFAULT_BRANDS);
-
-  useEffect(() => {
-    let isMounted = true;
-    async function loadRealMetrics() {
-      try {
-        const approved = await getApprovedReviews();
-        if (isMounted && approved && approved.length > 0) {
-          const totalRating = approved.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
-          const avg = (totalRating / approved.length).toFixed(1);
-          const clientCount = Math.max(30, approved.length * 8 + 12);
-          const avatars = approved.slice(0, 4).map(r => {
-            if (r.avatar && r.avatar.length <= 3) return r.avatar;
-            const parts = (r.name || 'Client').trim().split(' ');
-            return parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].slice(0, 2).toUpperCase();
-          });
-          setReviewsData({
-            count: clientCount,
-            rating: avg,
-            avatars: avatars.length >= 2 ? avatars : ['AP', 'KS', 'DS', 'MA']
-          });
-        }
-      } catch (e) {
-        console.warn('Real review metrics load error:', e);
-      }
-    }
-
-    async function loadBrands() {
-      try {
-        const data = await getActiveBrands();
-        if (isMounted && data && data.length > 0) {
-          setBrands(data);
-        }
-      } catch (e) {
-        console.warn('Real brands load error:', e);
-      }
-    }
-
-    loadRealMetrics();
-    loadBrands();
-
-    const handleStorage = (e) => {
-      if (e.key === 'muxx_brands') {
-        loadBrands();
-      }
-    };
-    window.addEventListener('storage', handleStorage);
-
-    return () => { 
-      isMounted = false; 
-      window.removeEventListener('storage', handleStorage);
-    };
-  }, []);
-
   return (
     <div className="home-page">
       {/* ======== HERO SECTION ======== */}
@@ -166,51 +115,25 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
           >
-            <div className="hero-badge">
-              <Sparkles size={14} />
-              Design · Develop · Deliver
-            </div>
-
             <h1 className="hero-title">
-              Your Vision,{' '}
-              <span className="hero-title-highlight">Our Craft</span>
-              <br /> Built to <span className="hero-title-accent">Stand Out</span>
+              Modern Unique <span className="hero-title-highlight">eXperience</span>
+              <br /> &amp; <span className="hero-title-accent">eXcellence.</span>
             </h1>
 
             <p className="hero-description">
-              We design brands, build websites, and create stunning videos that 
-              make your business unforgettable. Muxx Digital — where creativity meets results.
+              Engineering logic and creative design to launch your next big idea. Specializing in Graphic Design,
+              Video Editing, Web Development, UI/UX Design, and Videography to build digital experiences that stand out.
             </p>
 
             <div className="hero-buttons">
-              <Link to="/portfolio" className="btn btn-primary btn-lg hero-btn-glow" id="hero-cta-portfolio">
-                <span>See Our Work</span>
+              <Link to="/contact" className="btn btn-primary btn-lg hero-btn-glow" id="hero-cta-contact">
+                <span>Start a Project</span>
                 <ArrowRight size={18} className="hero-btn-arrow" />
               </Link>
-              <Link to="/contact" className="btn btn-secondary btn-lg hero-btn-glass" id="hero-cta-contact">
-                <span>Start a Project</span>
-                <Sparkles size={16} className="hero-sparkle-icon" />
+              <Link to="/portfolio" className="btn btn-secondary btn-lg hero-btn-glass" id="hero-cta-portfolio">
+                <span>Explore Our Work</span>
+                <ChevronRight size={16} className="hero-work-arrow" />
               </Link>
-            </div>
-
-            {/* Live Trust Indicators from Verified Client Reviews */}
-            <div className="hero-trust">
-              <div className="trust-avatars">
-                {reviewsData.avatars.map((initials, i) => (
-                  <div key={i} className="avatar trust-avatar" style={{ marginLeft: i > 0 ? '-10px' : '0' }}>
-                    {initials}
-                  </div>
-                ))}
-              </div>
-              <div className="trust-text">
-                <div className="trust-stars">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} size={14} fill="#fbbf24" color="#fbbf24" />
-                  ))}
-                  <span className="trust-rating-score">{reviewsData.rating}</span>
-                </div>
-                <span>Trusted by {reviewsData.count}+ clients worldwide</span>
-              </div>
             </div>
           </motion.div>
 
@@ -295,55 +218,26 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ======== BRAND PARTNERS INFINITE MARQUEE ======== */}
-      <section className="brand-marquee-section" aria-label="Brands we work with">
-        <div className="brand-marquee-label">
-          <span>Trusted by fast-growing brands & creators</span>
-        </div>
-        <div className="brand-marquee-track-wrapper">
-          <div className="brand-marquee-track">
-            {/* Seamless 3-cycle loop of active client/partner logos */}
-            {[...brands, ...brands, ...brands].map((brand, idx) => (
-              <div key={`${brand.id || idx}-${idx}`} className="brand-marquee-logo-card">
-                {brand.logoUrl ? (
-                  <img
-                    src={brand.logoUrl}
-                    alt={brand.name || 'Brand Logo'}
-                    className="brand-logo-img-web"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="brand-logo-clean-emblem">
-                    <span className="brand-emblem-glyph" style={{ color: brand.color || 'var(--accent-cyan)' }}>
-                      {brand.symbol || '✦'}
-                    </span>
-                    <span className="brand-emblem-name">
-                      {brand.logoText || (brand.name ? brand.name.toUpperCase() : 'BRAND')}
-                    </span>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-
-      {/* ======== STATS SECTION ======== */}
-      <section className="stats-section" id="stats-section">
+      {/* ======== CORE VALUE PILLARS ======== */}
+      <section className="stats-section" id="value-pillars">
         <div className="container">
           <motion.div
-            className="stats-grid"
+            className="value-pillars-grid"
             variants={stagger}
             initial="initial"
             whileInView="animate"
             viewport={{ once: true, amount: 0.3 }}
           >
-            {stats.map((stat, index) => (
-              <motion.div key={index} className="stat-card glass-card" variants={fadeInUp}>
-                <div className="stat-icon">{stat.icon}</div>
-                <div className="stat-number">{stat.number}</div>
-                <div className="stat-label">{stat.label}</div>
+            {valuePillars.map((pillar) => (
+              <motion.div
+                key={pillar.title}
+                className="value-pillar-card glass-card"
+                style={{ '--pillar-accent': pillar.accent }}
+                variants={fadeInUp}
+              >
+                <div className="value-pillar-icon">{pillar.icon}</div>
+                <h2>{pillar.title}</h2>
+                <p>{pillar.description}</p>
               </motion.div>
             ))}
           </motion.div>
@@ -355,7 +249,7 @@ export default function Home() {
         <div className="container">
           <div className="section-header">
             <div className="section-badge">
-              <Sparkles size={14} />
+              <Layers size={14} />
               What We Do
             </div>
             <h2 className="section-title">
@@ -375,10 +269,10 @@ export default function Home() {
             viewport={{ once: true, amount: 0.2 }}
           >
             {services.map((service, index) => (
-              <motion.div key={index} className={`service-card glass-card`} variants={fadeInUp}>
+              <motion.div key={index} className={`service-card glass-card service-card-${service.color}`} variants={fadeInUp}>
                 {service.comingSoon && (
                   <div className="coming-soon-badge">
-                    <Sparkles size={10} />
+                    <Clock3 size={10} />
                     Available Soon
                   </div>
                 )}
@@ -402,9 +296,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ======== CLIENT REVIEWS / TESTIMONIALS ======== */}
-      <ReviewsSection />
-
       {/* ======== CTA SECTION ======== */}
       <section className="cta-section" id="cta-section">
         <div className="container">
@@ -424,7 +315,7 @@ export default function Home() {
               </h2>
 
               <p className="cta-description">
-                Partner with Muxx Digital for custom high-converting designs, viral video edits, and bespoke web platforms tailored to your brand.
+                Partner with MUXX Digital for Graphic Design, Video Editing, Web Development, UI/UX Design, and Videography tailored to your idea.
               </p>
 
               <div className="cta-buttons">
@@ -438,13 +329,6 @@ export default function Home() {
               </div>
 
               {/* Trust markers */}
-              <div className="cta-trust-strip">
-                <span className="trust-item"><span className="trust-dot"></span> Fast 24-48h Delivery</span>
-                <span className="trust-divider">•</span>
-                <span className="trust-item"><span className="trust-dot"></span> 100% Satisfaction</span>
-                <span className="trust-divider">•</span>
-                <span className="trust-item"><span className="trust-dot"></span> WhatsApp Support</span>
-              </div>
             </div>
           </motion.div>
         </div>

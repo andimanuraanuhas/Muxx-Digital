@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import {
-  Palette, Video, Code, PenTool, Sparkles, CheckCircle,
-  ArrowRight, Layout, Layers, Smartphone, Globe, Film, Image as ImageIcon
+  Palette, Video, Code, PenTool, CheckCircle,
+  ArrowRight, Layout, Layers, Globe, Film, Search, Briefcase, Package
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import './Services.css';
@@ -10,65 +10,51 @@ const services = [
   {
     icon: <Palette size={32} />,
     title: 'Graphic Design',
-    description: 'We create visually stunning designs that communicate your brand\'s message with precision and creativity. From logos to complete brand identities.',
-    features: ['Logo Design & Branding', 'Social Media Graphics', 'Print Design & Packaging', 'Illustrations & Icons', 'Marketing Materials', 'Brand Guidelines'],
+    description: 'Visual design for brands, businesses, export products, social campaigns, music concerts, and events.',
+    features: ['Logo Creation & Brand Identity', 'Corporate Guidelines', 'Export Product Packaging', 'Social Media Campaigns', 'Concert & Event Posters'],
     color: 'purple',
     badge: 'Popular',
   },
   {
     icon: <Video size={32} />,
     title: 'Video Editing',
-    description: 'Professional video editing that transforms raw footage into compelling visual narratives. We bring your story to life through expert post-production.',
-    features: ['Commercial & Promo Videos', 'Social Media Content', 'Motion Graphics', 'Color Grading', 'Sound Design', 'YouTube Content'],
+    description: 'Promotional and commercial edits, from high-energy vertical reels to podcast post-production.',
+    features: ['Promotional Reels (9:16)', 'Commercial Video Cuts', 'Color Grading', 'Motion Graphics', 'LED Screen Visuals (4:3)', 'Podcast Post-Production'],
     color: 'cyan',
     badge: 'Expert',
   },
   {
     icon: <Code size={32} />,
     title: 'Web Development',
-    description: 'Modern, responsive websites and web applications built with cutting-edge technology. Fast, secure, and optimized for the best user experience.',
-    features: ['Custom Websites', 'E-Commerce Solutions', 'Web Applications', 'CMS Development', 'API Integration', 'Performance Optimization'],
+    description: 'Responsive business websites, multi-page platforms, and full-stack applications with modern cloud deployment.',
+    features: ['Responsive Business Websites', 'Multi-Page Platforms', 'Full-Stack Web Applications', 'Custom Dashboards', 'REST APIs', 'Cloud Deployment'],
     color: 'green',
     badge: 'Full-Stack',
   },
   {
     icon: <PenTool size={32} />,
     title: 'UI/UX Design',
-    description: 'Intuitive user interfaces and seamless experiences that delight and engage users. We design with purpose, beauty, and user satisfaction in mind.',
-    features: ['User Research', 'Wireframing & Prototyping', 'Interface Design', 'Design Systems', 'Usability Testing', 'Mobile App Design'],
+    description: 'User-centric web and mobile interfaces, designed in Figma from interactive prototypes to scalable design systems.',
+    features: ['Web & Mobile App Interfaces', 'Interactive Wireframes', 'Prototypes', 'Scalable Design Systems', 'Dark & Light UI Experiences'],
     color: 'pink',
     badge: 'Creative',
   },
   {
     icon: <Film size={32} />,
     title: 'Videography',
-    description: 'Cinematic video production that tells your story dynamically. From creative direction and on-set shooting to cinematic drone capture.',
-    features: ['Commercial Shoots', 'Brand Stories & Promos', 'Event Aftermovies', 'Social Reels & Shorts', 'Aerial & Drone Footage', 'On-Location Directing'],
-    color: 'cyan',
+    description: 'On-location filming and visual storytelling for podcasts, live events, concerts, and commercial shoots.',
+    features: ['On-Location Filming', 'Multi-Camera Podcast Shooting', 'Live Event & Concert Coverage', 'Commercial Shoots', 'Visual Storytelling'],
+    color: 'orange',
     badge: 'Production',
-  },
-  {
-    icon: <Layers size={32} />,
-    title: 'Brand Identity',
-    description: 'Cohesive visual identities that make your business unforgettable. From primary logos and typography to complete brand guidelines.',
-    features: ['Logo Systems', 'Color & Typography', 'Brand Guidelines', 'Stationery & Mockups', 'Social Media Kits', 'Rebranding'],
-    color: 'purple',
-    badge: 'Identity',
   },
 ];
 
 const process = [
-  { step: '01', title: 'Discovery', description: 'We learn about your brand, goals, and vision through detailed consultation.', icon: <Sparkles size={24} /> },
-  { step: '02', title: 'Strategy', description: 'We develop a tailored plan and creative direction for your project.', icon: <Layers size={24} /> },
-  { step: '03', title: 'Design & Build', description: 'Our team brings the strategy to life with precision and creativity.', icon: <Layout size={24} /> },
-  { step: '04', title: 'Launch & Support', description: 'We deliver the final product and provide ongoing support.', icon: <Globe size={24} /> },
+  { step: '01', title: 'Discovery', description: 'We learn about your brand, goals, and vision through detailed consultation.', icon: <Search size={22} />, color: '#a855f7' },
+  { step: '02', title: 'Strategy', description: 'We develop a tailored plan and creative direction for your project.', icon: <Layers size={22} />, color: '#22d3ee' },
+  { step: '03', title: 'Design & Build', description: 'Our team brings the strategy to life with precision and creativity.', icon: <Layout size={22} />, color: '#34d399' },
+  { step: '04', title: 'Launch & Support', description: 'We deliver the final product and provide ongoing support.', icon: <Globe size={22} />, color: '#f472b6' },
 ];
-
-const fadeInUp = {
-  initial: { opacity: 0, y: 30 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.5 }
-};
 
 export default function Services() {
   return (
@@ -87,15 +73,14 @@ export default function Services() {
             transition={{ duration: 0.6 }}
           >
             <div className="section-badge">
-              <Sparkles size={14} />
+              <Briefcase size={14} />
               Our Services
             </div>
             <h1 className="page-hero-title">
-              Creative Solutions for <span className="highlight">Every Need</span>
+              Creative &amp; Tech Services for <span className="highlight">Ambitious Ideas</span>
             </h1>
             <p className="page-hero-description">
-              From concept to completion, we deliver exceptional digital services 
-              that help your brand stand out in a crowded market.
+              Graphic Design, Video Editing, Web Development, UI/UX Design, and Videography—delivered together under one quality-driven agency brand.
             </p>
           </motion.div>
         </div>
@@ -108,7 +93,7 @@ export default function Services() {
             {services.map((service, index) => (
               <motion.div
                 key={index}
-                className={`service-full-card glass-card ${service.comingSoon ? 'coming-soon-card' : ''}`}
+                className={`service-full-card glass-card service-full-card-${service.color} ${service.comingSoon ? 'coming-soon-card' : ''}`}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -156,11 +141,11 @@ export default function Services() {
             <div className="packages-banner-glow"></div>
             <div className="packages-banner-content">
               <div className="section-badge">
-                <Sparkles size={14} />
+                <Package size={14} />
                 Dedicated Packages & Individual Services
               </div>
               <h2 className="banner-title">
-                Explore Our Monthly <span className="highlight">Teacher Packages</span> & Individual Rates
+                Explore Our <span className="highlight">Creative Packages</span> & Individual Rates
               </h2>
               <p className="banner-desc">
                 Choose one package or service to start a request. If you want to discuss your brief or get a custom quote first, our team is ready to talk.
@@ -200,10 +185,11 @@ export default function Services() {
               <motion.div
                 key={index}
                 className="process-card glass-card"
+                style={{ '--step-color': item.color }}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.15 }}
+                transition={{ duration: 0.5, delay: index * 0.12 }}
               >
                 <div className="process-step">{item.step}</div>
                 <div className="process-icon">{item.icon}</div>

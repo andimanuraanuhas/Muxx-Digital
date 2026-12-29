@@ -1,7 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Capacitor } from '@capacitor/core'
 import './index.css'
 import App from './App.jsx'
+
+if (Capacitor.isNativePlatform() && window.location.pathname === '/') {
+  window.history.replaceState(null, '', '/dashboard/login')
+}
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -9,7 +14,7 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 )
 
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && !Capacitor.isNativePlatform()) {
   if (import.meta.env.DEV) {
     navigator.serviceWorker.getRegistrations()
       .then((registrations) => Promise.all(registrations.map((reg) => reg.unregister())))
@@ -21,7 +26,7 @@ if ('serviceWorker' in navigator) {
     }
   } else if (import.meta.env.PROD) {
     const path = window.location.pathname;
-    const swScope = path.startsWith('/dashboard') && path !== '/dashboard/login'
+    const swScope = path.startsWith('/dashboard')
       ? '/dashboard'
       : path.startsWith('/client-dashboard')
       ? '/client-dashboard'

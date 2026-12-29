@@ -40,7 +40,7 @@ export default function Checkout() {
   const selectedService = items[0] || null;
   const supportPhone = BANK_DETAILS.contactPhone.replace(/\D/g, '').replace(/^0/, '94');
   const discussionLink = `https://wa.me/${supportPhone}?text=${encodeURIComponent(
-    `Hi Muxx Digital, I would like to discuss ${selectedService?.name || 'a service'} before placing an order.`,
+    `Hi MUXX Digital, I would like to discuss ${selectedService?.name || 'a service'} before placing an order.`,
   )}`;
 
   const handleFileChange = (e) => {
@@ -162,7 +162,7 @@ export default function Checkout() {
 
             <div className="success-guide-box">
               <p>
-                Our team at <strong>Muxx Digital</strong> will verify your 50% advance and message you on WhatsApp at <strong>{formData.phone.trim() || userProfile?.phone}</strong>. You can review a watermarked preview before paying the remaining balance.
+                Our team at <strong>MUXX Digital</strong> will verify your 50% advance and message you on WhatsApp at <strong>{formData.phone.trim() || userProfile?.phone}</strong>. You can review a watermarked preview before paying the remaining balance.
               </p>
             </div>
 

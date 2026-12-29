@@ -11,8 +11,8 @@ export default function Privacy() {
         <section>
           <h2>1. Introduction</h2>
           <p>
-            Muxx Digital (&quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) is a creative agency and digital production house
-            based in Sri Lanka. This Privacy Policy explains how we collect, use, disclose, and
+            MUXX Digital (&quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) is a Sri Lanka-based creative and technology startup
+            founded by Manura Anuhas. This Privacy Policy explains how we collect, use, disclose, and
             safeguard your information when you visit our website or use our services.
           </p>
         </section>
@@ -76,7 +76,7 @@ export default function Privacy() {
             <li>Opt out of marketing communications.</li>
             <li>Request your data in a portable format.</li>
           </ul>
-          <p>To exercise these rights, contact us at <a href="mailto:hello@muxxdigital.com">hello@muxxdigital.com</a> or WhatsApp <a href="https://wa.me/94772964020">+94 77 296 4020</a>.</p>
+          <p>To exercise these rights, contact us at <a href="mailto:info.muxxdigital@gmail.com">info.muxxdigital@gmail.com</a> or WhatsApp <a href="https://wa.me/94772964020">+94 77 296 4020</a>.</p>
         </section>
 
         <section>
@@ -99,10 +99,10 @@ export default function Privacy() {
           <h2>10. Contact Us</h2>
           <p>If you have any questions about this Privacy Policy, please contact us:</p>
           <ul>
-            <li><strong>Business:</strong> Muxx Digital</li>
+            <li><strong>Business:</strong> MUXX Digital</li>
             <li><strong>WhatsApp:</strong> <a href="https://wa.me/94772964020">+94 77 296 4020</a></li>
             <li><strong>Website:</strong> <a href="https://muxx-digital.vercel.app">muxx-digital.vercel.app</a></li>
-            <li><strong>Location:</strong> Sri Lanka</li>
+            <li><strong>Location:</strong> Padukka, Sri Lanka</li>
           </ul>
         </section>
       </div>

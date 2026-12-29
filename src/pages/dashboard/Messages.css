@@ -33,6 +33,10 @@
   min-height: 600px;
 }
 
+.mobile-inbox-back {
+  display: none;
+}
+
 /* List Panel */
 .messages-list-panel {
   display: flex;

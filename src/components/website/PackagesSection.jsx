@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Check, ArrowRight, ShieldCheck, MessageCircle } from 'lucide-react';
+import { CalendarDays, Check, ArrowRight, ShieldCheck, MessageCircle, Star } from 'lucide-react';
 import {
   getActivePackages,
   BANK_DETAILS,
@@ -46,7 +46,7 @@ export default function PackagesSection() {
         {/* Section Heading */}
         <div className="section-header">
           <div className="section-badge">
-            <Sparkles size={14} />
+            <CalendarDays size={14} />
             Monthly Teacher Plans
           </div>
           <h2 className="section-title">
@@ -72,7 +72,7 @@ export default function PackagesSection() {
               {/* Highlight ribbon */}
               {pkg.highlight && (
                 <div className="package-popular-ribbon">
-                  <Sparkles size={12} />
+                  <Star size={12} />
                   <span>{pkg.badge || 'Most Popular'}</span>
                 </div>
               )}

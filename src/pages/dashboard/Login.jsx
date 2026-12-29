@@ -13,6 +13,9 @@ export default function Login() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [isInstalled, setIsInstalled] = useState(false);
+  const [isIOS] = useState(() => /iPad|iPhone|iPod/.test(window.navigator.userAgent)
+    || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1));
+  const [showInstallGuide, setShowInstallGuide] = useState(false);
   const { loginAsAdmin, authError, isAdmin, loading } = useAuth();
   const navigate = useNavigate();
 
@@ -35,7 +38,9 @@ export default function Login() {
 
   // PWA install prompt
   useEffect(() => {
-    if (window.matchMedia('(display-mode: standalone)').matches) {
+    const standalone = window.matchMedia('(display-mode: standalone)').matches
+      || window.navigator.standalone === true;
+    if (standalone) {
       setIsInstalled(true);
       return;
     }
@@ -192,16 +197,28 @@ export default function Login() {
             </form>
 
             {/* Install App CTA */}
-            {!isInstalled && installPrompt && (
+            {!isInstalled && (installPrompt || isIOS) && (
               <div className="admin-app-install">
                 <button
                   type="button"
-                  onClick={handleInstall}
+                  onClick={() => {
+                    if (installPrompt) {
+                      void handleInstall();
+                    } else {
+                      setShowInstallGuide((visible) => !visible);
+                    }
+                  }}
                   className="admin-app-install-btn"
+                  aria-expanded={isIOS && !installPrompt ? showInstallGuide : undefined}
                 >
                   <Download size={15} />
-                  <span>Install Admin App</span>
+                  <span>{installPrompt ? 'Install Admin App' : 'Add to Home Screen'}</span>
                 </button>
+                {isIOS && !installPrompt && showInstallGuide && (
+                  <p>
+                    Open this page in Safari, tap Share, then choose &ldquo;Add to Home Screen&rdquo;.
+                  </p>
+                )}
               </div>
             )}
 

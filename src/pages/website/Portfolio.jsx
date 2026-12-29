@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, ExternalLink, Eye, Palette, Video, Code, PenTool, Film } from 'lucide-react';
+import { Eye, Palette, Video, Code, PenTool, Film, LayoutGrid } from 'lucide-react';
 import { getPortfolioProjects, subscribeToProjects, DEFAULT_PROJECTS } from '../../services/projectsService';
 import './Portfolio.css';
 
 const categories = [
-  { id: 'all', label: 'All Work', icon: <Sparkles size={14} /> },
+  { id: 'all', label: 'All Work', icon: <LayoutGrid size={14} /> },
   { id: 'graphic', label: 'Graphic Design', icon: <Palette size={14} /> },
   { id: 'video', label: 'Video Editing', icon: <Video size={14} /> },
   { id: 'web', label: 'Web Development', icon: <Code size={14} /> },
@@ -13,9 +13,14 @@ const categories = [
   { id: 'videography', label: 'Videography', icon: <Film size={14} /> },
 ];
 
+const unverifiedSeedProjectIds = new Set(['proj-1', 'proj-2', 'proj-3', 'proj-4', 'proj-6']);
+
 const isPhotographyProject = (item) =>
   item.category?.toLowerCase() === 'photography' ||
   item.service?.toLowerCase().includes('photograph');
+
+const isVerifiedPortfolioItem = (item) =>
+  !unverifiedSeedProjectIds.has(item.id) && !isPhotographyProject(item);
 
 function getVideoPreview(url) {
   if (!url) return null;
@@ -110,7 +115,7 @@ function PortfolioPreview({ item }) {
 
 export default function Portfolio() {
   const [activeCategory, setActiveCategory] = useState('all');
-  const [items, setItems] = useState(DEFAULT_PROJECTS.filter(item => !isPhotographyProject(item)));
+  const [items, setItems] = useState(DEFAULT_PROJECTS.filter(isVerifiedPortfolioItem));
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -119,7 +124,7 @@ export default function Portfolio() {
       try {
         const data = await getPortfolioProjects();
         if (isMounted && data && data.length > 0) {
-          setItems(data.filter(item => !isPhotographyProject(item)));
+          setItems(data.filter(isVerifiedPortfolioItem));
         }
       } catch (err) {
         console.warn('Portfolio fetch error:', err);
@@ -131,7 +136,7 @@ export default function Portfolio() {
 
     const unsubscribe = subscribeToProjects((updatedProjects) => {
       if (!isMounted || !Array.isArray(updatedProjects)) return;
-      setItems(updatedProjects.filter(p => p.publishedToPortfolio !== false && !isPhotographyProject(p)));
+      setItems(updatedProjects.filter(p => p.publishedToPortfolio !== false && isVerifiedPortfolioItem(p)));
       setLoading(false);
     });
 
@@ -170,7 +175,7 @@ export default function Portfolio() {
             transition={{ duration: 0.6 }}
           >
             <div className="section-badge">
-              <Sparkles size={14} />
+              <Eye size={14} />
               Our Portfolio
             </div>
             <h1 className="page-hero-title">

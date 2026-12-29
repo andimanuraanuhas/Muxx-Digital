@@ -7,13 +7,16 @@ import { subscribeToRecords } from '../../services/supabaseRecords';
 import { formatWhatsAppNumber } from '../../utils/whatsapp';
 import {
   LayoutDashboard, FolderKanban, Users, CheckSquare,
-  MessageSquare, MessageCircle, Globe, LogOut, Menu, X, Bot, Bell, Star, Award, Package, CreditCard, Phone
+  MessageSquare, MessageCircle, Globe, Menu, X, Bell, Star, Award, Package, CreditCard, Phone,
+  MoreHorizontal, UserRound, ChevronRight, CalendarDays, Camera
 } from 'lucide-react';
 import './DashboardLayout.css';
+import './DashboardMobile.css';
 
 export default function DashboardLayout() {
-  const { userProfile, logout } = useAuth();
+  const { userProfile } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
   const [newInquiriesCount, setNewInquiriesCount] = useState(0);
   const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
   const [waMessages, setWaMessages] = useState([]);
@@ -23,14 +26,16 @@ export default function DashboardLayout() {
   const notifRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const currentSection = location.pathname.split('/').filter(Boolean).pop();
+  const currentTitle = currentSection === 'dashboard'
+    ? 'Overview'
+    : currentSection.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+  const moreIsActive = isMobileMoreOpen
+    || !['/dashboard', '/dashboard/projects', '/dashboard/clients', '/dashboard/whatsapp', '/dashboard/profile'].includes(location.pathname);
 
   useEffect(() => {
-    const section = location.pathname.split('/').filter(Boolean).pop();
-    const title = section === 'dashboard'
-      ? 'Overview'
-      : section.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
-    document.title = `${title} | Muxx Digital Admin`;
-  }, [location.pathname]);
+    document.title = `${currentTitle} | Muxx Digital Admin`;
+  }, [currentTitle]);
 
   useEffect(() => {
     let active = true;
@@ -124,16 +129,12 @@ export default function DashboardLayout() {
 
   const unreadCount = newInquiriesCount + pendingOrdersCount + waUnreadCount;
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/dashboard/login');
-  };
-
   const navItems = [
     { to: '/dashboard', label: 'Overview', icon: <LayoutDashboard size={18} />, end: true },
     { to: '/dashboard/orders', label: 'Orders & Payments', icon: <CreditCard size={18} /> },
     { to: '/dashboard/packages', label: 'Packages & Rates', icon: <Package size={18} /> },
     { to: '/dashboard/projects', label: 'Projects', icon: <FolderKanban size={18} /> },
+    { to: '/dashboard/calendar', label: 'Project Calendar', icon: <CalendarDays size={18} /> },
     { to: '/dashboard/clients', label: 'Clients', icon: <Users size={18} /> },
     { to: '/dashboard/tasks', label: 'Tasks & Board', icon: <CheckSquare size={18} /> },
     { to: '/dashboard/messages', label: 'Client Inquiries', icon: <MessageSquare size={18} /> },
@@ -141,6 +142,22 @@ export default function DashboardLayout() {
     { to: '/dashboard/whatsapp', label: 'WhatsApp Hub', icon: <Phone size={18} />, badge: waUnreadCount },
     { to: '/dashboard/reviews', label: 'Client Reviews', icon: <Star size={18} /> },
     { to: '/dashboard/brands', label: 'Brand Logos', icon: <Award size={18} /> },
+    { to: '/dashboard/albums', label: 'Photo Albums', icon: <Camera size={18} /> },
+  ];
+
+  const mobileMoreSections = [
+    {
+      title: 'Manage work',
+      items: navItems.filter((item) => ['/dashboard/orders', '/dashboard/packages', '/dashboard/tasks', '/dashboard/calendar'].includes(item.to)),
+    },
+    {
+      title: 'Client conversations',
+      items: navItems.filter((item) => ['/dashboard/messages', '/dashboard/client-chats', '/dashboard/reviews'].includes(item.to)),
+    },
+    {
+      title: 'Studio',
+      items: navItems.filter((item) => ['/dashboard/brands', '/dashboard/albums'].includes(item.to)),
+    },
   ];
 
   return (
@@ -194,23 +211,19 @@ export default function DashboardLayout() {
         </nav>
 
         {/* User Card */}
-        <div className="sidebar-user-card">
-          <div className="avatar user-avatar">
-            {userProfile?.name?.charAt(0) || 'M'}
-          </div>
+        <Link
+          to="/dashboard/profile"
+          className="sidebar-user-card"
+          onClick={() => setIsSidebarOpen(false)}
+          aria-label="Open profile"
+        >
+          <div className="avatar user-avatar">{userProfile?.name?.charAt(0) || 'M'}</div>
           <div className="user-info">
             <div className="user-name">{userProfile?.name || 'Admin'}</div>
             <div className="user-role">{userProfile?.role || 'Administrator'}</div>
           </div>
-          <button
-            onClick={handleLogout}
-            className="logout-btn"
-            title="Sign Out"
-            aria-label="Sign out"
-          >
-            <LogOut size={16} />
-          </button>
-        </div>
+          <ChevronRight size={17} className="sidebar-profile-arrow" />
+        </Link>
       </aside>
 
       {/* Main Content Area */}
@@ -225,7 +238,10 @@ export default function DashboardLayout() {
             >
               <Menu size={22} />
             </button>
-            <h2 className="topbar-title">Muxx Digital Operating System</h2>
+            <h2 className="topbar-title">
+              <span className="topbar-title-desktop">Muxx Digital Operating System</span>
+              <span className="topbar-title-mobile">{currentTitle}</span>
+            </h2>
           </div>
 
           <div className="topbar-right">
@@ -306,10 +322,17 @@ export default function DashboardLayout() {
                 </div>
               )}
             </div>
-            <div className="topbar-admin-pill">
-              <span className="status-dot status-active"></span>
-              <span>Admin Online</span>
-            </div>
+            <Link
+              to="/dashboard/profile"
+              className="topbar-profile-link"
+              aria-label="Open profile"
+              title="My profile"
+              onClick={() => setIsMobileMoreOpen(false)}
+            >
+              <span className="topbar-profile-avatar">{userProfile?.name?.charAt(0)?.toUpperCase() || 'M'}</span>
+              <span className="topbar-profile-name">{userProfile?.name || 'Admin'}</span>
+              <UserRound size={15} className="topbar-profile-icon" />
+            </Link>
           </div>
         </header>
 
@@ -318,6 +341,92 @@ export default function DashboardLayout() {
           <Outlet />
         </main>
       </div>
+
+      <nav className="mobile-dashboard-nav" aria-label="Quick navigation">
+        <NavLink to="/dashboard" end onClick={() => setIsMobileMoreOpen(false)} className={({ isActive }) => `mobile-dashboard-link ${isActive ? 'active' : ''}`}>
+          <span className="mobile-dashboard-icon"><LayoutDashboard size={19} /></span>
+          <span>Home</span>
+        </NavLink>
+        <NavLink to="/dashboard/projects" onClick={() => setIsMobileMoreOpen(false)} className={({ isActive }) => `mobile-dashboard-link ${isActive ? 'active' : ''}`}>
+          <span className="mobile-dashboard-icon"><FolderKanban size={19} /></span>
+          <span>Projects</span>
+        </NavLink>
+        <NavLink to="/dashboard/clients" onClick={() => setIsMobileMoreOpen(false)} className={({ isActive }) => `mobile-dashboard-link ${isActive ? 'active' : ''}`}>
+          <span className="mobile-dashboard-icon"><Users size={19} /></span>
+          <span>Clients</span>
+        </NavLink>
+        <NavLink to="/dashboard/whatsapp" onClick={() => setIsMobileMoreOpen(false)} className={({ isActive }) => `mobile-dashboard-link ${isActive ? 'active' : ''}`}>
+          <span className="mobile-dashboard-icon">
+            <Phone size={19} />
+            {waUnreadCount > 0 && (
+              <span className="mobile-nav-badge">{waUnreadCount > 99 ? '99+' : waUnreadCount}</span>
+            )}
+          </span>
+          <span>WhatsApp</span>
+        </NavLink>
+        <button
+          type="button"
+          className={`mobile-dashboard-link ${moreIsActive ? 'active' : ''}`}
+          onClick={() => setIsMobileMoreOpen((open) => !open)}
+          aria-label="Open all dashboard sections"
+          aria-expanded={isMobileMoreOpen}
+        >
+          <span className="mobile-dashboard-icon"><MoreHorizontal size={20} /></span>
+          <span>More</span>
+        </button>
+      </nav>
+
+      {isMobileMoreOpen && (
+        <div
+          className="mobile-more-overlay"
+          onClick={() => setIsMobileMoreOpen(false)}
+        >
+          <section
+            className="mobile-more-sheet"
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby="mobile-more-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mobile-more-handle" aria-hidden="true" />
+            <div className="mobile-more-heading">
+              <div>
+                <span className="mobile-more-eyebrow">MUXX WORKSPACE</span>
+                <h2 id="mobile-more-title">More tools</h2>
+              </div>
+              <button
+                type="button"
+                className="mobile-more-close"
+                onClick={() => setIsMobileMoreOpen(false)}
+                aria-label="Close more tools"
+              >
+                <X size={19} />
+              </button>
+            </div>
+            <p className="mobile-more-description">Everything you need to keep projects moving.</p>
+
+            {mobileMoreSections.map((section) => (
+              <section className="mobile-more-section" key={section.title}>
+                <h3>{section.title}</h3>
+                <div className="mobile-more-grid">
+                  {section.items.map((item) => (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      className="mobile-more-item"
+                      onClick={() => setIsMobileMoreOpen(false)}
+                    >
+                      <span className="mobile-more-item-icon">{item.icon}</span>
+                      <span>{item.label}</span>
+                    </NavLink>
+                  ))}
+                </div>
+              </section>
+            ))}
+
+          </section>
+        </div>
+      )}
     </div>
   );
 }

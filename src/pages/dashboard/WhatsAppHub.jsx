@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  MessageSquare, Search, Send, Copy, Check, Phone, Building2,
-  ExternalLink, Settings, Plus, Clock, Package, Sparkles, X, UserCheck, Bot,
+  MessageSquare, Search, Send, Copy, Check, Phone, Building2, ArrowLeft,
+  ExternalLink, Settings, Plus, Clock, Package, X, UserCheck, Bot,
   Zap, FileText, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { useModal } from '../../context/ModalContext';
@@ -81,6 +81,7 @@ export default function WhatsAppHub() {
 
   // Quick custom number mode
   const [quickMode, setQuickMode] = useState(Boolean(initialPhone));
+  const [mobileConversationOpen, setMobileConversationOpen] = useState(Boolean(initialPhone));
   const [customPhone, setCustomPhone] = useState(initialPhone);
   const [customName, setCustomName] = useState(initialName);
 
@@ -720,7 +721,11 @@ export default function WhatsAppHub() {
           <button
             type="button"
             className="btn btn-secondary wa-action-btn"
-            onClick={() => setQuickMode((v) => !v)}
+            onClick={() => {
+              const nextQuickMode = !quickMode;
+              setQuickMode(nextQuickMode);
+              setMobileConversationOpen(nextQuickMode);
+            }}
           >
             <Plus size={15} />
             <span>{quickMode ? 'Back to Clients' : 'Quick Number'}</span>
@@ -740,7 +745,7 @@ export default function WhatsAppHub() {
       </div>
 
       {/* Main Split Workspace */}
-      <div className="wa-workspace glass-card">
+      <div className={`wa-workspace glass-card ${mobileConversationOpen ? 'wa-mobile-conversation-open' : ''}`}>
         {/* Left: Client Directory */}
         <aside className="wa-sidebar">
           <div className="wa-sidebar-search">
@@ -789,6 +794,7 @@ export default function WhatsAppHub() {
                     onClick={() => {
                       setQuickMode(false);
                       setSelectedKey(c.key);
+                      setMobileConversationOpen(true);
                     }}
                   >
                     <div className="wa-contact-avatar" style={{ background: dpColor }}>
@@ -834,6 +840,17 @@ export default function WhatsAppHub() {
 
         {/* Right: Active Client Workspace */}
         <section className="wa-main">
+          <button
+            type="button"
+            className="wa-mobile-back"
+            onClick={() => {
+              setQuickMode(false);
+              setMobileConversationOpen(false);
+            }}
+          >
+            <ArrowLeft size={16} />
+            <span>All clients</span>
+          </button>
           {!quickMode && !selectedContact ? (
             <div className="wa-empty-main">
               <MessageSquare size={40} />
@@ -936,6 +953,7 @@ export default function WhatsAppHub() {
                     onClick={() => {
                       setQuickMode(false);
                       setSelectedKey('');
+                      setMobileConversationOpen(false);
                     }}
                     title="Close chat"
                   >
@@ -949,7 +967,7 @@ export default function WhatsAppHub() {
               {!quickMode && activeLatestOrder && (
                 <div className="wa-order-banner">
                   <div className="wa-order-info">
-                    <Sparkles size={15} className="wa-order-icon" />
+                    <Package size={15} className="wa-order-icon" />
                     <span>
                       Latest Order: <strong>{activeLatestOrder.packageName}</strong>
                       {' · '}Status: <strong>{activeLatestOrder.status || 'Active'}</strong>

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { MessageSquare, X, Send, Bot, Sparkles, User } from 'lucide-react';
+import { X, Send, Bot, Palette, User } from 'lucide-react';
 import { askGemini } from '../../ai';
 import './ChatWidget.css';
 
@@ -9,7 +9,7 @@ export default function ChatWidget() {
     {
       id: 1,
       sender: 'bot',
-      text: 'Hi there! 👋 I am the Muxx Digital AI assistant. How can I help you today? Ask me about our design, video, or web development services!'
+      text: 'Hi there! 👋 I am the MUXX Digital assistant. How can I help you today? Ask me about our design, video, or web development services!'
     }
   ]);
   const [input, setInput] = useState('');
@@ -56,7 +56,7 @@ export default function ChatWidget() {
         {
           id: Date.now() + 1,
           sender: 'bot',
-          text: "I'm having a little trouble connecting right now, but you can always reach us directly via our Contact page or at hello@muxxdigital.com!"
+          text: "I'm having a little trouble connecting right now, but you can reach us through our Contact page, at info.muxxdigital@gmail.com, or by WhatsApp at +94 77 296 4020."
         }
       ]);
     } finally {
@@ -71,12 +71,10 @@ export default function ChatWidget() {
         <button
           className="chat-toggle-btn"
           onClick={() => setIsOpen(true)}
-          aria-label="Open AI Chat"
+          aria-label="Open MUXX chat"
           id="open-chat-widget-btn"
         >
-          <div className="chat-toggle-pulse"></div>
-          <img src="/muxx-icon.png" alt="Muxx AI" className="chat-toggle-icon-img" />
-          <span className="chat-badge-text">Ask AI</span>
+          <img src="/muxx-ai-bot.webp" alt="" aria-hidden="true" className="chat-toggle-bot-img" />
         </button>
       )}
 
@@ -87,13 +85,13 @@ export default function ChatWidget() {
           <div className="chat-header">
             <div className="chat-header-info">
               <div className="chat-avatar-bot">
-                <img src="/muxx-icon.png" alt="Muxx AI" className="chat-avatar-bot-img" />
+                <img src="/muxx-icon.png" alt="MUXX Digital" className="chat-avatar-bot-img" />
               </div>
               <div>
-                <h4 className="chat-header-title">Muxx AI Assistant</h4>
+                <h4 className="chat-header-title">MUXX Digital Assistant</h4>
                 <div className="chat-header-status">
                   <span className="status-dot status-active"></span>
-                  <span>Online • Instant replies</span>
+                  <span>Here to help</span>
                 </div>
               </div>
             </div>
@@ -115,7 +113,7 @@ export default function ChatWidget() {
               }}
               className="quick-chip"
             >
-              <Sparkles size={12} /> Services
+              <Palette size={12} /> Services
             </button>
             <button
               onClick={() => {
@@ -127,7 +125,7 @@ export default function ChatWidget() {
             </button>
             <button
               onClick={() => {
-                setInput('How can I contact Muxx Digital?');
+                setInput('How can I contact MUXX Digital?');
               }}
               className="quick-chip"
             >

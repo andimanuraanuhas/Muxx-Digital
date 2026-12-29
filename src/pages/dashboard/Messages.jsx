@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
-  MessageSquare, Mail, Phone, Calendar, Sparkles,
-  Send, Check, Copy, Trash2, User, Clock
+  ArrowLeft, MessageSquare, Mail, Phone, Sparkles,
+  Send, Check, Copy, Trash2
 } from 'lucide-react';
 import { askGemini } from '../../ai';
 import { useModal } from '../../context/ModalContext';
@@ -23,7 +23,10 @@ export default function Messages() {
         const live = await getAllInquiries();
         if (live && live.length > 0) {
           setMessages(live);
-          setSelectedMessage(prev => prev ? live.find(m => m.id === prev.id) || live[0] : live[0]);
+          setSelectedMessage((prev) => {
+            if (prev) return live.find((message) => message.id === prev.id) || live[0];
+            return window.matchMedia('(max-width: 640px)').matches ? null : live[0];
+          });
         }
       } catch (err) {
         console.warn('Inquiries sync warning:', err);
@@ -103,7 +106,7 @@ Include: Thanking them, confirming our expertise in ${selectedMessage.service}, 
         </div>
       </div>
 
-      <div className="messages-layout-grid">
+      <div className={`messages-layout-grid ${selectedMessage ? 'has-selected-message' : ''}`}>
         {/* Messages List Column */}
         <div className="messages-list-panel glass-card">
           <div className="messages-list-header">
@@ -152,6 +155,14 @@ Include: Thanking them, confirming our expertise in ${selectedMessage.service}, 
           <div className="message-detail-panel glass-card">
             {/* Header info */}
             <div className="detail-top-row">
+              <button
+                type="button"
+                className="mobile-inbox-back"
+                onClick={() => setSelectedMessage(null)}
+              >
+                <ArrowLeft size={16} />
+                Inbox
+              </button>
               <div className="detail-sender-info">
                 <div className="avatar sender-avatar">
                   {selectedMessage.name.charAt(0)}
