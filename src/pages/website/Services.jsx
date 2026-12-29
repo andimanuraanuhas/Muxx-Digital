@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import {
   Palette, Video, Code, PenTool, CheckCircle,
-  ArrowRight, Layout, Layers, Globe, Film, Search, Briefcase, Package
+  ArrowRight, Layout, Layers, Globe, Film, Search, Briefcase, Package, Camera
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import './Services.css';
@@ -47,6 +47,14 @@ const services = [
     color: 'orange',
     badge: 'Production',
   },
+  {
+    icon: <Camera size={32} />,
+    title: 'Photography',
+    description: 'High-resolution event, portrait, and commercial photography with private online client photo delivery galleries.',
+    features: ['Event & Concert Photography', 'Portraits & Lifestyle Shoots', 'Product & Commercial Photography', 'Color Retouching & Editing', 'Private Client Photo Galleries'],
+    color: 'blue',
+    badge: 'Studio',
+  },
 ];
 
 const process = [
@@ -80,7 +88,7 @@ export default function Services() {
               Creative &amp; Tech Services for <span className="highlight">Ambitious Ideas</span>
             </h1>
             <p className="page-hero-description">
-              Graphic Design, Video Editing, Web Development, UI/UX Design, and Videography—delivered together under one quality-driven agency brand.
+              Graphic Design, Video Editing, Web Development, UI/UX Design, Videography, and Photography—delivered together under one quality-driven agency brand.
             </p>
           </motion.div>
         </div>

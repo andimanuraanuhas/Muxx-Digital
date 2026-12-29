@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight, Palette, Video, Code, PenTool, ChevronRight, Film, Clock3,
-  Globe, Layers
+  Globe, Layers, Camera
 } from 'lucide-react';
 import heroStatue from '../../assets/hero-statue.png';
 import { getActiveBrands } from '../../services/brandsService';
@@ -39,6 +39,12 @@ const services = [
     title: 'Videography',
     description: 'On-location filming, multi-camera podcasts, live event coverage, commercial shoots, and visual storytelling.',
     color: 'orange',
+  },
+  {
+    icon: <Camera size={28} />,
+    title: 'Photography',
+    description: 'Event & concert coverage, portraits, product photography, commercial shoots, and private client photo galleries.',
+    color: 'blue',
   },
 ];
 
@@ -147,7 +153,7 @@ export default function Home() {
 
             <p className="hero-description">
               Engineering logic and creative design to launch your next big idea. Specializing in Graphic Design,
-              Video Editing, Web Development, UI/UX Design, and Videography to build digital experiences that stand out.
+              Video Editing, Web Development, UI/UX Design, Videography, and Photography to build digital experiences that stand out.
             </p>
 
             <div className="hero-buttons">
