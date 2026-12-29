@@ -1,73 +1,30 @@
-.mobile-bottom-bar {
+.mobile-bottom-blur {
   display: none;
 }
 
 @media (max-width: 768px) {
-  .mobile-bottom-bar {
+  .mobile-bottom-blur {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    height: calc(64px + env(safe-area-inset-bottom, 0px));
-    padding: 0 12px env(safe-area-inset-bottom, 0px);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: rgba(9, 9, 17, 0.78);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-top: 1px solid rgba(168, 85, 247, 0.24);
-    box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.45);
-    z-index: 90;
-  }
-
-  .mobile-bottom-bar::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 16%;
-    width: 68%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.65), rgba(34, 211, 238, 0.45), transparent);
+    height: calc(84px + env(safe-area-inset-bottom, 0px));
+    display: block;
     pointer-events: none;
-  }
-
-  .mobile-bottom-bar-links {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    gap: 4px;
-    min-width: 0;
-  }
-
-  .mobile-bottom-link {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    padding: 6px 10px;
-    border-radius: 12px;
-    color: rgba(203, 213, 225, 0.72);
-    font-size: 0.68rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: color 150ms ease, background 150ms ease;
-  }
-
-  .mobile-bottom-link.is-active {
-    color: #e9d5ff;
-    background: rgba(168, 85, 247, 0.16);
-  }
-
-  /* Reserves clean space on the right for the docked Muxx AI bot */
-  .mobile-bottom-bot-slot {
-    width: 66px;
-    flex-shrink: 0;
+    z-index: 90;
+    background: linear-gradient(
+      to top,
+      rgba(9, 9, 17, 0.9) 0%,
+      rgba(9, 9, 17, 0.56) 48%,
+      rgba(9, 9, 17, 0) 100%
+    );
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    mask-image: linear-gradient(to top, #000 42%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to top, #000 42%, transparent 100%);
   }
 
   body {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
   }
 }
