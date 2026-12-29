@@ -1,7 +1,7 @@
 {
-  "version": "1.3.2",
-  "build": 7,
+  "version": "1.3.3",
+  "build": 8,
   "title": "New Update Available",
-  "message": "Fingerprint-first unlock with 4-attempt PIN fallback.",
+  "message": "Instant PIN switch when tapping Use PIN on Fingerprint prompt.",
   "apkUrl": ""
 }

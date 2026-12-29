@@ -49,17 +49,34 @@ export default function AppLockGate({ children, userLabel = 'Muxx Admin' }) {
         setPinEntry('');
         setBioFailCount(0);
       }
-    } catch {
-      setBioFailCount((prev) => {
-        const next = prev + 1;
-        if (next >= 4 && hasPinLock()) {
-          setUnlockMode('pin');
-          setPinError('Fingerprint failed 4 times. Please enter your 4-digit PIN.');
-        } else {
-          setPinError(`Fingerprint not recognized (${next}/4). Try again or use PIN.`);
-        }
-        return next;
-      });
+    } catch (err) {
+      const code = String(err?.code || '');
+      const msg = String(err?.message || '').toLowerCase();
+      const isUserUsePin =
+        code === 'userCancel' ||
+        code === 'userFallback' ||
+        msg.includes('cancel') ||
+        msg.includes('use pin');
+
+      if (isUserUsePin && hasPinLock()) {
+        setUnlockMode('pin');
+        setPinError('');
+      } else if (code === 'biometryLockout' && hasPinLock()) {
+        setBioFailCount(4);
+        setUnlockMode('pin');
+        setPinError('Too many fingerprint attempts. Please enter your 4-digit PIN.');
+      } else {
+        setBioFailCount((prev) => {
+          const next = prev + 1;
+          if (next >= 4 && hasPinLock()) {
+            setUnlockMode('pin');
+            setPinError('Fingerprint failed 4 times. Please enter your 4-digit PIN.');
+          } else {
+            setPinError(`Fingerprint not recognized (${next}/4). Try again or use PIN.`);
+          }
+          return next;
+        });
+      }
     } finally {
       setBioBusy(false);
     }
