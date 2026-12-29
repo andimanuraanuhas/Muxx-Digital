@@ -324,14 +324,23 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 768px) {
   .chat-widget-wrapper {
-    bottom: 16px;
-    right: 16px;
+    bottom: calc(5px + env(safe-area-inset-bottom, 0px));
+    right: 14px;
+    z-index: 95;
+  }
+  .chat-toggle-btn {
+    width: 54px;
+    height: 54px;
+    background: rgba(168, 85, 247, 0.16);
+    border: 1px solid rgba(168, 85, 247, 0.42);
+    box-shadow: 0 4px 16px rgba(124, 58, 237, 0.28);
   }
   .chat-window {
-    width: calc(100vw - 32px);
-    height: min(540px, calc(100dvh - 32px));
-    max-height: calc(100dvh - 32px);
+    width: calc(100vw - 24px);
+    height: min(520px, calc(100dvh - 96px));
+    max-height: calc(100dvh - 96px);
+    margin-bottom: 8px;
   }
 }

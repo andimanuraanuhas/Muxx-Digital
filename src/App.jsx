@@ -5,6 +5,7 @@ import { ModalProvider } from './context/ModalContext';
 import { CartProvider } from './context/CartContext';
 import LoadingScreen from './components/common/LoadingScreen';
 import ChatWidget from './components/ai/ChatWidget';
+import MobileBottomBar from './components/common/MobileBottomBar';
 import ScrollToTop from './components/common/ScrollToTop';
 import './index.css';
 
@@ -101,6 +102,7 @@ function WebsiteLayout({ children }) {
       <Navbar />
       <main ref={mainRef}>{children}</main>
       <Footer />
+      <MobileBottomBar />
       <ChatWidget />
     </>
   );

@@ -150,6 +150,12 @@
   width: min(560px, calc(100% - 32px));
 }
 
+@media (max-width: 768px) {
+  .gallery-floating-bar {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 .gallery-floating-inner {
   display: flex;
   align-items: center;
