@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -5,6 +6,7 @@ import {
   Globe, Layers
 } from 'lucide-react';
 import heroStatue from '../../assets/hero-statue.png';
+import { getActiveBrands } from '../../services/brandsService';
 import './Home.css';
 
 const services = [
@@ -89,6 +91,22 @@ const heroParticles = Array.from({ length: 20 }, () => ({
 }));
 
 export default function Home() {
+  const [brands, setBrands] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    getActiveBrands()
+      .then((list) => {
+        if (active && Array.isArray(list)) setBrands(list);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const marqueeBrands = brands.length > 0 ? [...brands, ...brands] : [];
+
   return (
     <div className="home-page">
       {/* ======== HERO SECTION ======== */}
@@ -295,6 +313,50 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ======== BRANDS WE WORKED WITH ======== */}
+      {marqueeBrands.length > 0 && (
+        <section className="brands-showcase-section" id="brands-section">
+          <div className="container">
+            <div className="brands-showcase-header">
+              <span className="section-badge">TRUSTED COLLABORATIONS</span>
+              <h2 className="section-title">
+                Brands We&apos;ve <span className="highlight-gradient">Worked With</span>
+              </h2>
+            </div>
+          </div>
+
+          <div className="brands-marquee-viewport">
+            <div className="brands-marquee-track">
+              {marqueeBrands.map((brand, idx) => (
+                <div
+                  key={`${brand.id || brand.name}-${idx}`}
+                  className="brand-marquee-pill"
+                  title={brand.name}
+                >
+                  {brand.logoUrl ? (
+                    <img
+                      src={brand.logoUrl}
+                      alt={brand.name}
+                      className="brand-marquee-logo"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="brand-marquee-fallback">
+                      {brand.symbol && (
+                        <span className="brand-marquee-symbol" style={{ color: brand.color || '#a855f7' }}>
+                          {brand.symbol}
+                        </span>
+                      )}
+                      <span className="brand-marquee-name">{brand.logoText || brand.name}</span>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ======== CTA SECTION ======== */}
       <section className="cta-section" id="cta-section">
