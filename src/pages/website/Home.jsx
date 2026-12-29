@@ -105,7 +105,14 @@ export default function Home() {
     };
   }, []);
 
-  const marqueeBrands = brands.length > 0 ? [...brands, ...brands] : [];
+  const baseBrands = [];
+  if (brands.length > 0) {
+    const repeats = Math.max(2, Math.ceil(12 / brands.length));
+    for (let i = 0; i < repeats; i += 1) {
+      baseBrands.push(...brands);
+    }
+  }
+  const marqueeBrands = baseBrands.length > 0 ? [...baseBrands, ...baseBrands] : [];
 
   return (
     <div className="home-page">
@@ -236,6 +243,50 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ======== BRANDS WE WORKED WITH ======== */}
+      {marqueeBrands.length > 0 && (
+        <section className="brands-showcase-section" id="brands-section">
+          <div className="container">
+            <div className="brands-showcase-header">
+              <span className="section-badge">TRUSTED COLLABORATIONS</span>
+              <h2 className="section-title">
+                Brands We&apos;ve <span className="highlight-gradient">Worked With</span>
+              </h2>
+            </div>
+          </div>
+
+          <div className="brands-marquee-viewport">
+            <div className="brands-marquee-track">
+              {marqueeBrands.map((brand, idx) => (
+                <div
+                  key={`${brand.id || brand.name}-${idx}`}
+                  className="brand-marquee-pill"
+                  title={brand.name}
+                >
+                  {brand.logoUrl ? (
+                    <img
+                      src={brand.logoUrl}
+                      alt={brand.name}
+                      className="brand-marquee-logo"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="brand-marquee-fallback">
+                      {brand.symbol && (
+                        <span className="brand-marquee-symbol" style={{ color: brand.color || '#a855f7' }}>
+                          {brand.symbol}
+                        </span>
+                      )}
+                      <span className="brand-marquee-name">{brand.logoText || brand.name}</span>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* ======== CORE VALUE PILLARS ======== */}
       <section className="stats-section" id="value-pillars">
         <div className="container">
@@ -313,50 +364,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* ======== BRANDS WE WORKED WITH ======== */}
-      {marqueeBrands.length > 0 && (
-        <section className="brands-showcase-section" id="brands-section">
-          <div className="container">
-            <div className="brands-showcase-header">
-              <span className="section-badge">TRUSTED COLLABORATIONS</span>
-              <h2 className="section-title">
-                Brands We&apos;ve <span className="highlight-gradient">Worked With</span>
-              </h2>
-            </div>
-          </div>
-
-          <div className="brands-marquee-viewport">
-            <div className="brands-marquee-track">
-              {marqueeBrands.map((brand, idx) => (
-                <div
-                  key={`${brand.id || brand.name}-${idx}`}
-                  className="brand-marquee-pill"
-                  title={brand.name}
-                >
-                  {brand.logoUrl ? (
-                    <img
-                      src={brand.logoUrl}
-                      alt={brand.name}
-                      className="brand-marquee-logo"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="brand-marquee-fallback">
-                      {brand.symbol && (
-                        <span className="brand-marquee-symbol" style={{ color: brand.color || '#a855f7' }}>
-                          {brand.symbol}
-                        </span>
-                      )}
-                      <span className="brand-marquee-name">{brand.logoText || brand.name}</span>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* ======== CTA SECTION ======== */}
       <section className="cta-section" id="cta-section">

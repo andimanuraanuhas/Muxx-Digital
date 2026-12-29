@@ -1058,23 +1058,21 @@
 .brands-marquee-track {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 0;
   width: max-content;
-  animation: brandsMarqueeScroll 30s linear infinite;
-}
-
-.brands-marquee-viewport:hover .brands-marquee-track {
-  animation-play-state: paused;
+  animation: brandsMarqueeScroll 42s linear infinite;
+  will-change: transform;
 }
 
 @keyframes brandsMarqueeScroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
 .brand-marquee-pill {
   height: 76px;
   min-width: 168px;
+  margin-right: 20px;
   padding: 12px 24px;
   border-radius: 18px;
   background: rgba(16, 15, 28, 0.72);
