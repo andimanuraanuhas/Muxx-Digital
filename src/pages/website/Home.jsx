@@ -246,15 +246,6 @@ export default function Home() {
       {/* ======== BRANDS WE WORKED WITH ======== */}
       {marqueeBrands.length > 0 && (
         <section className="brands-showcase-section" id="brands-section">
-          <div className="container">
-            <div className="brands-showcase-header">
-              <span className="section-badge">TRUSTED COLLABORATIONS</span>
-              <h2 className="section-title">
-                Brands We&apos;ve <span className="highlight-gradient">Worked With</span>
-              </h2>
-            </div>
-          </div>
-
           <div className="brands-marquee-viewport">
             <div className="brands-marquee-track">
               {marqueeBrands.map((brand, idx) => (
