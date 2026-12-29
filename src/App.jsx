@@ -7,6 +7,7 @@ import LoadingScreen from './components/common/LoadingScreen';
 import ChatWidget from './components/ai/ChatWidget';
 import MobileBottomBar from './components/common/MobileBottomBar';
 import ScrollToTop from './components/common/ScrollToTop';
+import AppUpdatePrompt from './components/common/AppUpdatePrompt';
 import './index.css';
 
 const Navbar = lazy(() => import('./components/common/Navbar'));
@@ -144,6 +145,7 @@ function AppRoutes() {
   return (
     <>
       <AppManifestManager />
+      <AppUpdatePrompt />
       <Suspense fallback={<LoadingScreen />}>
       <Routes>
       {/* Public Website Routes */}
