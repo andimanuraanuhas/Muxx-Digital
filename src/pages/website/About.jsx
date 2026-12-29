@@ -241,7 +241,7 @@ export default function About() {
                 MUXX Digital is a Sri Lanka-based creative and technology startup founded by Manura Anuhas. What began in 2019 as a passion for graphic design grew through custom photo framing, video editing, event visuals, and web design.
               </p>
               <p className="about-story-text">
-                In 2026, we unified and expanded these capabilities under one future-ready identity—MUXX Digital—bringing Graphic Design, Video Editing, Web Development, UI/UX Design, and Videography together under a quality-driven agency brand.
+                In 2026, we unified and expanded these capabilities under one future-ready identity—MUXX Digital—bringing Graphic Design, Video Editing, Web Development, UI/UX Design, Videography, and Photography together under a quality-driven agency brand.
               </p>
 
               <div className="about-story-highlights">
@@ -278,16 +278,21 @@ export default function About() {
               transition={{ duration: 0.6 }}
             >
               <div className="story-orbit-stage">
-                <div className="story-orbit-ring story-orbit-ring--outer" aria-hidden="true" />
-                <div className="story-orbit-ring story-orbit-ring--inner" aria-hidden="true" />
                 <div className="story-orbit-glow" aria-hidden="true" />
+                <div className="story-orbit-ring story-orbit-ring--outer" aria-hidden="true">
+                  <span className="story-orbit-node story-orbit-node--purple" />
+                </div>
+                <div className="story-orbit-ring story-orbit-ring--inner" aria-hidden="true">
+                  <span className="story-orbit-node story-orbit-node--cyan" />
+                </div>
 
                 <div className="story-orbit-core">
                   <img src="/muxx-logo.png" alt="MUXX Digital" className="story-orbit-logo" />
                   <div className="story-orbit-role">Creative &amp; Tech Studio</div>
                   <p className="story-orbit-summary">
-                    Design · Video · Web · UI/UX · Videography
+                    Design · Video · Web · UI/UX · Photography
                   </p>
+                  <div className="story-orbit-meta">Est. 2019 · Sri Lanka</div>
                 </div>
               </div>
             </motion.div>
