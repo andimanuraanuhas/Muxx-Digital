@@ -98,6 +98,8 @@
   color: var(--text-secondary);
   font-size: 0.96rem;
   line-height: 1.72;
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 .about-story-highlights {
@@ -154,8 +156,8 @@
 .story-orbit-stage {
   position: relative;
   display: flex;
-  width: min(400px, 100%);
-  min-height: 380px;
+  width: min(460px, 100%);
+  min-height: 450px;
   align-items: center;
   justify-content: center;
   text-align: center;
@@ -163,13 +165,13 @@
 
 .story-orbit-glow {
   position: absolute;
-  width: 340px;
-  height: 340px;
+  width: 400px;
+  height: 400px;
   border-radius: 50%;
   background:
     radial-gradient(circle at 38% 38%, rgba(168, 85, 247, 0.36), transparent 58%),
     radial-gradient(circle at 65% 65%, rgba(34, 211, 238, 0.24), transparent 60%);
-  filter: blur(34px);
+  filter: blur(36px);
   pointer-events: none;
   transition: background 500ms ease;
 }
@@ -181,15 +183,15 @@
 }
 
 .story-orbit-ring--outer {
-  width: min(390px, 84vw);
-  height: min(390px, 84vw);
+  width: min(450px, 88vw);
+  height: min(450px, 88vw);
   border: 1px dashed rgba(168, 85, 247, 0.42);
   animation: orbitSpin 28s linear infinite;
 }
 
 .story-orbit-ring--inner {
-  width: min(318px, 68vw);
-  height: min(318px, 68vw);
+  width: min(372px, 74vw);
+  height: min(372px, 74vw);
   border: 1.5px solid transparent;
   background:
     radial-gradient(circle, rgba(18, 14, 34, 0.85) 0%, rgba(10, 10, 18, 0.72) 100%) padding-box,
