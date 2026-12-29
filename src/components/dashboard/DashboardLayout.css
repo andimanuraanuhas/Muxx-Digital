@@ -250,6 +250,16 @@
   color: var(--text-secondary);
 }
 
+.desktop-only-apk-link {
+  color: #c084fc;
+}
+
+@media (max-width: 768px) {
+  .desktop-only-apk-link {
+    display: none !important;
+  }
+}
+
 .topbar-icon-btn:hover {
   color: var(--text-primary);
   border-color: var(--border-active);

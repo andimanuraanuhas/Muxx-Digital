@@ -8,7 +8,7 @@ import { formatWhatsAppNumber } from '../../utils/whatsapp';
 import {
   LayoutDashboard, FolderKanban, Users, CheckSquare,
   MessageSquare, MessageCircle, Globe, Menu, X, Bell, Star, Award, Package, CreditCard, Phone,
-  MoreHorizontal, UserRound, ChevronRight, CalendarDays, Camera, RefreshCw
+  MoreHorizontal, UserRound, ChevronRight, CalendarDays, Camera, RefreshCw, Smartphone
 } from 'lucide-react';
 import AppLockGate from './AppLockGate';
 import './DashboardLayout.css';
@@ -246,6 +246,16 @@ export default function DashboardLayout() {
           ))}
 
           <div className="nav-section-title" style={{ marginTop: 'auto' }}>SYSTEM & LIVE</div>
+          {!window.Capacitor?.isNativePlatform?.() && (
+            <a
+              href="/downloads/muxx-digital-admin.apk"
+              download="Muxx-Digital-Admin.apk"
+              className="sidebar-link desktop-only-apk-link"
+            >
+              <span className="sidebar-link-icon"><Smartphone size={18} /></span>
+              <span className="sidebar-link-label">Download Android App</span>
+            </a>
+          )}
           <a href="/" className="sidebar-link external-site-link" target="_blank" rel="noopener noreferrer">
             <span className="sidebar-link-icon"><Globe size={18} /></span>
             <span className="sidebar-link-label">View Live Website</span>
