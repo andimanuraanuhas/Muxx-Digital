@@ -297,3 +297,117 @@
 @keyframes albumSpin {
   to { transform: rotate(360deg); }
 }
+
+.gallery-dl-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(4, 4, 12, 0.78);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.gallery-dl-modal {
+  width: min(440px, 100%);
+  padding: 22px;
+  border-radius: 20px;
+  background: rgba(15, 13, 28, 0.96);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.gallery-dl-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.gallery-dl-modal-header h3 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+}
+
+.gallery-dl-modal-header p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.gallery-dl-close {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.gallery-dl-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gallery-dl-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.gallery-dl-option:hover {
+  transform: translateY(-2px);
+  border-color: rgba(168, 85, 247, 0.55);
+  background: rgba(168, 85, 247, 0.1);
+}
+
+.gallery-dl-option-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gallery-dl-option-icon.is-zip {
+  background: rgba(168, 85, 247, 0.18);
+  color: #c084fc;
+}
+
+.gallery-dl-option-icon.is-single {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+}
+
+.gallery-dl-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.gallery-dl-option-text strong {
+  font-size: 0.95rem;
+}
+
+.gallery-dl-option-text span {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}

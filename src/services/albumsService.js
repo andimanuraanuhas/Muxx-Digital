@@ -42,7 +42,7 @@ export function normalizePhotoEntry(raw, index = 0) {
         name: `Photo-${index + 1}.jpg`,
         thumbUrl: `https://drive.google.com/thumbnail?id=${driveId}&sz=w900`,
         fullUrl: `https://drive.google.com/thumbnail?id=${driveId}&sz=w2000`,
-        directDownloadUrl: `https://drive.google.com/uc?export=download&id=${driveId}`,
+        directDownloadUrl: `https://drive.usercontent.google.com/download?id=${driveId}&export=download&confirm=t`,
       };
     }
     return {
@@ -61,7 +61,7 @@ export function normalizePhotoEntry(raw, index = 0) {
     mimeType: raw.mimeType || 'image/jpeg',
     thumbUrl: raw.thumbUrl || `https://drive.google.com/thumbnail?id=${id}&sz=w900`,
     fullUrl: raw.fullUrl || `https://drive.google.com/thumbnail?id=${id}&sz=w2000`,
-    directDownloadUrl: raw.directDownloadUrl || `https://drive.google.com/uc?export=download&id=${id}`,
+    directDownloadUrl: raw.directDownloadUrl || `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`,
   };
 }
 

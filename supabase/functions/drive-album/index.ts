@@ -66,17 +66,37 @@ Deno.serve(async (req) => {
         });
       }
 
-      const driveDownloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
-      const res = await fetch(driveDownloadUrl, { redirect: 'follow' });
-      if (!res.ok) {
-        return new Response(JSON.stringify({ error: 'Failed to download file from Drive' }), {
-          status: res.status,
+      const apiKey = Deno.env.get('GOOGLE_DRIVE_API_KEY');
+      const candidateUrls = [
+        ...(apiKey
+          ? [`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&key=${apiKey}`]
+          : []),
+        `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&confirm=t`,
+        `https://drive.google.com/uc?export=download&confirm=t&id=${encodeURIComponent(fileId)}`,
+      ];
+
+      let fileRes: Response | null = null;
+      for (const targetUrl of candidateUrls) {
+        const res = await fetch(targetUrl, {
+          redirect: 'follow',
+          headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MuxxDigitalGallery/1.0)' },
+        });
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        if (res.ok && !ct.includes('text/html')) {
+          fileRes = res;
+          break;
+        }
+      }
+
+      if (!fileRes) {
+        return new Response(JSON.stringify({ error: 'Failed to download original file from Drive' }), {
+          status: 502,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
 
-      const contentType = res.headers.get('content-type') || 'image/jpeg';
-      const body = await res.arrayBuffer();
+      const contentType = fileRes.headers.get('content-type') || 'application/octet-stream';
+      const body = await fileRes.arrayBuffer();
       return new Response(body, {
         status: 200,
         headers: {

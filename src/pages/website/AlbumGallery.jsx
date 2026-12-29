@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import JSZip from 'jszip';
 import {
   Camera, Check, Download, Lock, CheckSquare, Square,
-  ChevronLeft, ChevronRight, X, Sparkles, Loader2
+  ChevronLeft, ChevronRight, X, Sparkles, Loader2, Archive, Layers
 } from 'lucide-react';
 import { getAlbumBySlug, getEdgeDownloadUrl } from '../../services/albumsService';
 import './AlbumGallery.css';
@@ -21,6 +21,7 @@ export default function AlbumGallery() {
   const [lightboxIdx, setLightboxIdx] = useState(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState('');
+  const [downloadModalPhotos, setDownloadModalPhotos] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -62,7 +63,8 @@ export default function AlbumGallery() {
     const edgeUrl = getEdgeDownloadUrl(photo);
     try {
       const res = await fetch(edgeUrl);
-      if (!res.ok) throw new Error('Proxy unavailable');
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (!res.ok || ct.includes('text/html')) throw new Error('Proxy unavailable');
       const blob = await res.blob();
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -77,8 +79,27 @@ export default function AlbumGallery() {
     }
   };
 
+  const downloadOneByOne = async (targetPhotos) => {
+    if (!targetPhotos?.length || downloading) return;
+    setDownloadModalPhotos(null);
+    setDownloading(true);
+    try {
+      for (let i = 0; i < targetPhotos.length; i += 1) {
+        setDownloadProgress(`Downloading ${i + 1} / ${targetPhotos.length}…`);
+        await triggerSingleDownload(targetPhotos[i]);
+        if (i < targetPhotos.length - 1) {
+          await new Promise((resolve) => setTimeout(resolve, 450));
+        }
+      }
+    } finally {
+      setDownloading(false);
+      setDownloadProgress('');
+    }
+  };
+
   const downloadBulkZip = async (targetPhotos) => {
-    if (!targetPhotos.length || downloading) return;
+    if (!targetPhotos?.length || downloading) return;
+    setDownloadModalPhotos(null);
     setDownloading(true);
     const zip = new JSZip();
     let successCount = 0;
@@ -89,7 +110,8 @@ export default function AlbumGallery() {
         setDownloadProgress(`Preparing ${i + 1} / ${targetPhotos.length}…`);
         try {
           const res = await fetch(getEdgeDownloadUrl(photo));
-          if (res.ok) {
+          const ct = (res.headers.get('content-type') || '').toLowerCase();
+          if (res.ok && !ct.includes('text/html')) {
             const blob = await res.blob();
             zip.file(photo.name || `Photo-${i + 1}.jpg`, blob);
             successCount += 1;
@@ -121,6 +143,15 @@ export default function AlbumGallery() {
       setDownloading(false);
       setDownloadProgress('');
     }
+  };
+
+  const requestMultiDownload = (targetPhotos) => {
+    if (!targetPhotos?.length || downloading) return;
+    if (targetPhotos.length === 1) {
+      triggerSingleDownload(targetPhotos[0]);
+      return;
+    }
+    setDownloadModalPhotos(targetPhotos);
   };
 
   const handlePinSubmit = (e) => {
@@ -227,7 +258,7 @@ export default function AlbumGallery() {
               type="button"
               className="btn btn-primary btn-sm"
               disabled={downloading || photos.length === 0}
-              onClick={() => downloadBulkZip(photos)}
+              onClick={() => requestMultiDownload(photos)}
             >
               {downloading ? <Loader2 size={15} className="gallery-spin" /> : <Download size={15} />}
               <span>{downloading ? downloadProgress : `Download All (${photos.length})`}</span>
@@ -294,11 +325,62 @@ export default function AlbumGallery() {
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                onClick={() => downloadBulkZip(selectedPhotos)}
+                onClick={() => requestMultiDownload(selectedPhotos)}
                 disabled={downloading}
               >
                 {downloading ? <Loader2 size={15} className="gallery-spin" /> : <Download size={15} />}
-                <span>{downloading ? downloadProgress : 'Download Selected (.zip)'}</span>
+                <span>{downloading ? downloadProgress : 'Download Selected'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {downloadModalPhotos && (
+        <div className="gallery-dl-modal-backdrop" onClick={() => setDownloadModalPhotos(null)}>
+          <div className="gallery-dl-modal glass-card" onClick={(e) => e.stopPropagation()}>
+            <div className="gallery-dl-modal-header">
+              <div>
+                <h3>Download {downloadModalPhotos.length} Photos</h3>
+                <p>Original full-resolution files · Choose your preferred method</p>
+              </div>
+              <button
+                type="button"
+                className="gallery-dl-close"
+                onClick={() => setDownloadModalPhotos(null)}
+                aria-label="Close download options"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="gallery-dl-options">
+              <button
+                type="button"
+                className="gallery-dl-option"
+                onClick={() => downloadBulkZip(downloadModalPhotos)}
+              >
+                <div className="gallery-dl-option-icon is-zip">
+                  <Archive size={22} />
+                </div>
+                <div className="gallery-dl-option-text">
+                  <strong>Download as ZIP (.zip)</strong>
+                  <span>All {downloadModalPhotos.length} original photos bundled in one file</span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                className="gallery-dl-option"
+                onClick={() => downloadOneByOne(downloadModalPhotos)}
+              >
+                <div className="gallery-dl-option-icon is-single">
+                  <Layers size={22} />
+                </div>
+                <div className="gallery-dl-option-text">
+                  <strong>Download One by One</strong>
+                  <span>Save each original photo individually to your device</span>
+                </div>
               </button>
             </div>
           </div>
