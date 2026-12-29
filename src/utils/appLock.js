@@ -170,7 +170,7 @@ export async function verifyBiometricLock() {
     await BiometricAuth.authenticate({
       reason: 'Unlock Muxx Digital Admin',
       cancelTitle: 'Use PIN',
-      allowDeviceCredential: true,
+      allowDeviceCredential: false,
       androidTitle: 'Muxx Digital Admin',
       androidSubtitle: 'Verify your fingerprint to unlock',
     });

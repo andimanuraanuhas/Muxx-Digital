@@ -25,6 +25,8 @@ export default function AppLockGate({ children, userLabel = 'Muxx Admin' }) {
   const [bioRegistered, setBioRegistered] = useState(() => hasBiometricLock());
   const [pinRegistered, setPinRegistered] = useState(() => hasPinLock());
   const [bioBusy, setBioBusy] = useState(false);
+  const [bioFailCount, setBioFailCount] = useState(0);
+  const [unlockMode, setUnlockMode] = useState(() => (hasBiometricLock() ? 'fingerprint' : 'pin'));
 
   // Setup state
   const [setupPin, setSetupPin] = useState('');
@@ -45,19 +47,29 @@ export default function AppLockGate({ children, userLabel = 'Muxx Admin' }) {
       if (ok) {
         setLocked(false);
         setPinEntry('');
+        setBioFailCount(0);
       }
     } catch {
-      setPinError('Fingerprint not recognized. Use your PIN or try again.');
+      setBioFailCount((prev) => {
+        const next = prev + 1;
+        if (next >= 4 && hasPinLock()) {
+          setUnlockMode('pin');
+          setPinError('Fingerprint failed 4 times. Please enter your 4-digit PIN.');
+        } else {
+          setPinError(`Fingerprint not recognized (${next}/4). Try again or use PIN.`);
+        }
+        return next;
+      });
     } finally {
       setBioBusy(false);
     }
   };
 
   useEffect(() => {
-    if (locked && bioRegistered) {
+    if (locked && bioRegistered && unlockMode === 'fingerprint') {
       triggerBiometricUnlock();
     }
-  }, [locked, bioRegistered]);
+  }, [locked, bioRegistered, unlockMode]);
 
   // Re-lock if app stays in background for more than 60 seconds
   useEffect(() => {
@@ -67,6 +79,8 @@ export default function AppLockGate({ children, userLabel = 'Muxx Admin' }) {
         hiddenAt = Date.now();
       } else if (document.visibilityState === 'visible' && hiddenAt > 0) {
         if (Date.now() - hiddenAt > 60_000 && isAppLockEnabled()) {
+          setBioFailCount(0);
+          setUnlockMode(hasBiometricLock() ? 'fingerprint' : 'pin');
           setLocked(true);
         }
         hiddenAt = 0;
@@ -87,6 +101,8 @@ export default function AppLockGate({ children, userLabel = 'Muxx Admin' }) {
       if (ok) {
         setLocked(false);
         setPinEntry('');
+        setBioFailCount(0);
+        setUnlockMode(hasBiometricLock() ? 'fingerprint' : 'pin');
       } else {
         setPinError('Incorrect PIN. Try again.');
         setTimeout(() => setPinEntry(''), 260);
@@ -196,18 +212,58 @@ export default function AppLockGate({ children, userLabel = 'Muxx Admin' }) {
   }
 
   if (locked) {
+    const showBioFirst = bioRegistered && unlockMode === 'fingerprint';
     return (
       <div className="applock-screen">
         <div className="applock-card glass-card">
           <div className="applock-badge-icon">
-            <Lock size={26} />
+            {showBioFirst ? <Fingerprint size={28} /> : <Lock size={26} />}
           </div>
           <h2>Muxx Digital Admin</h2>
           <p className="applock-sub">
-            {pinRegistered ? 'Enter your 4-digit PIN to unlock' : 'Verify fingerprint to unlock'}
+            {showBioFirst
+              ? 'Verify your fingerprint to unlock'
+              : 'Enter your 4-digit PIN to unlock'}
           </p>
 
-          {pinRegistered && (
+          {showBioFirst ? (
+            <div className="applock-bio-stage">
+              <button
+                type="button"
+                className={`applock-bio-pulse ${bioBusy ? 'is-scanning' : ''}`}
+                onClick={triggerBiometricUnlock}
+                disabled={bioBusy}
+                aria-label="Scan Fingerprint"
+              >
+                <Fingerprint size={44} />
+              </button>
+
+              {pinError && <div className="applock-error">{pinError}</div>}
+
+              <button
+                type="button"
+                className="btn btn-primary btn-block"
+                onClick={triggerBiometricUnlock}
+                disabled={bioBusy}
+              >
+                <Fingerprint size={17} />
+                <span>{bioBusy ? 'Scanning Fingerprint…' : 'Tap to Scan Fingerprint'}</span>
+              </button>
+
+              {pinRegistered && (
+                <button
+                  type="button"
+                  className="btn btn-outline btn-block"
+                  onClick={() => {
+                    setPinError('');
+                    setUnlockMode('pin');
+                  }}
+                >
+                  Use 4-Digit PIN Instead
+                </button>
+              )}
+            </div>
+          ) : (
             <>
               <div className="applock-dots" aria-label="PIN progress">
                 {[0, 1, 2, 3].map((idx) => (
@@ -234,11 +290,14 @@ export default function AppLockGate({ children, userLabel = 'Muxx Admin' }) {
                 <button
                   type="button"
                   className="applock-key applock-key-alt"
-                  onClick={triggerBiometricUnlock}
-                  disabled={!bioRegistered || bioBusy}
+                  onClick={() => {
+                    setPinError('');
+                    setUnlockMode('fingerprint');
+                  }}
+                  disabled={!bioRegistered || bioFailCount >= 4}
                   title="Unlock with Fingerprint"
                 >
-                  {bioRegistered && <Fingerprint size={22} />}
+                  {bioRegistered && bioFailCount < 4 && <Fingerprint size={22} />}
                 </button>
                 <button type="button" className="applock-key" onClick={() => handleDigit('0')}>
                   0
@@ -253,18 +312,6 @@ export default function AppLockGate({ children, userLabel = 'Muxx Admin' }) {
                 </button>
               </div>
             </>
-          )}
-
-          {bioRegistered && (
-            <button
-              type="button"
-              className="btn btn-outline btn-block applock-bio-btn"
-              onClick={triggerBiometricUnlock}
-              disabled={bioBusy}
-            >
-              <Fingerprint size={18} />
-              <span>{bioBusy ? 'Waiting for Fingerprint…' : 'Unlock with Fingerprint'}</span>
-            </button>
           )}
         </div>
       </div>

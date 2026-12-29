@@ -119,6 +119,46 @@
   margin-top: 4px;
 }
 
+.applock-bio-stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.applock-bio-pulse {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2px solid rgba(168, 85, 247, 0.55);
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.22), rgba(15, 13, 28, 0.8));
+  color: #e9d5ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin: 8px 0 4px;
+  box-shadow: 0 0 28px rgba(168, 85, 247, 0.3);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.applock-bio-pulse.is-scanning {
+  animation: bioPulseRing 1.2s ease-in-out infinite;
+}
+
+@keyframes bioPulseRing {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 22px rgba(168, 85, 247, 0.35);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 40px rgba(168, 85, 247, 0.65);
+  }
+}
+
 .applock-setup-form {
   width: 100%;
   display: flex;
