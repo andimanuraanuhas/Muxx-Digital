@@ -239,6 +239,15 @@ export default function Home() {
                 <span>Videography</span>
               </motion.div>
 
+              <motion.div
+                className="hero-chip chip-photography"
+                animate={{ y: [0, -8, 0] }}
+                transition={{ duration: 4.7, repeat: Infinity, ease: 'easeInOut', delay: 0.9 }}
+              >
+                <Camera size={14} />
+                <span>Photography</span>
+              </motion.div>
+
             </div>
           </motion.div>
         </div>

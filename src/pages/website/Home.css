@@ -627,6 +627,15 @@
   color: #c084fc;
 }
 
+.chip-photography {
+  bottom: 12%;
+  left: -4%;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), 0 0 20px rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+}
+
 /* Scroll Indicator */
 
 .scroll-indicator {
@@ -1061,8 +1070,10 @@
   align-items: center;
   gap: 0;
   width: max-content;
-  animation: brandsMarqueeScroll 42s linear infinite;
+  animation: brandsMarqueeScroll 62s linear infinite;
   will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 @keyframes brandsMarqueeScroll {
@@ -1405,6 +1416,13 @@
   border-color: rgba(251, 146, 60, 0.28);
 }
 
+.services-grid > .service-card-blue {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.24), transparent 58%),
+    linear-gradient(145deg, rgba(14, 28, 48, 0.96), rgba(11, 13, 24, 0.96));
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
 .services-grid > .service-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.35);
@@ -1448,6 +1466,14 @@
     radial-gradient(circle at 15% 12%, rgba(251, 146, 60, 0.34), transparent 62%),
     linear-gradient(145deg, rgba(52, 28, 16, 0.98), rgba(16, 13, 25, 0.98));
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.35), 0 0 28px rgba(251, 146, 60, 0.16);
+}
+
+.services-grid > .service-card-blue:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  background:
+    radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.34), transparent 62%),
+    linear-gradient(145deg, rgba(16, 34, 58, 0.98), rgba(13, 16, 28, 0.98));
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.35), 0 0 28px rgba(56, 189, 248, 0.16);
 }
 
 .services-grid > .service-card::before {
