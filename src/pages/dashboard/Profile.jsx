@@ -1,8 +1,17 @@
-import { useState } from 'react';
-import { LogOut, Mail, Phone, Save, ShieldCheck, UserRound } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Fingerprint, KeyRound, LogOut, Mail, Phone, Save, ShieldCheck, Trash2, UserRound } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useModal } from '../../context/ModalContext';
+import {
+  clearAllAppLocks,
+  hasBiometricLock,
+  hasPinLock,
+  isBiometricSupported,
+  registerBiometricLock,
+  removeBiometricLock,
+  savePinLock,
+} from '../../utils/appLock';
 import './Profile.css';
 
 function getNameParts(profile) {
@@ -23,6 +32,51 @@ export default function Profile() {
   const [phone, setPhone] = useState(userProfile?.phone || '');
   const [saving, setSaving] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+
+  // App Lock state
+  const [pinInput, setPinInput] = useState('');
+  const [pinRegistered, setPinRegistered] = useState(() => hasPinLock());
+  const [bioRegistered, setBioRegistered] = useState(() => hasBiometricLock());
+  const [bioSupported, setBioSupported] = useState(false);
+
+  useEffect(() => {
+    isBiometricSupported().then(setBioSupported);
+  }, []);
+
+  const handleSavePin = async (e) => {
+    e.preventDefault();
+    if (!/^\d{4}$/.test(pinInput)) {
+      toast('Enter a 4-digit numeric PIN.', 'error');
+      return;
+    }
+    await savePinLock(pinInput);
+    setPinRegistered(true);
+    setPinInput('');
+    toast('4-digit App Lock PIN saved!', 'success');
+  };
+
+  const handleRegisterFingerprint = async () => {
+    try {
+      await registerBiometricLock(userProfile?.email || userProfile?.name || 'Muxx Admin');
+      setBioRegistered(true);
+      toast('Fingerprint unlock registered on this device!', 'success');
+    } catch (err) {
+      toast(err.message || 'Could not register fingerprint.', 'error');
+    }
+  };
+
+  const handleRemoveFingerprint = () => {
+    removeBiometricLock();
+    setBioRegistered(false);
+    toast('Fingerprint unlock removed.', 'info');
+  };
+
+  const handleDisableLock = () => {
+    clearAllAppLocks();
+    setPinRegistered(false);
+    setBioRegistered(false);
+    toast('App Lock disabled on this device.', 'info');
+  };
 
   const handleSave = async (event) => {
     event.preventDefault();
@@ -154,6 +208,47 @@ export default function Profile() {
             </button>
           </div>
         </form>
+      </section>
+
+      <section className="profile-security-card glass-card">
+        <div style={{ width: '100%' }}>
+          <span className="profile-security-title">App Lock &amp; Biometrics</span>
+          <p style={{ marginBottom: '12px' }}>
+            Protect your admin app with a 4-digit PIN {bioSupported ? 'and Fingerprint unlock' : ''}.
+          </p>
+
+          <form onSubmit={handleSavePin} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
+            <input
+              type="password"
+              inputMode="numeric"
+              maxLength={4}
+              className="input-field"
+              placeholder={pinRegistered ? 'New 4-digit PIN' : 'Set 4-digit PIN'}
+              value={pinInput}
+              onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
+              style={{ maxWidth: '170px', textAlign: 'center', letterSpacing: '0.25em' }}
+            />
+            <button type="submit" className="btn btn-primary btn-sm">
+              <KeyRound size={15} /> {pinRegistered ? 'Update PIN' : 'Register PIN'}
+            </button>
+
+            {bioSupported && !bioRegistered && (
+              <button type="button" className="btn btn-outline btn-sm" onClick={handleRegisterFingerprint}>
+                <Fingerprint size={15} /> Register Fingerprint
+              </button>
+            )}
+            {bioRegistered && (
+              <button type="button" className="btn btn-outline btn-sm" onClick={handleRemoveFingerprint}>
+                <Fingerprint size={15} /> Remove Fingerprint
+              </button>
+            )}
+            {(pinRegistered || bioRegistered) && (
+              <button type="button" className="btn btn-secondary btn-sm" onClick={handleDisableLock}>
+                <Trash2 size={15} /> Disable Lock
+              </button>
+            )}
+          </form>
+        </div>
       </section>
 
       <section className="profile-security-card glass-card">

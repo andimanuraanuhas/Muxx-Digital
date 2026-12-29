@@ -39,6 +39,26 @@
     padding: 14px 14px calc(100px + env(safe-area-inset-bottom));
   }
 
+  .pull-refresh-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #d8b4fe;
+    font-size: 0.78rem;
+    font-weight: 600;
+    overflow: hidden;
+    transition: height 160ms ease;
+  }
+
+  .pull-refresh-spin {
+    animation: pullRefreshSpin 0.8s linear infinite;
+  }
+
+  @keyframes pullRefreshSpin {
+    to { transform: rotate(360deg); }
+  }
+
   #admin-dashboard-container .dashboard-content,
   #admin-dashboard-container .admin-overview-page,
   #admin-dashboard-container .admin-projects-page,

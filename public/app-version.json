@@ -1,7 +1,7 @@
 {
-  "version": "1.1.1",
-  "build": 3,
+  "version": "1.2.0",
+  "build": 4,
   "title": "New Update Available",
-  "message": "Fixed Android status bar spacing & added Album View Counts in Admin.",
+  "message": "Added Fingerprint/PIN App Lock, Pull-to-Refresh, and WhatsApp send fixes.",
   "apkUrl": ""
 }

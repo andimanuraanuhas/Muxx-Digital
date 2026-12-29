@@ -3,8 +3,8 @@ import { Download, RefreshCw, Sparkles, X } from 'lucide-react';
 import './AppUpdatePrompt.css';
 
 // Increment this together with public/app-version.json when releasing a new build
-export const CURRENT_APP_BUILD = 3;
-export const CURRENT_APP_VERSION = '1.1.1';
+export const CURRENT_APP_BUILD = 4;
+export const CURRENT_APP_VERSION = '1.2.0';
 const VERSION_ENDPOINT = 'https://muxx-digital.vercel.app/app-version.json';
 
 export default function AppUpdatePrompt() {

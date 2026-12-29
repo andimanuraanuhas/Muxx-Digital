@@ -504,28 +504,36 @@ export default function WhatsAppHub() {
   const handleSendCloudApi = async (e) => {
     e.preventDefault();
     if (!normalizedActivePhone || !liveReply.trim()) return;
+    const msgText = liveReply.trim();
     setSendingLive(true);
     try {
-      const { data: { session } } = await getSupabase().auth.getSession();
-      const res = await fetch(WEBHOOK_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session?.access_token || ''}`,
-        },
-        body: JSON.stringify({
+      const sb = getSupabase();
+      const { data, error } = await sb.functions.invoke('whatsapp-webhook', {
+        body: {
           action: 'send',
           to: normalizedActivePhone,
           clientName: activeName,
-          text: liveReply.trim(),
-        }),
+          text: msgText,
+        },
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || 'Failed to send via WhatsApp Cloud API');
+      if (error) throw new Error(error.message || 'Failed to send via WhatsApp Cloud API');
+      if (data?.error) throw new Error(data.error);
+
+      setLiveMessages((prev) => [
+        ...prev,
+        {
+          id: `local-${Date.now()}`,
+          phone: normalizedActivePhone,
+          clientName: activeName,
+          sender: 'admin',
+          text: msgText,
+          sentAt: new Date().toISOString(),
+        },
+      ]);
       setLiveReply('');
       toast('Sent via WhatsApp Cloud API!', 'success');
     } catch (error) {
-      toast(error.message, 'error');
+      toast(error.message || 'Could not send WhatsApp message.', 'error');
     } finally {
       setSendingLive(false);
     }
@@ -538,7 +546,10 @@ export default function WhatsAppHub() {
       return;
     }
 
-    window.open(url, '_blank', 'noopener,noreferrer');
+    const win = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!win) {
+      window.location.href = url;
+    }
 
     try {
       const entry = await createRecord('whatsappLogs', {
@@ -628,22 +639,17 @@ export default function WhatsAppHub() {
     if (isCloudApiConnected && normalizedActivePhone) {
       setSendingLive(true);
       try {
-        const { data: { session } } = await getSupabase().auth.getSession();
-        const res = await fetch(WEBHOOK_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${session?.access_token || ''}`,
-          },
-          body: JSON.stringify({ action: 'send', to: normalizedActivePhone, clientName: activeName, text: lines }),
+        const sb = getSupabase();
+        const { data, error } = await sb.functions.invoke('whatsapp-webhook', {
+          body: { action: 'send', to: normalizedActivePhone, clientName: activeName, text: lines },
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data?.error || 'Failed to send');
+        if (error) throw new Error(error.message || 'Failed to send');
+        if (data?.error) throw new Error(data.error);
         toast('Quotation sent via WhatsApp!', 'success');
         setQuotationOpen(false);
         setQuotationForm({ service: '', description: '', price: '', validity: '7', notes: '' });
       } catch (error) {
-        toast(error.message, 'error');
+        toast(error.message || 'Failed to send quotation', 'error');
       } finally {
         setSendingLive(false);
       }
@@ -651,7 +657,10 @@ export default function WhatsAppHub() {
       // Fallback: copy to clipboard + open WhatsApp web
       await navigator.clipboard.writeText(lines).catch(() => {});
       const url = buildWhatsAppUrl(activePhone, lines);
-      if (url) window.open(url, '_blank', 'noopener,noreferrer');
+      if (url) {
+        const win = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!win) window.location.href = url;
+      }
       toast('Quotation copied & WhatsApp opened!', 'success');
       setQuotationOpen(false);
     }

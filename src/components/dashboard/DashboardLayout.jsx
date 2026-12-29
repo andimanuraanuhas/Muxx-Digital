@@ -8,8 +8,9 @@ import { formatWhatsAppNumber } from '../../utils/whatsapp';
 import {
   LayoutDashboard, FolderKanban, Users, CheckSquare,
   MessageSquare, MessageCircle, Globe, Menu, X, Bell, Star, Award, Package, CreditCard, Phone,
-  MoreHorizontal, UserRound, ChevronRight, CalendarDays, Camera
+  MoreHorizontal, UserRound, ChevronRight, CalendarDays, Camera, RefreshCw
 } from 'lucide-react';
+import AppLockGate from './AppLockGate';
 import './DashboardLayout.css';
 import './DashboardMobile.css';
 
@@ -23,6 +24,11 @@ export default function DashboardLayout() {
   const [waUnreadCount, setWaUnreadCount] = useState(0);
   const [waUnreadItems, setWaUnreadItems] = useState([]);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [pullDist, setPullDist] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const contentAreaRef = useRef(null);
+  const pullStartYRef = useRef(null);
   const notifRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -160,7 +166,43 @@ export default function DashboardLayout() {
     },
   ];
 
+  const handleContentTouchStart = (e) => {
+    if (refreshing) return;
+    if (contentAreaRef.current && contentAreaRef.current.scrollTop <= 0) {
+      pullStartYRef.current = e.touches[0].clientY;
+    } else {
+      pullStartYRef.current = null;
+    }
+  };
+
+  const handleContentTouchMove = (e) => {
+    if (pullStartYRef.current === null || refreshing) return;
+    const dy = e.touches[0].clientY - pullStartYRef.current;
+    if (dy > 0 && contentAreaRef.current?.scrollTop <= 0) {
+      setPullDist(Math.min(dy * 0.48, 86));
+    } else {
+      setPullDist(0);
+    }
+  };
+
+  const handleContentTouchEnd = () => {
+    if (pullStartYRef.current === null) return;
+    pullStartYRef.current = null;
+    if (pullDist >= 60 && !refreshing) {
+      setRefreshing(true);
+      setPullDist(54);
+      setRefreshKey((k) => k + 1);
+      setTimeout(() => {
+        setRefreshing(false);
+        setPullDist(0);
+      }, 650);
+    } else {
+      setPullDist(0);
+    }
+  };
+
   return (
+    <AppLockGate userLabel={userProfile?.email || userProfile?.name || 'Muxx Admin'}>
     <div className="dashboard-container" id="admin-dashboard-container">
       {/* Sidebar Overlay on mobile */}
       {isSidebarOpen && (
@@ -337,8 +379,26 @@ export default function DashboardLayout() {
         </header>
 
         {/* Dynamic Nested Page Content */}
-        <main className="dashboard-content-area">
-          <Outlet />
+        <main
+          ref={contentAreaRef}
+          className="dashboard-content-area"
+          onTouchStart={handleContentTouchStart}
+          onTouchMove={handleContentTouchMove}
+          onTouchEnd={handleContentTouchEnd}
+        >
+          {(pullDist > 6 || refreshing) && (
+            <div className="pull-refresh-indicator" style={{ height: `${pullDist}px` }}>
+              <RefreshCw
+                size={16}
+                className={refreshing ? 'pull-refresh-spin' : ''}
+                style={!refreshing ? { transform: `rotate(${pullDist * 4}deg)` } : undefined}
+              />
+              <span>
+                {refreshing ? 'Refreshing…' : pullDist >= 60 ? 'Release to refresh' : 'Pull down to refresh'}
+              </span>
+            </div>
+          )}
+          <Outlet key={refreshKey} />
         </main>
       </div>
 
@@ -428,5 +488,6 @@ export default function DashboardLayout() {
         </div>
       )}
     </div>
+    </AppLockGate>
   );
 }

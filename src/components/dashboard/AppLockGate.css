@@ -1,0 +1,160 @@
+.applock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background: radial-gradient(circle at 50% 20%, rgba(124, 58, 237, 0.2), transparent 55%), #07070d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.applock-card {
+  width: min(370px, 100%);
+  padding: 28px 24px;
+  border-radius: 24px;
+  background: rgba(15, 13, 28, 0.94);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.applock-badge-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(56, 189, 248, 0.16));
+  color: #d8b4fe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.applock-card h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.applock-sub {
+  margin: 0 0 8px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.applock-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 6px 0 8px;
+}
+
+.applock-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(168, 85, 247, 0.55);
+  background: transparent;
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+.applock-dot.is-filled {
+  background: #a855f7;
+  border-color: #c084fc;
+  transform: scale(1.12);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.6);
+}
+
+.applock-error {
+  font-size: 0.8rem;
+  color: #fca5a5;
+  margin: 2px 0 4px;
+}
+
+.applock-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 68px);
+  gap: 12px;
+  margin: 8px 0 12px;
+}
+
+.applock-key {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f8fafc;
+  font-size: 1.35rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 120ms ease, transform 100ms ease;
+}
+
+.applock-key:active {
+  transform: scale(0.93);
+  background: rgba(168, 85, 247, 0.25);
+}
+
+.applock-key-alt {
+  background: transparent;
+  border-color: transparent;
+  color: #c084fc;
+}
+
+.applock-key-alt:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.applock-bio-btn {
+  margin-top: 4px;
+}
+
+.applock-setup-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.applock-setup-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.applock-setup-form label span {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.applock-setup-form input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  text-align: center;
+  font-size: 1.25rem;
+  letter-spacing: 0.35em;
+}
+
+.applock-skip-btn {
+  background: transparent;
+  border: 0;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  padding: 6px;
+  cursor: pointer;
+}
