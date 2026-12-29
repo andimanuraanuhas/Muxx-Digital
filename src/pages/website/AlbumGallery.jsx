@@ -16,6 +16,7 @@ export default function AlbumGallery() {
   const [unlocked, setUnlocked] = useState(false);
   const [pinError, setPinError] = useState('');
 
+  const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [lightboxIdx, setLightboxIdx] = useState(null);
   const [downloading, setDownloading] = useState(false);
@@ -192,10 +193,35 @@ export default function AlbumGallery() {
           )}
 
           <div className="gallery-toolbar">
-            <button type="button" className="btn btn-outline btn-sm" onClick={selectAll}>
-              {selectedIds.size === photos.length ? <CheckSquare size={15} /> : <Square size={15} />}
-              <span>{selectedIds.size === photos.length ? 'Deselect All' : 'Select All'}</span>
-            </button>
+            {!selectMode ? (
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => setSelectMode(true)}
+                disabled={photos.length === 0}
+              >
+                <CheckSquare size={15} />
+                <span>Select Photos</span>
+              </button>
+            ) : (
+              <>
+                <button type="button" className="btn btn-outline btn-sm" onClick={selectAll}>
+                  {selectedIds.size === photos.length ? <CheckSquare size={15} /> : <Square size={15} />}
+                  <span>{selectedIds.size === photos.length ? 'Deselect All' : 'Select All'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setSelectMode(false);
+                    setSelectedIds(new Set());
+                  }}
+                >
+                  <X size={15} />
+                  <span>Cancel</span>
+                </button>
+              </>
+            )}
 
             <button
               type="button"
@@ -209,7 +235,7 @@ export default function AlbumGallery() {
           </div>
         </header>
 
-        <div className="gallery-grid">
+        <div className={`gallery-grid ${selectMode ? 'is-select-mode' : ''}`}>
           {photos.map((photo, index) => {
             const isSelected = selectedIds.has(photo.id);
             return (
@@ -221,17 +247,19 @@ export default function AlbumGallery() {
                   src={photo.thumbUrl}
                   alt={photo.name}
                   loading="lazy"
-                  onClick={() => setLightboxIdx(index)}
+                  onClick={() => (selectMode ? toggleSelect(photo.id) : setLightboxIdx(index))}
                 />
 
-                <button
-                  type="button"
-                  className={`gallery-select-btn ${isSelected ? 'is-selected' : ''}`}
-                  onClick={() => toggleSelect(photo.id)}
-                  aria-label={`Select ${photo.name}`}
-                >
-                  {isSelected && <Check size={14} />}
-                </button>
+                {(selectMode || isSelected) && (
+                  <button
+                    type="button"
+                    className={`gallery-select-btn ${isSelected ? 'is-selected' : ''}`}
+                    onClick={() => toggleSelect(photo.id)}
+                    aria-label={`Select ${photo.name}`}
+                  >
+                    {isSelected && <Check size={14} />}
+                  </button>
+                )}
 
                 <button
                   type="button"
