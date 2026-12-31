@@ -18,11 +18,6 @@ const categories = [
   { id: 'photography', label: 'Photography', icon: <Camera size={14} /> },
 ];
 
-const unverifiedSeedProjectIds = new Set(['proj-1', 'proj-2', 'proj-3', 'proj-4', 'proj-6']);
-
-const isVerifiedPortfolioItem = (item) =>
-  !unverifiedSeedProjectIds.has(item.id);
-
 function PortfolioPreview({ item, activeSlide = 0 }) {
   const mediaUrl = item.mediaUrl || item.videoUrl || '';
   const video = parseVideoSource(mediaUrl);
@@ -85,7 +80,8 @@ function PortfolioPreview({ item, activeSlide = 0 }) {
 
 export default function Portfolio() {
   const [activeCategory, setActiveCategory] = useState('all');
-  const [items, setItems] = useState(DEFAULT_PROJECTS.filter(isVerifiedPortfolioItem));
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [selectedItem, setSelectedItem] = useState(null);
   const [detailSlide, setDetailSlide] = useState(0);
 
@@ -94,22 +90,23 @@ export default function Portfolio() {
     async function loadPortfolio() {
       try {
         const data = await getPortfolioProjects();
-        const verified = Array.isArray(data) ? data.filter(isVerifiedPortfolioItem) : [];
-        if (isMounted && verified.length > 0) {
-          setItems(verified);
+        if (isMounted) {
+          setItems(Array.isArray(data) ? data : []);
         }
       } catch (err) {
         console.warn('Portfolio fetch error:', err);
+        if (isMounted) setItems(DEFAULT_PROJECTS);
+      } finally {
+        if (isMounted) setLoading(false);
       }
     }
     loadPortfolio();
 
     const unsubscribe = subscribeToProjects((updatedProjects) => {
       if (!isMounted || !Array.isArray(updatedProjects)) return;
-      const published = updatedProjects.filter(p => p.publishedToPortfolio !== false && isVerifiedPortfolioItem(p));
-      if (published.length > 0) {
-        setItems(published);
-      }
+      const published = updatedProjects.filter((p) => p.publishedToPortfolio !== false);
+      setItems(published);
+      setLoading(false);
     });
 
     // Listen to storage events so when Admin changes or publishes a project in another tab/modal, it refreshes automatically
@@ -228,7 +225,7 @@ export default function Portfolio() {
             </AnimatePresence>
           </motion.div>
 
-          {filteredItems.length === 0 && (
+          {!loading && filteredItems.length === 0 && (
             <div className="portfolio-empty-state glass-card">
               <p>No works published in this category yet.</p>
             </div>
