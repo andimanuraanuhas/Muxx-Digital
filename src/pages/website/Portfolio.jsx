@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Eye, Palette, Video, Code, PenTool, Film, LayoutGrid, Camera, Award, ExternalLink, X, ChevronLeft, ChevronRight, Images
+  Eye, Palette, Video, Code, PenTool, Film, LayoutGrid, Camera, Award, ExternalLink, X, ChevronLeft, ChevronRight, Images, Play
 } from 'lucide-react';
 import { getPortfolioProjects, subscribeToProjects, DEFAULT_PROJECTS } from '../../services/projectsService';
 import { getProjectGallery, parseVideoSource } from '../../utils/portfolioMedia';
@@ -18,12 +18,28 @@ const categories = [
   { id: 'photography', label: 'Photography', icon: <Camera size={14} /> },
 ];
 
-function PortfolioPreview({ item, activeSlide = 0 }) {
+function PortfolioPreview({ item, activeSlide = 0, isCard = false }) {
   const mediaUrl = item.mediaUrl || item.videoUrl || '';
   const video = parseVideoSource(mediaUrl);
   const ratioMode = item.videoAspect || (video.isVertical ? '9:16' : '16:9');
   const isVertical = ratioMode === '9:16';
   const gallery = getProjectGallery(item);
+
+  // On grid cards, if a cover thumbnail is provided for a video, show the crisp thumbnail + Play badge
+  if (isCard && video.embedUrl && gallery.length > 0) {
+    return (
+      <div className={`portfolio-video-thumb-wrap ${isVertical ? 'is-vertical' : 'is-landscape'}`}>
+        <img
+          src={gallery[0]}
+          alt={item.title}
+          className="portfolio-thumbnail-image"
+        />
+        <span className="portfolio-play-pill" aria-hidden="true">
+          <Play size={16} fill="currentColor" />
+        </span>
+      </div>
+    );
+  }
 
   if (video.embedUrl && !video.isDirect) {
     return (
@@ -181,6 +197,7 @@ export default function Portfolio() {
             <AnimatePresence mode="popLayout">
               {filteredItems.map((item) => {
                 const gallery = getProjectGallery(item);
+                const hasVideo = Boolean(parseVideoSource(item.mediaUrl || item.videoUrl).embedUrl);
                 return (
                 <motion.div
                   key={item.id}
@@ -195,28 +212,29 @@ export default function Portfolio() {
                     setSelectedItem(item);
                   }}
                 >
-                  {/* Placeholder Visual */}
                   <div className="portfolio-thumbnail" style={{ background: `linear-gradient(135deg, ${item.color || '#a855f7'}18, ${item.color || '#a855f7'}32)` }}>
-                    <PortfolioPreview item={item} />
-                    {gallery.length > 1 && (
+                    <PortfolioPreview item={item} isCard />
+                    {gallery.length > 1 && !hasVideo && (
                       <span className="portfolio-multi-badge">
                         <Images size={12} /> {gallery.length}
                       </span>
                     )}
-                    {/* Hover Overlay */}
-                    <div className="portfolio-overlay">
-                      <button type="button" className="btn btn-sm btn-primary">
-                        <Eye size={14} /> View Details
-                      </button>
-                    </div>
-                  </div>
-                  <div className="portfolio-info">
-                    <h3 className="portfolio-title">{item.title}</h3>
-                    <p className="portfolio-description">{item.description}</p>
-                    <div className="portfolio-tags">
-                      {(item.tags || [item.service || 'Creative Work']).map((tag, i) => (
-                        <span key={i} className="portfolio-tag">{tag}</span>
-                      ))}
+
+                    {/* Project Info Overlaid on Top of the Card */}
+                    <div className="portfolio-card-overlay-info">
+                      <div className="portfolio-card-overlay-head">
+                        <h3 className="portfolio-title">{item.title}</h3>
+                        <span className="portfolio-view-pill">
+                          {hasVideo ? <Play size={12} fill="currentColor" /> : <Eye size={12} />}
+                          <span>{hasVideo ? 'Watch' : 'View'}</span>
+                        </span>
+                      </div>
+                      <p className="portfolio-description">{item.description}</p>
+                      <div className="portfolio-tags">
+                        {(item.tags || [item.service || 'Creative Work']).map((tag, i) => (
+                          <span key={i} className="portfolio-tag">{tag}</span>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </motion.div>

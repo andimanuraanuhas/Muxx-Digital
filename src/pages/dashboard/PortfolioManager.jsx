@@ -791,7 +791,11 @@ export default function PortfolioManager() {
                     className="pm-web-card-thumb"
                     style={{ background: `linear-gradient(135deg, ${previewColor}18, ${previewColor}32)` }}
                   >
-                    {detectedVideo.embedUrl && !detectedVideo.isDirect ? (
+                    {detectedVideo.embedUrl && galleryImages.length > 0 ? (
+                      <div className={`pm-preview-video-box ${isVerticalPreview ? 'is-vertical' : 'is-landscape'}`}>
+                        <img src={galleryImages[0]} alt={title || 'Cover'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      </div>
+                    ) : detectedVideo.embedUrl && !detectedVideo.isDirect ? (
                       <div className={`pm-preview-video-box ${isVerticalPreview ? 'is-vertical' : 'is-landscape'}`}>
                         <iframe src={detectedVideo.embedUrl} title="Video preview" allowFullScreen />
                       </div>
