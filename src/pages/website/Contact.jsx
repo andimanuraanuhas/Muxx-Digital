@@ -45,7 +45,7 @@ export default function Contact() {
       id: 'location',
       icon: <MapPin size={20} />,
       label: 'Location',
-      value: 'Piliyandala, Sri Lanka',
+      value: 'No. 26, Rividewgama, Panadura',
       href: null,
       accent: null,
     },
@@ -234,7 +234,7 @@ export default function Contact() {
                       allowFullScreen=""
                       loading="lazy"
                       referrerPolicy="strict-origin-when-cross-origin"
-                      title="MUXX Digital Location in Piliyandala, Sri Lanka"
+                      title="MUXX Digital Location — No. 26, Rividewgama, Panadura"
                       className="map-mini-iframe"
                     />
                   </div>

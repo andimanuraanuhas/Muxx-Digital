@@ -102,7 +102,7 @@ export default function Footer() {
               className="footer-link footer-contact-link"
             >
               <MapPin size={14} />
-              Piliyandala, Sri Lanka
+              No. 26, Rividewgama, Panadura
             </a>
           </div>
         </div>
