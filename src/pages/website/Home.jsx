@@ -185,25 +185,27 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
           >
-            <h1 className="hero-title">
-              Modern Unique <span className="hero-title-highlight">eXperience</span>
-              <br /> &amp; <span className="hero-title-accent">eXcellence.</span>
-            </h1>
+            <div className="hero-text-stage">
+              <h1 className="hero-title">
+                Modern Unique <span className="hero-title-highlight">eXperience</span>
+                <br /> &amp; <span className="hero-title-accent">eXcellence.</span>
+              </h1>
 
-            <p className="hero-description">
-              Engineering logic and creative design to launch your next big idea. Specializing in Graphic Design,
-              Video Editing, Web Development, UI/UX Design, Videography, and Photography to build digital experiences that stand out.
-            </p>
+              <p className="hero-description">
+                Engineering logic and creative design to launch your next big idea. Specializing in Graphic Design,
+                Video Editing, Web Development, UI/UX Design, Videography, and Photography to build digital experiences that stand out.
+              </p>
 
-            <div className="hero-buttons">
-              <Link to="/contact" className="btn btn-primary btn-lg hero-btn-glow" id="hero-cta-contact">
-                <span>Start a Project</span>
-                <ArrowRight size={18} className="hero-btn-arrow" />
-              </Link>
-              <Link to="/portfolio" className="btn btn-secondary btn-lg hero-btn-glass" id="hero-cta-portfolio">
-                <span>Explore Our Work</span>
-                <ChevronRight size={16} className="hero-work-arrow" />
-              </Link>
+              <div className="hero-buttons">
+                <Link to="/contact" className="btn btn-primary btn-lg hero-btn-glow" id="hero-cta-contact">
+                  <span>Start a Project</span>
+                  <ArrowRight size={18} className="hero-btn-arrow" />
+                </Link>
+                <Link to="/portfolio" className="btn btn-secondary btn-lg hero-btn-glass" id="hero-cta-portfolio">
+                  <span>Explore Our Work</span>
+                  <ChevronRight size={16} className="hero-work-arrow" />
+                </Link>
+              </div>
             </div>
           </motion.div>
 

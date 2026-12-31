@@ -1602,14 +1602,21 @@
   }
 }
 
+.hero-text-stage {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  width: 100%;
+}
+
 .hero-mobile-scroll-cue {
   display: none;
 }
 
 @media (max-width: 768px) {
   .hero {
-    height: 168svh;
-    min-height: 168svh;
+    height: 165svh;
+    min-height: 165svh;
     padding-top: 0;
     align-items: flex-start;
     overflow: clip;
@@ -1619,60 +1626,70 @@
     position: sticky;
     top: var(--navbar-height);
     height: calc(100svh - var(--navbar-height));
-    padding: 16px 24px 28px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    place-items: center;
-    gap: 0;
+    padding: 10px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
     text-align: center;
   }
 
-  .hero-visual,
-  .hero-text {
-    grid-area: 1 / 1;
-    width: 100%;
-  }
-
   .hero-visual {
-    order: 0;
-    z-index: 2;
+    order: -1;
+    width: 100%;
+    z-index: 1;
     display: flex;
     justify-content: center;
     align-items: center;
-    transform: scale(calc(1 - var(--hero-scroll, 0) * 0.16)) translateY(calc(var(--hero-scroll, 0) * -22px));
-    filter: blur(calc(var(--hero-scroll, 0) * 11px));
-    opacity: calc(1 - var(--hero-scroll, 0) * 0.78);
+    flex-shrink: 0;
+  }
+
+  .hero-statue-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 260px;
+    min-height: 235px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: scale(calc(1 - var(--hero-scroll, 0) * 0.18)) translateY(calc(var(--hero-scroll, 0) * -18px));
+    filter: blur(calc(var(--hero-scroll, 0) * 14px));
+    opacity: calc(1 - var(--hero-scroll, 0) * 0.8);
+    transform-origin: center center;
     will-change: transform, filter, opacity;
   }
 
   .hero-text {
-    --text-p: clamp(0, calc((var(--hero-scroll, 0) - 0.16) / 0.62), 1);
+    order: 2;
+    width: 100%;
     z-index: 4;
     align-items: center;
-    gap: 16px;
-    padding: 0 6px;
-    opacity: var(--text-p);
-    transform: translateY(calc((1 - var(--text-p)) * 38px)) scale(calc(0.95 + var(--text-p) * 0.05));
-    pointer-events: none;
-    will-change: transform, opacity;
-  }
-
-  .hero[data-hero-stage="text"] .hero-text {
+    padding: 0 4px;
     pointer-events: auto;
   }
 
+  .hero-text-stage {
+    align-items: center;
+    gap: 12px;
+    transform: translateY(calc(var(--hero-scroll, 0) * -175px)) scale(calc(1 + var(--hero-scroll, 0) * 0.03));
+    will-change: transform;
+  }
+
   .hero-title {
-    font-size: clamp(1.85rem, 7.6vw, 2.5rem);
+    font-size: clamp(1.7rem, 7.2vw, 2.35rem);
     line-height: 1.08;
     letter-spacing: -0.03em;
     text-align: center;
-    max-width: 14ch;
+    max-width: 15ch;
+    margin-top: 0;
   }
 
   .hero-description {
-    font-size: 0.92rem;
-    line-height: 1.6;
-    max-width: 34ch;
+    font-size: 0.86rem;
+    line-height: 1.52;
+    max-width: 36ch;
     text-align: center;
     color: #cbd5e1;
   }
@@ -1683,42 +1700,31 @@
     gap: 10px;
     width: 100%;
     max-width: 340px;
-    margin-top: 4px;
+    margin-top: 2px;
   }
 
   .hero-buttons .btn {
     width: 100%;
-    padding: 13px 12px;
-    font-size: 0.84rem;
+    padding: 12px 12px;
+    font-size: 0.82rem;
     border-radius: 14px;
-  }
-
-  .hero-statue-wrapper {
-    position: relative;
-    width: 100%;
-    max-width: 285px;
-    min-height: 320px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
 
   .hero-statue-ring.ring-primary {
     display: block;
-    width: 235px;
-    height: 235px;
+    width: 190px;
+    height: 190px;
   }
 
   .hero-statue-ring.ring-secondary {
     display: block;
-    width: 285px;
-    height: 285px;
+    width: 232px;
+    height: 232px;
   }
 
   .hero-statue-img {
-    width: 82%;
-    max-width: 235px;
+    width: 72%;
+    max-width: 185px;
     mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
     -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
   }
@@ -1726,45 +1732,45 @@
   /* Service chips arranged cleanly around the statue inside mobile viewport */
   .hero-chip {
     display: inline-flex;
-    padding: 5px 10px;
-    font-size: 10.5px;
-    gap: 5px;
+    padding: 4px 9px;
+    font-size: 10px;
+    gap: 4px;
   }
 
   .hero-chip svg {
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
   }
 
   .chip-design { top: 4%; left: 0; }
   .chip-video { top: 4%; right: 0; left: auto; }
-  .chip-web { top: 44%; right: -4px; }
-  .chip-ui { top: 44%; left: -4px; right: auto; }
-  .chip-videography { bottom: 6%; left: 2%; top: auto; }
-  .chip-photography { bottom: 6%; right: 2%; left: auto; top: auto; }
+  .chip-web { top: 44%; right: -6px; }
+  .chip-ui { top: 44%; left: -6px; right: auto; }
+  .chip-videography { bottom: 4%; left: 2%; top: auto; }
+  .chip-photography { bottom: 4%; right: 2%; left: auto; top: auto; }
 
   .hero-mobile-scroll-cue {
     position: fixed;
     left: 50%;
-    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     transform: translateX(-50%);
     z-index: 3;
     display: inline-flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    font-size: 11px;
+    gap: 5px;
+    font-size: 10px;
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: rgba(203, 213, 225, 0.72);
-    opacity: clamp(0, calc(1 - var(--hero-scroll, 0) * 4.5), 1);
+    opacity: clamp(0, calc(1 - var(--hero-scroll, 0) * 5), 1);
     pointer-events: none;
   }
 
   .hero-mobile-scroll-dot {
     width: 4px;
-    height: 12px;
+    height: 10px;
     border-radius: 999px;
     background: linear-gradient(to bottom, #c084fc, #38bdf8);
     animation: float 1.8s ease-in-out infinite;
@@ -1787,17 +1793,21 @@
 
 @media (max-width: 640px) {
   .hero-content {
-    padding: 12px 22px 24px;
+    padding: 8px 22px 20px;
   }
 
   .hero-title {
-    font-size: clamp(1.78rem, 7.4vw, 2.2rem);
+    font-size: clamp(1.65rem, 7vw, 2.05rem);
     line-height: 1.1;
   }
 
   .hero-statue-wrapper {
-    max-width: 265px;
-    min-height: 295px;
+    max-width: 245px;
+    min-height: 215px;
+  }
+
+  .hero-text-stage {
+    transform: translateY(calc(var(--hero-scroll, 0) * -155px)) scale(calc(1 + var(--hero-scroll, 0) * 0.03));
   }
 
   .services-grid {
