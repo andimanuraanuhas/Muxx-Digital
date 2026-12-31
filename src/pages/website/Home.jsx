@@ -217,78 +217,80 @@ export default function Home() {
             transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
           >
             <div className="hero-statue-wrapper">
+              <div className="hero-statue-stage">
+                {/* Multi-layer atmospheric ambient glows */}
+                <div className="hero-statue-glow"></div>
+                <div className="hero-statue-glow-secondary"></div>
+                <div className="hero-statue-glow-tertiary"></div>
 
-              {/* Multi-layer atmospheric ambient glows */}
-              <div className="hero-statue-glow"></div>
-              <div className="hero-statue-glow-secondary"></div>
-              <div className="hero-statue-glow-tertiary"></div>
+                {/* Orbiting celestial rings */}
+                <div className="hero-statue-ring ring-primary"></div>
+                <div className="hero-statue-ring ring-secondary"></div>
 
-              {/* Orbiting celestial rings */}
-              <div className="hero-statue-ring ring-primary"></div>
-              <div className="hero-statue-ring ring-secondary"></div>
-
-              {/* The statue image - prominent, crisp and unblocked */}
-              <img 
-                src={heroStatue} 
-                alt="Creative sculpture reaching forward" 
-                className="hero-statue-img" 
-              />
+                {/* The statue image - prominent, crisp and unblocked */}
+                <img 
+                  src={heroStatue} 
+                  alt="Creative sculpture reaching forward" 
+                  className="hero-statue-img" 
+                />
+              </div>
 
               {/* Floating creative service badges placed along the natural perimeter */}
-              <motion.div
-                className="hero-chip chip-design"
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-              >
-                <Palette size={14} />
-                <span>Graphic Design</span>
-              </motion.div>
+              <div className="hero-chips-group">
+                <motion.div
+                  className="hero-chip chip-design"
+                  animate={{ y: [0, -8, 0] }}
+                  transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  <Palette size={14} />
+                  <span>Graphic Design</span>
+                </motion.div>
 
-              <motion.div
-                className="hero-chip chip-video"
-                animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
-              >
-                <Video size={14} />
-                <span>Video Editing</span>
-              </motion.div>
+                <motion.div
+                  className="hero-chip chip-video"
+                  animate={{ y: [0, -10, 0] }}
+                  transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+                >
+                  <Video size={14} />
+                  <span>Video Editing</span>
+                </motion.div>
 
-              <motion.div
-                className="hero-chip chip-web"
-                animate={{ y: [0, 8, 0] }}
-                transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
-              >
-                <Globe size={14} />
-                <span>Web Development</span>
-              </motion.div>
+                <motion.div
+                  className="hero-chip chip-web"
+                  animate={{ y: [0, 8, 0] }}
+                  transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
+                >
+                  <Globe size={14} />
+                  <span>Web Development</span>
+                </motion.div>
 
-              <motion.div
-                className="hero-chip chip-ui"
-                animate={{ y: [0, 7, 0] }}
-                transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
-              >
-                <Layers size={14} />
-                <span>UI/UX Design</span>
-              </motion.div>
+                <motion.div
+                  className="hero-chip chip-ui"
+                  animate={{ y: [0, 7, 0] }}
+                  transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
+                >
+                  <Layers size={14} />
+                  <span>UI/UX Design</span>
+                </motion.div>
 
-              <motion.div
-                className="hero-chip chip-videography"
-                animate={{ y: [0, 9, 0] }}
-                transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 1.8 }}
-              >
-                <Film size={14} />
-                <span>Videography</span>
-              </motion.div>
+                <motion.div
+                  className="hero-chip chip-videography"
+                  animate={{ y: [0, 9, 0] }}
+                  transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 1.8 }}
+                >
+                  <Film size={14} />
+                  <span>Videography</span>
+                </motion.div>
 
-              <motion.div
-                className="hero-chip chip-photography"
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 4.7, repeat: Infinity, ease: 'easeInOut', delay: 0.9 }}
-              >
-                <Camera size={14} />
-                <span>Photography</span>
-              </motion.div>
-
+                <motion.div
+                  className="hero-chip chip-photography"
+                  animate={{ y: [0, -8, 0] }}
+                  transition={{ duration: 4.7, repeat: Infinity, ease: 'easeInOut', delay: 0.9 }}
+                >
+                  <Camera size={14} />
+                  <span>Photography</span>
+                </motion.div>
+              </div>
             </div>
           </motion.div>
         </div>

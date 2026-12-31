@@ -1602,6 +1602,11 @@
   }
 }
 
+.hero-statue-stage,
+.hero-chips-group {
+  display: contents;
+}
+
 .hero-text-stage {
   display: flex;
   flex-direction: column;
@@ -1615,8 +1620,8 @@
 
 @media (max-width: 768px) {
   .hero {
-    height: 165svh;
-    min-height: 165svh;
+    height: 158svh;
+    min-height: 158svh;
     padding-top: 0;
     align-items: flex-start;
     overflow: clip;
@@ -1626,12 +1631,12 @@
     position: sticky;
     top: var(--navbar-height);
     height: calc(100svh - var(--navbar-height));
-    padding: 10px 24px 24px;
+    padding: 10px 24px 44px;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
+    justify-content: center;
     align-items: center;
-    gap: 10px;
+    gap: 18px;
     text-align: center;
   }
 
@@ -1648,17 +1653,38 @@
   .hero-statue-wrapper {
     position: relative;
     width: 100%;
-    max-width: 260px;
-    min-height: 235px;
+    max-width: 360px;
+    min-height: auto;
     margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    transform: scale(calc(1 - var(--hero-scroll, 0) * 0.16)) translateY(calc(var(--hero-scroll, 0) * -16px));
+    filter: blur(calc(var(--hero-scroll, 0) * 14px));
+    opacity: calc(1 - var(--hero-scroll, 0) * 0.82);
+    transform-origin: center center;
+    will-change: transform, filter, opacity;
+  }
+
+  .hero-statue-stage {
+    position: relative;
+    width: 100%;
+    max-width: 240px;
+    height: 210px;
     display: flex;
     align-items: center;
     justify-content: center;
-    transform: scale(calc(1 - var(--hero-scroll, 0) * 0.18)) translateY(calc(var(--hero-scroll, 0) * -18px));
-    filter: blur(calc(var(--hero-scroll, 0) * 14px));
-    opacity: calc(1 - var(--hero-scroll, 0) * 0.8);
-    transform-origin: center center;
-    will-change: transform, filter, opacity;
+  }
+
+  .hero-chips-group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    max-width: 340px;
   }
 
   .hero-text {
@@ -1672,13 +1698,13 @@
 
   .hero-text-stage {
     align-items: center;
-    gap: 12px;
-    transform: translateY(calc(var(--hero-scroll, 0) * -175px)) scale(calc(1 + var(--hero-scroll, 0) * 0.03));
+    gap: 14px;
+    transform: translateY(calc(var(--hero-scroll, 0) * -195px)) scale(calc(1 + var(--hero-scroll, 0) * 0.04));
     will-change: transform;
   }
 
   .hero-title {
-    font-size: clamp(1.7rem, 7.2vw, 2.35rem);
+    font-size: clamp(1.78rem, 7.2vw, 2.35rem);
     line-height: 1.08;
     letter-spacing: -0.03em;
     text-align: center;
@@ -1687,8 +1713,8 @@
   }
 
   .hero-description {
-    font-size: 0.86rem;
-    line-height: 1.52;
+    font-size: 0.88rem;
+    line-height: 1.56;
     max-width: 36ch;
     text-align: center;
     color: #cbd5e1;
@@ -1700,41 +1726,50 @@
     gap: 10px;
     width: 100%;
     max-width: 340px;
-    margin-top: 2px;
+    margin-top: 4px;
   }
 
   .hero-buttons .btn {
     width: 100%;
-    padding: 12px 12px;
-    font-size: 0.82rem;
+    padding: 13px 12px;
+    font-size: 0.84rem;
     border-radius: 14px;
   }
 
   .hero-statue-ring.ring-primary {
     display: block;
-    width: 190px;
-    height: 190px;
+    width: 185px;
+    height: 185px;
   }
 
   .hero-statue-ring.ring-secondary {
     display: block;
-    width: 232px;
-    height: 232px;
+    width: 222px;
+    height: 222px;
   }
 
   .hero-statue-img {
-    width: 72%;
+    width: 78%;
     max-width: 185px;
-    mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
   }
 
-  /* Service chips arranged cleanly around the statue inside mobile viewport */
+  /* Clean organized non-overlapping service pills below the statue */
   .hero-chip {
+    position: static;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
     display: inline-flex;
-    padding: 4px 9px;
-    font-size: 10px;
-    gap: 4px;
+    align-items: center;
+    padding: 5px 10px;
+    font-size: 10.5px;
+    gap: 5px;
+    border-radius: 999px;
+    transform: none !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
   }
 
   .hero-chip svg {
@@ -1742,17 +1777,10 @@
     height: 11px;
   }
 
-  .chip-design { top: 4%; left: 0; }
-  .chip-video { top: 4%; right: 0; left: auto; }
-  .chip-web { top: 44%; right: -6px; }
-  .chip-ui { top: 44%; left: -6px; right: auto; }
-  .chip-videography { bottom: 4%; left: 2%; top: auto; }
-  .chip-photography { bottom: 4%; right: 2%; left: auto; top: auto; }
-
   .hero-mobile-scroll-cue {
     position: fixed;
     left: 50%;
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
     transform: translateX(-50%);
     z-index: 3;
     display: inline-flex;
@@ -1793,21 +1821,22 @@
 
 @media (max-width: 640px) {
   .hero-content {
-    padding: 8px 22px 20px;
+    padding: 8px 22px 42px;
+    gap: 16px;
   }
 
   .hero-title {
-    font-size: clamp(1.65rem, 7vw, 2.05rem);
+    font-size: clamp(1.68rem, 7vw, 2.08rem);
     line-height: 1.1;
   }
 
-  .hero-statue-wrapper {
-    max-width: 245px;
-    min-height: 215px;
+  .hero-statue-stage {
+    max-width: 220px;
+    height: 190px;
   }
 
   .hero-text-stage {
-    transform: translateY(calc(var(--hero-scroll, 0) * -155px)) scale(calc(1 + var(--hero-scroll, 0) * 0.03));
+    transform: translateY(calc(var(--hero-scroll, 0) * -175px)) scale(calc(1 + var(--hero-scroll, 0) * 0.04));
   }
 
   .services-grid {
