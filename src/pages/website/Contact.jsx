@@ -7,7 +7,7 @@ const WA_NUMBER = '94772964020';
 const WA_DISPLAY = '+94 77 296 4020';
 const WA_LINK   = `https://wa.me/${WA_NUMBER}`;
 const EMAIL     = 'info.muxxdigital@gmail.com';
-const MAPS_LINK = 'https://www.google.com/maps/search/?api=1&query=Padukka%2C+Sri+Lanka';
+const MAPS_LINK = 'https://www.google.com/maps/search/?api=1&query=6.760751277050909,79.9102816033813';
 
 /* WhatsApp SVG icon (inline so no external dep needed) */
 function WAIcon({ size = 20, color = 'currentColor' }) {
@@ -45,7 +45,7 @@ export default function Contact() {
       id: 'location',
       icon: <MapPin size={20} />,
       label: 'Location',
-      value: 'Padukka, Sri Lanka',
+      value: 'Piliyandala, Sri Lanka',
       href: null,
       accent: null,
     },
@@ -229,12 +229,12 @@ export default function Contact() {
                   </div>
                   <div className="map-mini-container">
                     <iframe
-                      src="https://maps.google.com/maps?q=Padukka%2C%20Sri%20Lanka&output=embed"
+                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d416.4617969431799!2d79.9102816033813!3d6.760751277050909!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae2454471d0cd5d%3A0xcdb1a36abd27e203!2sMuxx%20Digital!5e0!3m2!1sen!2slk!4v1798758154808!5m2!1sen!2slk"
                       style={{ border: 0 }}
                       allowFullScreen=""
                       loading="lazy"
                       referrerPolicy="strict-origin-when-cross-origin"
-                      title="MUXX Digital Location in Padukka, Sri Lanka"
+                      title="MUXX Digital Location in Piliyandala, Sri Lanka"
                       className="map-mini-iframe"
                     />
                   </div>

@@ -95,10 +95,15 @@ export default function Footer() {
             </a>
 
             {/* Location */}
-            <span className="footer-link footer-contact-link">
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=6.760751277050909,79.9102816033813"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-link footer-contact-link"
+            >
               <MapPin size={14} />
-              Padukka, Sri Lanka
-            </span>
+              Piliyandala, Sri Lanka
+            </a>
           </div>
         </div>
 

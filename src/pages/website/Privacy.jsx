@@ -102,7 +102,7 @@ export default function Privacy() {
             <li><strong>Business:</strong> MUXX Digital</li>
             <li><strong>WhatsApp:</strong> <a href="https://wa.me/94772964020">+94 77 296 4020</a></li>
             <li><strong>Website:</strong> <a href="https://muxx-digital.vercel.app">muxx-digital.vercel.app</a></li>
-            <li><strong>Location:</strong> Padukka, Sri Lanka</li>
+            <li><strong>Location:</strong> Piliyandala, Sri Lanka</li>
           </ul>
         </section>
       </div>

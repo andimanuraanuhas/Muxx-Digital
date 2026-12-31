@@ -11,7 +11,7 @@ Our services:
 3. Web Development: Responsive business websites, multi-page platforms, full-stack applications, custom dashboards, REST APIs, and cloud deployment.
 4. UI/UX Design: Web and mobile interfaces, wireframes, prototypes, design systems, and dark/light UI experiences.
 5. Videography: On-location filming, multi-camera podcast shooting, live event and concert coverage, and commercial shoots.
-Location: Padukka, Sri Lanka.
+Location: Piliyandala, Sri Lanka.
 Official email: info.muxxdigital@gmail.com.
 Phone/WhatsApp: +94 77 296 4020.
 
