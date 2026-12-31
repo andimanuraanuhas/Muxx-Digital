@@ -1605,64 +1605,109 @@
 @media (max-width: 768px) {
   .hero {
     min-height: auto;
-    padding-top: calc(var(--navbar-height) + 8px);
+    padding-top: calc(var(--navbar-height) + 10px);
   }
 
   .hero-content {
-    padding-top: 20px;
-    padding-bottom: 32px;
-    gap: 20px;
+    padding-top: 18px;
+    padding-bottom: 18px;
+    gap: 24px;
+    text-align: left;
+  }
+
+  .hero-text {
+    align-items: flex-start;
+    gap: 14px;
   }
 
   .hero-title {
-    font-size: clamp(1.95rem, 8.2vw, 2.75rem);
-    line-height: 1.08;
-    letter-spacing: -0.03em;
+    font-size: clamp(2rem, 8.6vw, 2.75rem);
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    text-align: left;
   }
 
   .hero-description {
-    font-size: 0.95rem;
+    font-size: 0.94rem;
+    line-height: 1.55;
     max-width: 100%;
+    text-align: left;
+  }
+
+  .hero-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .hero-buttons .btn {
+    width: 100%;
+    padding: 13px 14px;
+    font-size: 0.88rem;
+    border-radius: 14px;
+  }
+
+  .hero-trust {
+    justify-content: flex-start;
+  }
+
+  .hero-visual {
+    order: 1;
+    width: 100%;
+    display: flex;
+    justify-content: center;
   }
 
   .hero-statue-wrapper {
-    max-width: 240px;
+    max-width: 265px;
     margin: 0 auto;
+    position: relative;
   }
 
   .hero-statue-img {
     width: 100%;
+    mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+  }
+
+  .brand-marquee-section {
+    padding: 1.35rem 0 1.65rem;
+  }
+
+  .brand-marquee-logo {
+    max-height: 28px;
+  }
+
+  .value-pillar-card {
+    min-height: auto;
+    padding: 20px;
+    border-radius: 18px;
   }
 }
 
 @media (max-width: 640px) {
   .hero-title {
-    font-size: clamp(1.75rem, 7.8vw, 2.25rem);
-    line-height: 1.1;
+    font-size: clamp(1.9rem, 8.4vw, 2.35rem);
+    line-height: 1.08;
   }
 
   .hero-statue-wrapper {
-    max-width: 200px;
-  }
-
-  .hero-buttons {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-  }
-
-  .hero-buttons .btn {
-    width: 100%;
+    max-width: 235px;
   }
 
   .services-grid {
     grid-template-columns: 1fr;
     grid-auto-rows: auto;
+    gap: 14px;
   }
 
   .services-grid > .service-card {
     grid-column: auto;
-    min-height: 260px;
+    min-height: auto;
+    padding: 20px;
+    border-radius: 18px;
   }
 
   .services-grid > .service-card:last-child {
@@ -1673,5 +1718,11 @@
   .hero-text {
     padding: 0;
     border-radius: 0;
+  }
+}
+
+@media (max-width: 375px) {
+  .hero-buttons {
+    grid-template-columns: 1fr;
   }
 }
