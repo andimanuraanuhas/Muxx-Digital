@@ -75,9 +75,19 @@ function WebsiteLayout({ children }) {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion) return;
 
-    const targets = Array.from(main.querySelectorAll('section:not(.hero):not(.page-hero)'));
+    const targets = Array.from(
+      main.querySelectorAll('section:not(.hero):not(.page-hero):not(.journey-scroll-section)')
+    );
     const footer = main.parentElement?.querySelector('footer');
     if (footer) targets.push(footer);
+
+    const cards = Array.from(
+      main.querySelectorAll('.service-card, .service-full-card, .value-pillar-card, .portfolio-card, .pricing-card, .process-step-card')
+    );
+    cards.forEach((card, idx) => {
+      card.classList.add('reveal-3d-card');
+      card.style.setProperty('--reveal-delay', `${(idx % 6) * 65}ms`);
+    });
 
     const observer = new IntersectionObserver((entries, currentObserver) => {
       entries.forEach((entry) => {
@@ -87,16 +97,56 @@ function WebsiteLayout({ children }) {
         }
       });
     }, {
-      threshold: 0.12,
-      rootMargin: '0px 0px -6% 0px',
+      threshold: 0.1,
+      rootMargin: '0px 0px -5% 0px',
     });
 
     targets.forEach((target) => {
       target.classList.add('scroll-reveal');
       observer.observe(target);
     });
+    cards.forEach((card) => observer.observe(card));
 
-    return () => observer.disconnect();
+    // Subtle 3D mouse-tilt on desktop cards
+    const canHover = window.matchMedia('(hover: hover)').matches;
+    let rafId = 0;
+    const onPointerMove = (e) => {
+      if (!canHover) return;
+      const card = e.target.closest('.service-card, .service-full-card, .value-pillar-card, .portfolio-card, .pricing-card');
+      if (!card) return;
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.setProperty('--tilt-ry', `${(x * 7).toFixed(2)}deg`);
+        card.style.setProperty('--tilt-rx', `${(-y * 7).toFixed(2)}deg`);
+        card.classList.add('is-tilting');
+      });
+    };
+
+    const onPointerOut = (e) => {
+      const card = e.target.closest('.service-card, .service-full-card, .value-pillar-card, .portfolio-card, .pricing-card');
+      if (!card) return;
+      if (card.contains(e.relatedTarget)) return;
+      card.style.setProperty('--tilt-rx', '0deg');
+      card.style.setProperty('--tilt-ry', '0deg');
+      card.classList.remove('is-tilting');
+    };
+
+    if (canHover) {
+      main.addEventListener('pointermove', onPointerMove, { passive: true });
+      main.addEventListener('pointerout', onPointerOut, { passive: true });
+    }
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+      if (canHover) {
+        main.removeEventListener('pointermove', onPointerMove);
+        main.removeEventListener('pointerout', onPointerOut);
+      }
+    };
   }, [pathname]);
 
   return (
