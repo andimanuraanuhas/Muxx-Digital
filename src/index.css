@@ -138,6 +138,7 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
 .scroll-reveal {
@@ -184,7 +185,7 @@ body {
   color: var(--text-primary);
   line-height: 1.6;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 #root {
@@ -335,7 +336,11 @@ ul, ol {
 
 @media (max-width: 768px) {
   .section {
-    padding: var(--space-3xl) 0;
+    padding: var(--space-2xl) 0;
+  }
+
+  .section-header {
+    margin-bottom: var(--space-2xl);
   }
 
   .section-title {
@@ -344,6 +349,10 @@ ul, ol {
 
   .section-description {
     font-size: var(--text-base);
+  }
+
+  .btn {
+    max-width: 100%;
   }
 }
 
@@ -598,9 +607,12 @@ ul, ol {
   .page-hero-title {
     font-size: var(--text-3xl);
   }
+  .page-hero-description {
+    font-size: var(--text-base);
+  }
   .page-hero {
-    padding-top: calc(var(--navbar-height) + var(--space-3xl));
-    padding-bottom: var(--space-2xl);
+    padding-top: calc(var(--navbar-height) + var(--space-2xl));
+    padding-bottom: var(--space-xl);
   }
 }
 

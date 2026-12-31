@@ -32,10 +32,17 @@ function PortfolioPreview({ item, activeSlide = 0, isCard = false }) {
         <img
           src={gallery[0]}
           alt={item.title}
+          loading="lazy"
+          decoding="async"
           className="portfolio-thumbnail-image"
         />
+        {!isVertical && (
+          <span className="portfolio-cinema-badge">
+            <Film size={11} /> 16:9 Video
+          </span>
+        )}
         <span className="portfolio-play-pill" aria-hidden="true">
-          <Play size={16} fill="currentColor" />
+          <Play size={isVertical ? 18 : 16} fill="currentColor" />
         </span>
       </div>
     );
@@ -197,11 +204,14 @@ export default function Portfolio() {
             <AnimatePresence mode="popLayout">
               {filteredItems.map((item) => {
                 const gallery = getProjectGallery(item);
-                const hasVideo = Boolean(parseVideoSource(item.mediaUrl || item.videoUrl).embedUrl);
+                const videoInfo = parseVideoSource(item.mediaUrl || item.videoUrl);
+                const hasVideo = Boolean(videoInfo.embedUrl);
+                const ratioMode = item.videoAspect || (videoInfo.isVertical ? '9:16' : '16:9');
+                const isLandscapeVideo = hasVideo && ratioMode !== '9:16';
                 return (
                 <motion.div
                   key={item.id}
-                  className="portfolio-card glass-card"
+                  className={`portfolio-card glass-card ${hasVideo ? 'is-video-card' : ''} ${isLandscapeVideo ? 'is-landscape-video' : ''}`}
                   layout
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}

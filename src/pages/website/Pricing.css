@@ -433,7 +433,7 @@
 
 .individual-services-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 1.5rem;
   margin-bottom: 3.5rem;
 }
@@ -592,13 +592,34 @@
     margin-left: auto;
     margin-right: auto;
   }
+  .pricing-card-highlight,
+  .pricing-card-highlight:hover {
+    transform: none;
+  }
   .pricing-guarantee-strip {
     grid-template-columns: 1fr;
     gap: 1.25rem;
+    padding: 1.35rem;
   }
   .pricing-custom-cta {
     flex-direction: column;
     text-align: center;
+  }
+  .tab-section-header {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .pricing-hero {
+    padding: 2rem 0 1rem;
+  }
+  .pricing-hero-title {
+    font-size: 2rem;
+  }
+  .pricing-hero-desc {
+    font-size: 0.95rem;
   }
 }
 
@@ -862,6 +883,13 @@
 
 /* Responsive extras */
 @media (max-width: 640px) {
+  .pricing-card {
+    padding: 2.25rem 1.35rem 1.65rem;
+  }
+  .individual-services-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
   .services-controls-bar {
     align-items: stretch;
   }
