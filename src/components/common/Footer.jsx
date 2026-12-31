@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, ArrowUp } from 'lucide-react';
+import { Mail, MapPin, ArrowUp } from 'lucide-react';
 import './Footer.css';
 
 const EMAIL = 'info.muxxdigital@gmail.com';
@@ -92,12 +92,6 @@ export default function Footer() {
             >
               <Mail size={14} />
               {EMAIL}
-            </a>
-
-            {/* Phone */}
-            <a href="tel:+94772964020" className="footer-link footer-contact-link">
-              <Phone size={14} />
-              +94 77 296 4020
             </a>
 
             {/* Location */}
