@@ -13,10 +13,12 @@ import {
 } from '../../services/projectsService';
 import { askGemini } from '../../ai';
 import { getProjectGallery, parseVideoSource } from '../../utils/portfolioMedia';
+import { supabase } from '../../supabase';
 import { useModal } from '../../context/ModalContext';
 import './PortfolioManager.css';
 
 const MAX_PORTFOLIO_IMAGES = 10;
+const MAX_VIDEO_MB = 100;
 
 const CATEGORY_MATERIAL_CONFIG = {
   'Graphic Design': {
@@ -147,6 +149,7 @@ export default function PortfolioManager() {
   const [description, setDescription] = useState('');
   const [published, setPublished] = useState(false);
   const [generatingAi, setGeneratingAi] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
 
   const loadWorks = async () => {
     setLoading(true);
@@ -225,26 +228,65 @@ export default function PortfolioManager() {
     setImageUrlInput('');
   };
 
-  const handleVideoUpload = (e) => {
+  const handleVideoUpload = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
 
-    const maxBytes = 15 * 1024 * 1024;
+    const maxBytes = MAX_VIDEO_MB * 1024 * 1024;
     if (file.size > maxBytes) {
-      toast('Video is over 15 MB. Please upload it to Google Drive or YouTube and paste the link here.', 'error');
+      toast(`Video is over ${MAX_VIDEO_MB} MB. Please compress it or paste a Google Drive / YouTube link.`, 'error');
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setMediaUrl(reader.result);
-        toast(`Video "${file.name}" loaded!`, 'success');
+    if (supabase) {
+      setUploadingVideo(true);
+      try {
+        const ext = (file.name.split('.').pop() || 'mp4').replace(/[^a-z0-9]/gi, '');
+        const filePath = `videos/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error: uploadError } = await supabase.storage
+          .from('portfolio-media')
+          .upload(filePath, file, {
+            contentType: file.type || 'video/mp4',
+            upsert: false,
+          });
+
+        if (uploadError) {
+          throw uploadError;
+        }
+
+        const { data: urlData } = supabase.storage
+          .from('portfolio-media')
+          .getPublicUrl(filePath);
+
+        if (urlData?.publicUrl) {
+          setMediaUrl(urlData.publicUrl);
+          toast(`Video "${file.name}" uploaded!`, 'success');
+          return;
+        }
+      } catch (err) {
+        if (file.size <= 10 * 1024 * 1024) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === 'string') {
+              setMediaUrl(reader.result);
+              toast(`Video "${file.name}" loaded!`, 'success');
+            }
+          };
+          reader.readAsDataURL(file);
+          return;
+        }
+        toast(
+          err?.message?.includes('Bucket') || err?.statusCode === '404'
+            ? 'Run the portfolio-media storage SQL migration in Supabase Dashboard first, or paste a Google Drive / YouTube link.'
+            : (err?.message || 'Video upload failed. You can paste a Google Drive / YouTube link instead.'),
+          'error',
+        );
+        return;
+      } finally {
+        setUploadingVideo(false);
       }
-    };
-    reader.onerror = () => toast('Could not read video file.', 'error');
-    reader.readAsDataURL(file);
+    }
   };
 
   const handleGenerateAiDescription = async () => {
@@ -530,8 +572,9 @@ export default function PortfolioManager() {
                       </div>
                       <div className="pm-upload-row">
                         <label className="btn btn-outline btn-sm pm-upload-btn">
-                          <Upload size={15} /> Upload Video
-                          <input type="file" accept="video/*" hidden onChange={handleVideoUpload} />
+                          {uploadingVideo ? <Loader2 size={15} className="pm-spin" /> : <Upload size={15} />}
+                          <span>{uploadingVideo ? 'Uploading…' : 'Upload Video (100MB)'}</span>
+                          <input type="file" accept="video/*" hidden disabled={uploadingVideo} onChange={handleVideoUpload} />
                         </label>
                         <input
                           type="text"
