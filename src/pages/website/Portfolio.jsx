@@ -18,6 +18,20 @@ const categories = [
   { id: 'photography', label: 'Photography', icon: <Camera size={14} /> },
 ];
 
+function toSafeExternalUrl(rawUrl) {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 function getOriginalLinkLabel(url, category) {
   const lower = String(url || '').toLowerCase();
   if (lower.includes('facebook.com') || lower.includes('fb.watch') || lower.includes('fb.com')) {
@@ -352,16 +366,20 @@ export default function Portfolio() {
                   ))}
                 </div>
               )}
-              {(selectedItem.liveUrl || selectedItem.projectUrl) && (
+              {(() => {
+                const safeLink = toSafeExternalUrl(selectedItem.liveUrl || selectedItem.projectUrl);
+                if (!safeLink) return null;
+                return (
                 <a
-                  href={selectedItem.liveUrl || selectedItem.projectUrl}
+                  href={safeLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-primary btn-sm portfolio-detail-link"
                 >
-                  <ExternalLink size={15} /> {getOriginalLinkLabel(selectedItem.liveUrl || selectedItem.projectUrl, selectedItem.category)}
+                  <ExternalLink size={15} /> {getOriginalLinkLabel(safeLink, selectedItem.category)}
                 </a>
-              )}
+                );
+              })()}
             </div>
           </div>
         </div>

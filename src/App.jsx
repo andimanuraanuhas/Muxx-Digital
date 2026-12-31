@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ModalProvider } from './context/ModalContext';
@@ -260,18 +260,55 @@ function AppRoutes() {
   );
 }
 
+class AppErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <main className="app-loading-screen" role="alert">
+          <div className="loading-brand">
+            <img src="/muxx-icon.png" alt="" />
+          </div>
+          <p className="loading-brand-name">MUXX DIGITAL</p>
+          <p className="loading-brand-caption" style={{ marginBottom: 18 }}>
+            Something went wrong while loading this view.
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => window.location.reload()}
+          >
+            Reload Page
+          </button>
+        </main>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function App() {
   return (
-    <AuthProvider>
-      <ModalProvider>
-        <Router>
-          <CartProvider>
-            <ScrollToTop />
-            <AppRoutes />
-          </CartProvider>
-        </Router>
-      </ModalProvider>
-    </AuthProvider>
+    <AppErrorBoundary>
+      <AuthProvider>
+        <ModalProvider>
+          <Router>
+            <CartProvider>
+              <ScrollToTop />
+              <AppRoutes />
+            </CartProvider>
+          </Router>
+        </ModalProvider>
+      </AuthProvider>
+    </AppErrorBoundary>
   );
 }
 
