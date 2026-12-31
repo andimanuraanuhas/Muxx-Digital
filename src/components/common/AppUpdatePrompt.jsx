@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { Download, RefreshCw, Sparkles, X } from 'lucide-react';
 import './AppUpdatePrompt.css';
 
@@ -18,7 +19,10 @@ export default function AppUpdatePrompt() {
   });
   const [updating, setUpdating] = useState(false);
 
+  const isNativeApp = Capacitor.isNativePlatform();
+
   useEffect(() => {
+    if (!isNativeApp) return undefined;
     let cancelled = false;
 
     const checkForUpdate = async () => {
@@ -54,9 +58,9 @@ export default function AppUpdatePrompt() {
       clearInterval(interval);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [dismissedBuild]);
+  }, [dismissedBuild, isNativeApp]);
 
-  if (!updateInfo) return null;
+  if (!isNativeApp || !updateInfo) return null;
 
   const handleDismiss = () => {
     const buildNum = Number(updateInfo.build || 0);
