@@ -276,7 +276,7 @@ ul, ol {
 
 @media (max-width: 640px) {
   .container {
-    padding: 0 var(--space-md);
+    padding: 0 22px;
   }
 }
 

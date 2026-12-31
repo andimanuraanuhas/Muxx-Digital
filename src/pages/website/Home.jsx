@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -98,6 +98,45 @@ const heroParticles = Array.from({ length: 20 }, () => ({
 
 export default function Home() {
   const [brands, setBrands] = useState([]);
+  const [heroStage, setHeroStage] = useState('visual');
+  const heroRef = useRef(null);
+
+  useEffect(() => {
+    const heroEl = heroRef.current;
+    if (!heroEl) return undefined;
+
+    const mq = window.matchMedia('(max-width: 768px)');
+    let rafId = 0;
+
+    const updateScroll = () => {
+      rafId = 0;
+      if (!mq.matches) {
+        heroEl.style.removeProperty('--hero-scroll');
+        setHeroStage('visual');
+        return;
+      }
+      const rect = heroEl.getBoundingClientRect();
+      const maxScroll = Math.max(1, heroEl.offsetHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, -rect.top / maxScroll));
+      heroEl.style.setProperty('--hero-scroll', progress.toFixed(4));
+      setHeroStage(progress >= 0.32 ? 'text' : 'visual');
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateScroll);
+      }
+    };
+
+    updateScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -123,7 +162,7 @@ export default function Home() {
   return (
     <div className="home-page">
       {/* ======== HERO SECTION ======== */}
-      <section className="hero" id="hero-section">
+      <section className="hero" id="hero-section" ref={heroRef} data-hero-stage={heroStage}>
         {/* Background Elements */}
         <div className="hero-bg">
           <div className="hero-gradient"></div>
@@ -253,6 +292,10 @@ export default function Home() {
         </div>
 
         {/* Scroll Indicator */}
+        <div className="hero-mobile-scroll-cue" aria-hidden="true">
+          <span>Scroll to explore</span>
+          <span className="hero-mobile-scroll-dot"></span>
+        </div>
         <div className="scroll-indicator">
           <div className="scroll-line"></div>
         </div>

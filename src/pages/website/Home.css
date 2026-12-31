@@ -1602,36 +1602,79 @@
   }
 }
 
+.hero-mobile-scroll-cue {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .hero {
-    min-height: auto;
-    padding-top: calc(var(--navbar-height) + 10px);
+    height: 168svh;
+    min-height: 168svh;
+    padding-top: 0;
+    align-items: flex-start;
+    overflow: clip;
   }
 
   .hero-content {
-    padding-top: 18px;
-    padding-bottom: 18px;
-    gap: 24px;
-    text-align: left;
+    position: sticky;
+    top: var(--navbar-height);
+    height: calc(100svh - var(--navbar-height));
+    padding: 16px 24px 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    gap: 0;
+    text-align: center;
+  }
+
+  .hero-visual,
+  .hero-text {
+    grid-area: 1 / 1;
+    width: 100%;
+  }
+
+  .hero-visual {
+    order: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform: scale(calc(1 - var(--hero-scroll, 0) * 0.16)) translateY(calc(var(--hero-scroll, 0) * -22px));
+    filter: blur(calc(var(--hero-scroll, 0) * 11px));
+    opacity: calc(1 - var(--hero-scroll, 0) * 0.78);
+    will-change: transform, filter, opacity;
   }
 
   .hero-text {
-    align-items: flex-start;
-    gap: 14px;
+    --text-p: clamp(0, calc((var(--hero-scroll, 0) - 0.16) / 0.62), 1);
+    z-index: 4;
+    align-items: center;
+    gap: 16px;
+    padding: 0 6px;
+    opacity: var(--text-p);
+    transform: translateY(calc((1 - var(--text-p)) * 38px)) scale(calc(0.95 + var(--text-p) * 0.05));
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .hero[data-hero-stage="text"] .hero-text {
+    pointer-events: auto;
   }
 
   .hero-title {
-    font-size: clamp(2rem, 8.6vw, 2.75rem);
-    line-height: 1.06;
-    letter-spacing: -0.035em;
-    text-align: left;
+    font-size: clamp(1.85rem, 7.6vw, 2.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-align: center;
+    max-width: 14ch;
   }
 
   .hero-description {
-    font-size: 0.94rem;
-    line-height: 1.55;
-    max-width: 100%;
-    text-align: left;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    max-width: 34ch;
+    text-align: center;
+    color: #cbd5e1;
   }
 
   .hero-buttons {
@@ -1639,37 +1682,92 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     width: 100%;
-    justify-content: stretch;
+    max-width: 340px;
+    margin-top: 4px;
   }
 
   .hero-buttons .btn {
     width: 100%;
-    padding: 13px 14px;
-    font-size: 0.88rem;
+    padding: 13px 12px;
+    font-size: 0.84rem;
     border-radius: 14px;
   }
 
-  .hero-trust {
-    justify-content: flex-start;
-  }
-
-  .hero-visual {
-    order: 1;
+  .hero-statue-wrapper {
+    position: relative;
     width: 100%;
+    max-width: 285px;
+    min-height: 320px;
+    margin: 0 auto;
     display: flex;
+    align-items: center;
     justify-content: center;
   }
 
-  .hero-statue-wrapper {
-    max-width: 265px;
-    margin: 0 auto;
-    position: relative;
+  .hero-statue-ring.ring-primary {
+    display: block;
+    width: 235px;
+    height: 235px;
+  }
+
+  .hero-statue-ring.ring-secondary {
+    display: block;
+    width: 285px;
+    height: 285px;
   }
 
   .hero-statue-img {
-    width: 100%;
+    width: 82%;
+    max-width: 235px;
     mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
     -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+  }
+
+  /* Service chips arranged cleanly around the statue inside mobile viewport */
+  .hero-chip {
+    display: inline-flex;
+    padding: 5px 10px;
+    font-size: 10.5px;
+    gap: 5px;
+  }
+
+  .hero-chip svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .chip-design { top: 4%; left: 0; }
+  .chip-video { top: 4%; right: 0; left: auto; }
+  .chip-web { top: 44%; right: -4px; }
+  .chip-ui { top: 44%; left: -4px; right: auto; }
+  .chip-videography { bottom: 6%; left: 2%; top: auto; }
+  .chip-photography { bottom: 6%; right: 2%; left: auto; top: auto; }
+
+  .hero-mobile-scroll-cue {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 3;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(203, 213, 225, 0.72);
+    opacity: clamp(0, calc(1 - var(--hero-scroll, 0) * 4.5), 1);
+    pointer-events: none;
+  }
+
+  .hero-mobile-scroll-dot {
+    width: 4px;
+    height: 12px;
+    border-radius: 999px;
+    background: linear-gradient(to bottom, #c084fc, #38bdf8);
+    animation: float 1.8s ease-in-out infinite;
   }
 
   .brand-marquee-section {
@@ -1688,13 +1786,18 @@
 }
 
 @media (max-width: 640px) {
+  .hero-content {
+    padding: 12px 22px 24px;
+  }
+
   .hero-title {
-    font-size: clamp(1.9rem, 8.4vw, 2.35rem);
-    line-height: 1.08;
+    font-size: clamp(1.78rem, 7.4vw, 2.2rem);
+    line-height: 1.1;
   }
 
   .hero-statue-wrapper {
-    max-width: 235px;
+    max-width: 265px;
+    min-height: 295px;
   }
 
   .services-grid {
@@ -1716,7 +1819,7 @@
   }
 
   .hero-text {
-    padding: 0;
+    padding: 0 4px;
     border-radius: 0;
   }
 }
