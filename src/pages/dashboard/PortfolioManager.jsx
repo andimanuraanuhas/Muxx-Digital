@@ -145,7 +145,7 @@ export default function PortfolioManager() {
   const [liveUrl, setLiveUrl] = useState('');
   const [tagsText, setTagsText] = useState('');
   const [description, setDescription] = useState('');
-  const [published, setPublished] = useState(true);
+  const [published, setPublished] = useState(false);
   const [generatingAi, setGeneratingAi] = useState(false);
 
   const loadWorks = async () => {
@@ -174,7 +174,7 @@ export default function PortfolioManager() {
     setLiveUrl('');
     setTagsText('');
     setDescription('');
-    setPublished(true);
+    setPublished(false);
   };
 
   const openEdit = (item) => {
@@ -223,6 +223,28 @@ export default function PortfolioManager() {
     }
     setGalleryImages((prev) => [...prev, url]);
     setImageUrlInput('');
+  };
+
+  const handleVideoUpload = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const maxBytes = 15 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      toast('Video is over 15 MB. Please upload it to Google Drive or YouTube and paste the link here.', 'error');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setMediaUrl(reader.result);
+        toast(`Video "${file.name}" loaded!`, 'success');
+      }
+    };
+    reader.onerror = () => toast('Could not read video file.', 'error');
+    reader.readAsDataURL(file);
   };
 
   const handleGenerateAiDescription = async () => {
@@ -506,12 +528,23 @@ export default function PortfolioManager() {
                           <span className="pm-detected-badge">Detected: {detectedVideo.label}</span>
                         )}
                       </div>
-                      <input
-                        type="url"
-                        placeholder="Paste Google Drive, YouTube, Shorts, Reel, or MP4 link"
-                        value={mediaUrl}
-                        onChange={(e) => setMediaUrl(e.target.value)}
-                      />
+                      <div className="pm-upload-row">
+                        <label className="btn btn-outline btn-sm pm-upload-btn">
+                          <Upload size={15} /> Upload Video
+                          <input type="file" accept="video/*" hidden onChange={handleVideoUpload} />
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Or paste Google Drive, YouTube, Shorts, Reel, or MP4 link"
+                          value={mediaUrl.startsWith('data:video/') ? 'Uploaded Video File (ready)' : mediaUrl}
+                          onChange={(e) => setMediaUrl(e.target.value)}
+                        />
+                        {mediaUrl && (
+                          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setMediaUrl('')}>
+                            Clear
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     <div className="pm-field">
@@ -626,7 +659,13 @@ export default function PortfolioManager() {
                     Cancel
                   </button>
                   <button type="submit" className="btn btn-primary" disabled={saving}>
-                    {saving ? 'Saving…' : editingWork ? 'Save Changes' : 'Publish Work'}
+                    {saving
+                      ? 'Saving…'
+                      : editingWork
+                        ? 'Save Changes'
+                        : published
+                          ? 'Publish Work'
+                          : 'Save as Draft'}
                   </button>
                 </div>
               </form>

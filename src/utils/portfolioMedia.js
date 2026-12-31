@@ -4,6 +4,10 @@ export function parseVideoSource(url) {
   const raw = String(url).trim();
   if (!raw) return { type: null, embedUrl: null, isDirect: false, label: '', isVertical: false };
 
+  if (/^data:video\//i.test(raw)) {
+    return { type: 'direct', embedUrl: raw, isDirect: true, label: 'Uploaded Video', isVertical: false };
+  }
+
   if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(raw)) {
     return { type: 'direct', embedUrl: raw, isDirect: true, label: 'Direct Video', isVertical: false };
   }
