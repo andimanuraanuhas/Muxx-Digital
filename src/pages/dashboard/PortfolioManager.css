@@ -313,7 +313,7 @@
 }
 
 .pm-web-card-thumb {
-  height: 220px;
+  min-height: 180px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -321,28 +321,35 @@
   background-color: #0b0b14;
 }
 
-.pm-web-card-thumb img,
+.pm-web-card-thumb img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
 .pm-web-card-thumb video,
 .pm-web-card-thumb iframe {
   width: 100%;
   height: 100%;
   border: 0;
-  object-fit: contain;
   display: block;
 }
 
 .pm-preview-video-box {
   width: 100%;
-  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   background: #09090f;
 }
 
+.pm-preview-video-box.is-landscape {
+  aspect-ratio: 16 / 9;
+}
+
 .pm-preview-video-box.is-vertical {
   aspect-ratio: 9 / 16;
-  height: 100%;
+  max-height: 420px;
   width: auto;
   margin: 0 auto;
 }

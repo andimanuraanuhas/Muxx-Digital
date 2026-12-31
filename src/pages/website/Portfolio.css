@@ -38,18 +38,20 @@
   box-shadow: var(--shadow-glow);
 }
 
-/* Grid */
+/* Grid (Masonry so every image & video keeps its exact aspect ratio) */
 .portfolio-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-lg);
+  column-count: 3;
+  column-gap: var(--space-lg);
 }
 
 /* Card */
 .portfolio-card {
+  break-inside: avoid;
+  margin-bottom: var(--space-lg);
   overflow: hidden;
   cursor: pointer;
   padding: 0;
+  display: block;
 }
 
 .portfolio-card:hover .portfolio-overlay {
@@ -63,7 +65,8 @@
 /* Thumbnail */
 .portfolio-thumbnail {
   position: relative;
-  height: 250px;
+  width: 100%;
+  min-height: 190px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -72,28 +75,25 @@
 }
 
 .portfolio-thumbnail-icon {
+  padding: 56px 0;
   opacity: 0.6;
   transition: transform var(--transition-base);
 }
 
-.portfolio-thumbnail-image,
-.portfolio-thumbnail-video,
-.portfolio-thumbnail-iframe {
+.portfolio-thumbnail-image {
   width: 100%;
-  height: 100%;
-  border: 0;
-  object-fit: contain;
+  height: auto;
   display: block;
 }
 
 .portfolio-thumbnail-image.is-logo {
+  padding: 24px;
+  max-height: 280px;
   object-fit: contain;
-  padding: 20px;
 }
 
 .portfolio-video-frame {
   width: 100%;
-  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -102,14 +102,20 @@
 
 .portfolio-video-frame.is-vertical {
   aspect-ratio: 9 / 16;
-  max-height: 100%;
-  width: auto;
-  margin: 0 auto;
+  width: 100%;
 }
 
 .portfolio-video-frame.is-landscape {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+
+.portfolio-thumbnail-video,
+.portfolio-thumbnail-iframe {
   width: 100%;
   height: 100%;
+  border: 0;
+  display: block;
 }
 
 .portfolio-multi-badge {
@@ -179,7 +185,7 @@
 .portfolio-detail-media {
   position: relative;
   width: 100%;
-  height: min(62vh, 520px);
+  max-height: 75vh;
   background: #090910;
   display: flex;
   align-items: center;
@@ -188,13 +194,23 @@
 }
 
 .portfolio-detail-media .portfolio-thumbnail-image {
+  width: auto;
+  max-width: 100%;
+  max-height: 72vh;
+  height: auto;
   object-fit: contain;
 }
 
 .portfolio-detail-media .portfolio-video-frame.is-vertical {
-  height: 100%;
+  height: min(72vh, 560px);
   width: auto;
   aspect-ratio: 9 / 16;
+}
+
+.portfolio-detail-media .portfolio-video-frame.is-landscape {
+  width: 100%;
+  max-height: 72vh;
+  aspect-ratio: 16 / 9;
 }
 
 .portfolio-slide-nav {
@@ -350,13 +366,13 @@
 /* Responsive */
 @media (max-width: 1024px) {
   .portfolio-grid {
-    grid-template-columns: repeat(2, 1fr);
+    column-count: 2;
   }
 }
 
 @media (max-width: 640px) {
   .portfolio-grid {
-    grid-template-columns: 1fr;
+    column-count: 1;
   }
   
   .portfolio-filters {
