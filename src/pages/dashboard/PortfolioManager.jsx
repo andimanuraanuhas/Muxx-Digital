@@ -13,12 +13,14 @@ import {
 } from '../../services/projectsService';
 import { askGemini } from '../../ai';
 import { getProjectGallery, parseVideoSource } from '../../utils/portfolioMedia';
+import { fetchDriveFolderPhotos } from '../../services/albumsService';
 import { supabase } from '../../supabase';
 import { useModal } from '../../context/ModalContext';
 import './PortfolioManager.css';
 
 const MAX_PORTFOLIO_IMAGES = 10;
 const MAX_VIDEO_MB = 100;
+const LINKED_DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/1DYVAAn_13VHio3wxh0QHSwDYhYEfoyy8';
 
 const CATEGORY_MATERIAL_CONFIG = {
   'Graphic Design': {
@@ -150,6 +152,9 @@ export default function PortfolioManager() {
   const [published, setPublished] = useState(false);
   const [generatingAi, setGeneratingAi] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [driveFiles, setDriveFiles] = useState([]);
+  const [loadingDriveFolder, setLoadingDriveFolder] = useState(false);
+  const [showDrivePicker, setShowDrivePicker] = useState(false);
 
   const loadWorks = async () => {
     setLoading(true);
@@ -178,6 +183,7 @@ export default function PortfolioManager() {
     setTagsText('');
     setDescription('');
     setPublished(false);
+    setShowDrivePicker(false);
   };
 
   const openEdit = (item) => {
@@ -226,6 +232,22 @@ export default function PortfolioManager() {
     }
     setGalleryImages((prev) => [...prev, url]);
     setImageUrlInput('');
+  };
+
+  const handleLoadLinkedDriveFolder = async () => {
+    setShowDrivePicker(true);
+    setLoadingDriveFolder(true);
+    try {
+      const files = await fetchDriveFolderPhotos(LINKED_DRIVE_FOLDER_URL);
+      setDriveFiles(files);
+      if (files.length === 0) {
+        toast('No files found in the linked Drive folder. Make sure it is shared as "Anyone with the link".', 'info');
+      }
+    } catch (err) {
+      toast(err.message || 'Could not read linked Drive folder.', 'error');
+    } finally {
+      setLoadingDriveFolder(false);
+    }
   };
 
   const handleVideoUpload = async (e) => {
@@ -576,6 +598,17 @@ export default function PortfolioManager() {
                           <span>{uploadingVideo ? 'Uploading…' : 'Upload Video (100MB)'}</span>
                           <input type="file" accept="video/*" hidden disabled={uploadingVideo} onChange={handleVideoUpload} />
                         </label>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm pm-upload-btn"
+                          onClick={handleLoadLinkedDriveFolder}
+                          disabled={loadingDriveFolder}
+                        >
+                          {loadingDriveFolder ? <Loader2 size={14} className="pm-spin" /> : <ExternalLink size={14} />}
+                          <span>Pick from Drive Folder</span>
+                        </button>
+                      </div>
+                      <div className="pm-upload-row" style={{ marginTop: '6px' }}>
                         <input
                           type="text"
                           placeholder="Or paste Google Drive, YouTube, Shorts, Reel, or MP4 link"
@@ -588,6 +621,41 @@ export default function PortfolioManager() {
                           </button>
                         )}
                       </div>
+                      {showDrivePicker && (
+                        <div className="pm-drive-picker">
+                          <div className="pm-drive-picker-head">
+                            <span>Linked Drive Folder Files ({driveFiles.length})</span>
+                            <button type="button" className="pm-clear-img" style={{ position: 'static' }} onClick={() => setShowDrivePicker(false)}>
+                              Close
+                            </button>
+                          </div>
+                          {loadingDriveFolder ? (
+                            <div className="pm-drive-picker-empty">Loading files from Drive folder…</div>
+                          ) : driveFiles.length === 0 ? (
+                            <div className="pm-drive-picker-empty">
+                              No files found. Upload files to your linked Drive folder and make sure sharing is &ldquo;Anyone with the link&rdquo;.
+                            </div>
+                          ) : (
+                            <div className="pm-drive-picker-list">
+                              {driveFiles.map((f) => (
+                                <button
+                                  key={f.id}
+                                  type="button"
+                                  className="pm-drive-file-item"
+                                  onClick={() => {
+                                    setMediaUrl(`https://drive.google.com/file/d/${f.id}/view`);
+                                    setShowDrivePicker(false);
+                                    toast(`Selected "${f.name}"`, 'success');
+                                  }}
+                                >
+                                  <Video size={14} />
+                                  <span>{f.name}</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div className="pm-field">
