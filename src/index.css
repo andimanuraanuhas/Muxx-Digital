@@ -336,11 +336,11 @@ ul, ol {
 
 @media (max-width: 768px) {
   .section {
-    padding: var(--space-2xl) 0;
+    padding: 36px 0;
   }
 
   .section-header {
-    margin-bottom: var(--space-2xl);
+    margin-bottom: 24px;
   }
 
   .section-title {
