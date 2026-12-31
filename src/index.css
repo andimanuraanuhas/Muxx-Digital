@@ -531,6 +531,52 @@ ul, ol {
   border: 1px solid rgba(56, 189, 248, 0.28);
 }
 
+/* ---- Shared Page Hero ---- */
+.page-hero {
+  position: relative;
+  padding-top: calc(var(--navbar-height) + var(--space-5xl));
+  padding-bottom: var(--space-4xl);
+  overflow: hidden;
+}
+
+.page-hero-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.page-hero-content {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.page-hero-title {
+  font-family: var(--font-display);
+  font-size: var(--text-5xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.page-hero-description {
+  font-size: var(--text-lg);
+  color: var(--text-secondary);
+  max-width: 600px;
+  line-height: 1.7;
+}
+
+@media (max-width: 768px) {
+  .page-hero-title {
+    font-size: var(--text-3xl);
+  }
+  .page-hero {
+    padding-top: calc(var(--navbar-height) + var(--space-3xl));
+    padding-bottom: var(--space-2xl);
+  }
+}
+
 /* ---- Status Indicators ---- */
 .status-dot {
   width: 8px;

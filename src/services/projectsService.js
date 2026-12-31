@@ -46,10 +46,13 @@ export const DEFAULT_PROJECTS = [
 export function mapServiceToCategory(service) {
   switch (service) {
     case 'Graphic Design': return 'graphic';
+    case 'Logo & Brand Identity':
+    case 'Logo Design': return 'logos';
     case 'Video Editing': return 'video';
     case 'Web Development': return 'web';
     case 'UI/UX Design': return 'uiux';
     case 'Videography': return 'videography';
+    case 'Photography': return 'photography';
     default: return 'graphic';
   }
 }
@@ -57,10 +60,13 @@ export function mapServiceToCategory(service) {
 export function getServiceColor(service) {
   switch (service) {
     case 'Graphic Design': return '#a855f7';
+    case 'Logo & Brand Identity':
+    case 'Logo Design': return '#fbbf24';
     case 'Video Editing': return '#22d3ee';
     case 'Web Development': return '#34d399';
     case 'UI/UX Design': return '#f472b6';
-    case 'Videography': return '#c084fc';
+    case 'Videography': return '#fb923c';
+    case 'Photography': return '#38bdf8';
     default: return '#a855f7';
   }
 }
@@ -120,8 +126,8 @@ export async function getPortfolioProjects() {
 
 // Add new project
 export async function createProject(projectData) {
-  const category = mapServiceToCategory(projectData.service);
-  const color = getServiceColor(projectData.service);
+  const category = projectData.category || mapServiceToCategory(projectData.service);
+  const color = projectData.color || getServiceColor(projectData.service);
   const payload = {
     ...projectData,
     category,

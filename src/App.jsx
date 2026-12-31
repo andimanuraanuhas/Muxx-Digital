@@ -34,6 +34,7 @@ const WhatsAppHub = lazy(() => import('./pages/dashboard/WhatsAppHub'));
 const Reviews = lazy(() => import('./pages/dashboard/Reviews'));
 const Brands = lazy(() => import('./pages/dashboard/Brands'));
 const AdminAlbums = lazy(() => import('./pages/dashboard/Albums'));
+const PortfolioManager = lazy(() => import('./pages/dashboard/PortfolioManager'));
 const AlbumGallery = lazy(() => import('./pages/website/AlbumGallery'));
 const AdminPackages = lazy(() => import('./pages/dashboard/Packages'));
 const AdminProfile = lazy(() => import('./pages/dashboard/Profile'));
@@ -194,6 +195,7 @@ function AppRoutes() {
         <Route path="whatsapp" element={<WhatsAppHub />} />
         <Route path="reviews" element={<Reviews />} />
         <Route path="brands" element={<Brands />} />
+        <Route path="portfolio" element={<PortfolioManager />} />
         <Route path="albums" element={<AdminAlbums />} />
         <Route path="profile" element={<AdminProfile />} />
         <Route path="packages" element={<AdminPackages />} />

@@ -1,26 +1,26 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Eye, Palette, Video, Code, PenTool, Film, LayoutGrid } from 'lucide-react';
+import {
+  Eye, Palette, Video, Code, PenTool, Film, LayoutGrid, Camera, Award, ExternalLink, X
+} from 'lucide-react';
 import { getPortfolioProjects, subscribeToProjects, DEFAULT_PROJECTS } from '../../services/projectsService';
 import './Portfolio.css';
 
 const categories = [
   { id: 'all', label: 'All Work', icon: <LayoutGrid size={14} /> },
   { id: 'graphic', label: 'Graphic Design', icon: <Palette size={14} /> },
+  { id: 'logos', label: 'Logos', icon: <Award size={14} /> },
   { id: 'video', label: 'Video Editing', icon: <Video size={14} /> },
   { id: 'web', label: 'Web Development', icon: <Code size={14} /> },
   { id: 'uiux', label: 'UI/UX Design', icon: <PenTool size={14} /> },
   { id: 'videography', label: 'Videography', icon: <Film size={14} /> },
+  { id: 'photography', label: 'Photography', icon: <Camera size={14} /> },
 ];
 
 const unverifiedSeedProjectIds = new Set(['proj-1', 'proj-2', 'proj-3', 'proj-4', 'proj-6']);
 
-const isPhotographyProject = (item) =>
-  item.category?.toLowerCase() === 'photography' ||
-  item.service?.toLowerCase().includes('photograph');
-
 const isVerifiedPortfolioItem = (item) =>
-  !unverifiedSeedProjectIds.has(item.id) && !isPhotographyProject(item);
+  !unverifiedSeedProjectIds.has(item.id);
 
 function getVideoPreview(url) {
   if (!url) return null;
@@ -97,7 +97,7 @@ function PortfolioPreview({ item }) {
       <img
         src={item.thumbnailUrl}
         alt={item.title}
-        className="portfolio-thumbnail-image"
+        className={`portfolio-thumbnail-image ${item.category === 'logos' ? 'is-logo' : ''}`}
       />
     );
   }
@@ -105,10 +105,12 @@ function PortfolioPreview({ item }) {
   return (
     <div className="portfolio-thumbnail-icon" style={{ color: item.color }}>
       {item.category === 'graphic' && <Palette size={48} />}
+      {item.category === 'logos' && <Award size={48} />}
       {item.category === 'video' && <Video size={48} />}
       {item.category === 'web' && <Code size={48} />}
       {item.category === 'uiux' && <PenTool size={48} />}
       {item.category === 'videography' && <Film size={48} />}
+      {item.category === 'photography' && <Camera size={48} />}
     </div>
   );
 }
@@ -116,28 +118,29 @@ function PortfolioPreview({ item }) {
 export default function Portfolio() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [items, setItems] = useState(DEFAULT_PROJECTS.filter(isVerifiedPortfolioItem));
-  const [loading, setLoading] = useState(true);
+  const [selectedItem, setSelectedItem] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
     async function loadPortfolio() {
       try {
         const data = await getPortfolioProjects();
-        if (isMounted && data && data.length > 0) {
-          setItems(data.filter(isVerifiedPortfolioItem));
+        const verified = Array.isArray(data) ? data.filter(isVerifiedPortfolioItem) : [];
+        if (isMounted && verified.length > 0) {
+          setItems(verified);
         }
       } catch (err) {
         console.warn('Portfolio fetch error:', err);
-      } finally {
-        if (isMounted) setLoading(false);
       }
     }
     loadPortfolio();
 
     const unsubscribe = subscribeToProjects((updatedProjects) => {
       if (!isMounted || !Array.isArray(updatedProjects)) return;
-      setItems(updatedProjects.filter(p => p.publishedToPortfolio !== false && isVerifiedPortfolioItem(p)));
-      setLoading(false);
+      const published = updatedProjects.filter(p => p.publishedToPortfolio !== false && isVerifiedPortfolioItem(p));
+      if (published.length > 0) {
+        setItems(published);
+      }
     });
 
     // Listen to storage events so when Admin changes or publishes a project in another tab/modal, it refreshes automatically
@@ -219,13 +222,14 @@ export default function Portfolio() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.3 }}
+                  onClick={() => setSelectedItem(item)}
                 >
                   {/* Placeholder Visual */}
-                  <div className="portfolio-thumbnail" style={{ background: `linear-gradient(135deg, ${item.color}22, ${item.color}44)` }}>
+                  <div className="portfolio-thumbnail" style={{ background: `linear-gradient(135deg, ${item.color || '#a855f7'}22, ${item.color || '#a855f7'}44)` }}>
                     <PortfolioPreview item={item} />
                     {/* Hover Overlay */}
                     <div className="portfolio-overlay">
-                      <button className="btn btn-sm btn-primary">
+                      <button type="button" className="btn btn-sm btn-primary">
                         <Eye size={14} /> View Details
                       </button>
                     </div>
@@ -243,8 +247,57 @@ export default function Portfolio() {
               ))}
             </AnimatePresence>
           </motion.div>
+
+          {filteredItems.length === 0 && (
+            <div className="portfolio-empty-state glass-card">
+              <p>No works published in this category yet.</p>
+            </div>
+          )}
         </div>
       </section>
+
+      {selectedItem && (
+        <div className="portfolio-detail-backdrop" onClick={() => setSelectedItem(null)}>
+          <div className="portfolio-detail-modal glass-card" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="portfolio-detail-close"
+              onClick={() => setSelectedItem(null)}
+              aria-label="Close preview"
+            >
+              <X size={20} />
+            </button>
+            <div className="portfolio-detail-media">
+              <PortfolioPreview item={selectedItem} />
+            </div>
+            <div className="portfolio-detail-body">
+              <div className="portfolio-detail-meta">
+                <span className="portfolio-tag">{selectedItem.service || 'Creative Work'}</span>
+                {selectedItem.client && <span className="portfolio-detail-client">Client: {selectedItem.client}</span>}
+              </div>
+              <h2>{selectedItem.title}</h2>
+              <p>{selectedItem.description}</p>
+              {Array.isArray(selectedItem.tags) && selectedItem.tags.length > 0 && (
+                <div className="portfolio-tags">
+                  {selectedItem.tags.map((tag, i) => (
+                    <span key={i} className="portfolio-tag">{tag}</span>
+                  ))}
+                </div>
+              )}
+              {(selectedItem.liveUrl || selectedItem.projectUrl) && (
+                <a
+                  href={selectedItem.liveUrl || selectedItem.projectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary btn-sm portfolio-detail-link"
+                >
+                  <ExternalLink size={15} /> Open Live Project
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

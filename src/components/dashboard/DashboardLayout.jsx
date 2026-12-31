@@ -8,7 +8,7 @@ import { formatWhatsAppNumber } from '../../utils/whatsapp';
 import {
   LayoutDashboard, FolderKanban, Users, CheckSquare,
   MessageSquare, MessageCircle, Globe, Menu, X, Bell, Star, Award, Package, CreditCard, Phone,
-  MoreHorizontal, UserRound, ChevronRight, CalendarDays, Camera, RefreshCw, Smartphone
+  MoreHorizontal, UserRound, ChevronRight, CalendarDays, Camera, RefreshCw, Smartphone, Briefcase
 } from 'lucide-react';
 import AppLockGate from './AppLockGate';
 import './DashboardLayout.css';
@@ -148,6 +148,7 @@ export default function DashboardLayout() {
     { to: '/dashboard/whatsapp', label: 'WhatsApp Hub', icon: <Phone size={18} />, badge: waUnreadCount },
     { to: '/dashboard/reviews', label: 'Client Reviews', icon: <Star size={18} /> },
     { to: '/dashboard/brands', label: 'Brand Logos', icon: <Award size={18} /> },
+    { to: '/dashboard/portfolio', label: 'Portfolio Works', icon: <Briefcase size={18} /> },
     { to: '/dashboard/albums', label: 'Photo Albums', icon: <Camera size={18} /> },
   ];
 
@@ -162,7 +163,7 @@ export default function DashboardLayout() {
     },
     {
       title: 'Studio',
-      items: navItems.filter((item) => ['/dashboard/brands', '/dashboard/albums'].includes(item.to)),
+      items: navItems.filter((item) => ['/dashboard/brands', '/dashboard/portfolio', '/dashboard/albums'].includes(item.to)),
     },
   ];
 
