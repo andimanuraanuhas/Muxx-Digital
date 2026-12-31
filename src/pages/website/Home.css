@@ -1620,23 +1620,23 @@
 
 @media (max-width: 768px) {
   .hero {
-    height: 158svh;
-    min-height: 158svh;
-    padding-top: 0;
-    align-items: flex-start;
+    height: auto;
+    min-height: calc(100svh - 32px);
+    padding-top: var(--navbar-height);
+    align-items: center;
     overflow: clip;
   }
 
   .hero-content {
-    position: sticky;
-    top: var(--navbar-height);
-    height: calc(100svh - var(--navbar-height));
-    padding: 10px 24px 44px;
+    position: relative;
+    top: auto;
+    height: auto;
+    padding: 28px 24px 36px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 18px;
+    gap: 20px;
     text-align: center;
   }
 
@@ -1660,22 +1660,13 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    transform: scale(calc(1 - var(--hero-scroll, 0) * 0.16)) translateY(calc(var(--hero-scroll, 0) * -16px));
-    filter: blur(calc(var(--hero-scroll, 0) * 14px));
-    opacity: calc(1 - var(--hero-scroll, 0) * 0.82);
-    transform-origin: center center;
-    will-change: transform, filter, opacity;
+    transform: none;
+    filter: none;
+    opacity: 1;
   }
 
   .hero-statue-stage {
-    position: relative;
-    width: 100%;
-    max-width: 240px;
-    height: 210px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: none;
   }
 
   .hero-chips-group {
@@ -1698,13 +1689,12 @@
 
   .hero-text-stage {
     align-items: center;
-    gap: 14px;
-    transform: translateY(calc(var(--hero-scroll, 0) * -195px)) scale(calc(1 + var(--hero-scroll, 0) * 0.04));
-    will-change: transform;
+    gap: 16px;
+    transform: none;
   }
 
   .hero-title {
-    font-size: clamp(1.78rem, 7.2vw, 2.35rem);
+    font-size: clamp(1.95rem, 8vw, 2.55rem);
     line-height: 1.08;
     letter-spacing: -0.03em;
     text-align: center;
@@ -1713,8 +1703,8 @@
   }
 
   .hero-description {
-    font-size: 0.88rem;
-    line-height: 1.56;
+    font-size: 0.92rem;
+    line-height: 1.62;
     max-width: 36ch;
     text-align: center;
     color: #cbd5e1;
@@ -1726,7 +1716,7 @@
     gap: 10px;
     width: 100%;
     max-width: 340px;
-    margin-top: 4px;
+    margin-top: 6px;
   }
 
   .hero-buttons .btn {
@@ -1736,26 +1726,7 @@
     border-radius: 14px;
   }
 
-  .hero-statue-ring.ring-primary {
-    display: block;
-    width: 185px;
-    height: 185px;
-  }
-
-  .hero-statue-ring.ring-secondary {
-    display: block;
-    width: 222px;
-    height: 222px;
-  }
-
-  .hero-statue-img {
-    width: 78%;
-    max-width: 185px;
-    mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
-  }
-
-  /* Clean organized non-overlapping service pills below the statue */
+  /* Clean organized non-overlapping service pills */
   .hero-chip {
     position: static;
     top: auto;
@@ -1778,30 +1749,7 @@
   }
 
   .hero-mobile-scroll-cue {
-    position: fixed;
-    left: 50%;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    transform: translateX(-50%);
-    z-index: 3;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgba(203, 213, 225, 0.72);
-    opacity: clamp(0, calc(1 - var(--hero-scroll, 0) * 5), 1);
-    pointer-events: none;
-  }
-
-  .hero-mobile-scroll-dot {
-    width: 4px;
-    height: 10px;
-    border-radius: 999px;
-    background: linear-gradient(to bottom, #c084fc, #38bdf8);
-    animation: float 1.8s ease-in-out infinite;
+    display: none;
   }
 
   .brand-marquee-section {
@@ -1821,22 +1769,17 @@
 
 @media (max-width: 640px) {
   .hero-content {
-    padding: 8px 22px 42px;
-    gap: 16px;
+    padding: 24px 22px 32px;
+    gap: 18px;
   }
 
   .hero-title {
-    font-size: clamp(1.68rem, 7vw, 2.08rem);
+    font-size: clamp(1.85rem, 7.6vw, 2.25rem);
     line-height: 1.1;
   }
 
-  .hero-statue-stage {
-    max-width: 220px;
-    height: 190px;
-  }
-
   .hero-text-stage {
-    transform: translateY(calc(var(--hero-scroll, 0) * -175px)) scale(calc(1 + var(--hero-scroll, 0) * 0.04));
+    transform: none;
   }
 
   .services-grid {

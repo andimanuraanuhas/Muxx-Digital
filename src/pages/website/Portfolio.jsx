@@ -18,6 +18,29 @@ const categories = [
   { id: 'photography', label: 'Photography', icon: <Camera size={14} /> },
 ];
 
+function getOriginalLinkLabel(url, category) {
+  const lower = String(url || '').toLowerCase();
+  if (lower.includes('facebook.com') || lower.includes('fb.watch') || lower.includes('fb.com')) {
+    return 'View on Facebook';
+  }
+  if (lower.includes('instagram.com')) {
+    return 'View on Instagram';
+  }
+  if (lower.includes('youtube.com') || lower.includes('youtu.be')) {
+    return 'Watch on YouTube';
+  }
+  if (lower.includes('tiktok.com')) {
+    return 'View on TikTok';
+  }
+  if (lower.includes('behance.net') || lower.includes('dribbble.com')) {
+    return 'View Case Study';
+  }
+  if (category === 'web' || category === 'uiux') {
+    return 'Open Live Project';
+  }
+  return 'View Original Post';
+}
+
 function PortfolioPreview({ item, activeSlide = 0, isCard = false }) {
   const mediaUrl = item.mediaUrl || item.videoUrl || '';
   const video = parseVideoSource(mediaUrl);
@@ -336,7 +359,7 @@ export default function Portfolio() {
                   rel="noopener noreferrer"
                   className="btn btn-primary btn-sm portfolio-detail-link"
                 >
-                  <ExternalLink size={15} /> Open Live Project
+                  <ExternalLink size={15} /> {getOriginalLinkLabel(selectedItem.liveUrl || selectedItem.projectUrl, selectedItem.category)}
                 </a>
               )}
             </div>
