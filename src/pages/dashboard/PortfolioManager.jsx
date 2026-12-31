@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Briefcase, Plus, Pencil, Trash2, Eye, EyeOff, Upload, Video,
-  Globe, Image as ImageIcon, X, ExternalLink, Award, Palette, Code, PenTool, Film, Camera
+  Globe, Image as ImageIcon, X, ExternalLink, Award, Palette, Code, PenTool, Film, Camera, Sparkles, Loader2
 } from 'lucide-react';
 import {
   createProject,
@@ -11,8 +11,110 @@ import {
   mapServiceToCategory,
   updateProject,
 } from '../../services/projectsService';
+import { askGemini } from '../../ai';
 import { useModal } from '../../context/ModalContext';
 import './PortfolioManager.css';
+
+const CATEGORY_MATERIAL_CONFIG = {
+  'Graphic Design': {
+    imageLabel: 'Design / Poster Upload or Image URL *',
+    showImage: true,
+    showVideo: false,
+    showLiveUrl: false,
+  },
+  'Logo & Brand Identity': {
+    imageLabel: 'Logo Upload (PNG / SVG / WebP) or Image URL *',
+    showImage: true,
+    showVideo: false,
+    showLiveUrl: false,
+  },
+  'Photography': {
+    imageLabel: 'Photo Upload or Image URL *',
+    showImage: true,
+    showVideo: false,
+    showLiveUrl: false,
+  },
+  'Video Editing': {
+    imageLabel: 'Optional Cover Thumbnail Upload or URL',
+    videoLabel: 'Video Link (YouTube, Shorts, Reel, Facebook, MP4) *',
+    showImage: true,
+    showVideo: true,
+    showLiveUrl: false,
+  },
+  'Videography': {
+    imageLabel: 'Optional Cover Thumbnail Upload or URL',
+    videoLabel: 'Video / Shoot Reel Link (YouTube, Reel, Facebook, MP4) *',
+    showImage: true,
+    showVideo: true,
+    showLiveUrl: false,
+  },
+  'Web Development': {
+    imageLabel: 'Website Screenshot / Mockup Upload or Image URL',
+    liveLabel: 'Live Website URL *',
+    livePlaceholder: 'https://your-live-website.com',
+    showImage: true,
+    showVideo: false,
+    showLiveUrl: true,
+  },
+  'UI/UX Design': {
+    imageLabel: 'UI Mockup / Screen Upload or Image URL *',
+    liveLabel: 'Figma / Interactive Prototype Link (optional)',
+    livePlaceholder: 'https://figma.com/file/...',
+    showImage: true,
+    showVideo: false,
+    showLiveUrl: true,
+  },
+};
+
+function getVideoPreviewUrl(url) {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace('www.', '').toLowerCase();
+    if (host === 'youtu.be') {
+      const id = parsed.pathname.split('/').filter(Boolean)[0];
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+    if (host.includes('youtube.com')) {
+      const id = parsed.searchParams.get('v') || parsed.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1];
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+    if (host.includes('vimeo.com')) {
+      const id = parsed.pathname.match(/(?:^|\/)(\d+)/)?.[1];
+      return id ? `https://player.vimeo.com/video/${id}` : null;
+    }
+    if (host.includes('instagram.com')) {
+      return `${parsed.origin}${parsed.pathname.replace(/\/$/, '')}/embed`;
+    }
+    if (host.includes('facebook.com')) {
+      return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false`;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function buildFallbackPortfolioDescription({ title, service, client, tags }) {
+  const clientPart = client ? ` for ${client}` : '';
+  const tagPart = tags.length > 0 ? ` featuring ${tags.slice(0, 3).join(', ')}` : '';
+  switch (service) {
+    case 'Logo & Brand Identity':
+      return `Custom brand identity and distinctive logo system crafted${clientPart}${tagPart}, designed for crisp scalability across digital and print touchpoints.`;
+    case 'Video Editing':
+      return `High-impact commercial video edit and color-graded storytelling produced${clientPart}${tagPart}, paced for maximum audience engagement.`;
+    case 'Videography':
+      return `Cinematic on-location video production and visual direction captured${clientPart}${tagPart} with broadcast-grade framing and lighting.`;
+    case 'Web Development':
+      return `Modern, responsive web platform engineered${clientPart}${tagPart}, combining fast performance, clean architecture, and a conversion-focused UI.`;
+    case 'UI/UX Design':
+      return `User-centered interface and interactive design system crafted${clientPart}${tagPart} for effortless navigation and refined visual hierarchy.`;
+    case 'Photography':
+      return `High-resolution editorial and event photography captured${clientPart}${tagPart} with studio-grade color retouching and composition.`;
+    default:
+      return `Bespoke graphic design and visual campaign assets created${clientPart}${tagPart} to elevate brand presence and audience impact.`;
+  }
+}
 
 const PORTFOLIO_CATEGORIES = [
   { value: 'Graphic Design', id: 'graphic', label: 'Graphic Design', icon: Palette },
@@ -68,6 +170,7 @@ export default function PortfolioManager() {
   const [tagsText, setTagsText] = useState('');
   const [description, setDescription] = useState('');
   const [published, setPublished] = useState(true);
+  const [generatingAi, setGeneratingAi] = useState(false);
 
   const loadWorks = async () => {
     setLoading(true);
@@ -119,6 +222,29 @@ export default function PortfolioManager() {
       toast('Image ready! Save to publish.', 'success');
     } catch (err) {
       toast(err.message || 'Could not load image.', 'error');
+    }
+  };
+
+  const handleGenerateAiDescription = async () => {
+    if (!title.trim()) {
+      toast('Enter a Project / Work Title first so AI can write a tailored description.', 'info');
+      return;
+    }
+    const parsedTags = tagsText.split(',').map((t) => t.trim()).filter(Boolean);
+    setGeneratingAi(true);
+    try {
+      const prompt = `Write a concise, polished 2-sentence portfolio case-study description (plain text only, no markdown, max 38 words) for a MUXX Digital project titled "${title.trim()}" in the "${service}" category${client.trim() ? ` for client "${client.trim()}"` : ''}${parsedTags.length ? ` with tags: ${parsedTags.join(', ')}` : ''}.`;
+      const reply = await askGemini(prompt, 'admin');
+      if (reply && !reply.includes('Muxx Admin AI Insight') && !reply.includes('Creative Project Concept')) {
+        setDescription(reply.replace(/[*#`]/g, '').trim());
+      } else {
+        setDescription(buildFallbackPortfolioDescription({ title: title.trim(), service, client: client.trim(), tags: parsedTags }));
+      }
+      toast('AI description generated!', 'success');
+    } catch {
+      setDescription(buildFallbackPortfolioDescription({ title: title.trim(), service, client: client.trim(), tags: parsedTags }));
+    } finally {
+      setGeneratingAi(false);
     }
   };
 
@@ -306,9 +432,17 @@ export default function PortfolioManager() {
         </div>
       )}
 
-      {modalOpen && (
+      {modalOpen && (() => {
+        const matConfig = CATEGORY_MATERIAL_CONFIG[service] || CATEGORY_MATERIAL_CONFIG['Graphic Design'];
+        const previewCategory = mapServiceToCategory(service);
+        const previewColor = getServiceColor(service);
+        const previewTags = tagsText.split(',').map((t) => t.trim()).filter(Boolean);
+        const previewEmbed = matConfig.showVideo ? getVideoPreviewUrl(mediaUrl) : null;
+        const isDirectPreviewVideo = matConfig.showVideo && /\.(mp4|webm|ogg)(\?.*)?$/i.test(mediaUrl || '');
+
+        return (
         <div className="pm-modal-backdrop" onClick={() => setModalOpen(false)}>
-          <div className="pm-modal glass-card" onClick={(e) => e.stopPropagation()}>
+          <div className="pm-modal pm-modal-wide glass-card" onClick={(e) => e.stopPropagation()}>
             <div className="pm-modal-header">
               <h2>{editingWork ? 'Edit Portfolio Work' : 'Add Work to Portfolio'}</h2>
               <button type="button" className="pm-icon-btn" onClick={() => setModalOpen(false)}>
@@ -316,125 +450,185 @@ export default function PortfolioManager() {
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="pm-form">
-              <div className="pm-form-row">
-                <div className="pm-field">
-                  <label>Project / Work Title *</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Apex Tech Rebrand Logo / E-Commerce Site"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    required
-                  />
+            <div className="pm-modal-split">
+              <form onSubmit={handleSave} className="pm-form">
+                <div className="pm-form-row">
+                  <div className="pm-field">
+                    <label>Project / Work Title *</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Apex Tech Rebrand Logo / E-Commerce Site"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="pm-field">
+                    <label>Category *</label>
+                    <select value={service} onChange={(e) => setService(e.target.value)}>
+                      {PORTFOLIO_CATEGORIES.map((c) => (
+                        <option key={c.value} value={c.value}>{c.value}</option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
-                <div className="pm-field">
-                  <label>Category *</label>
-                  <select value={service} onChange={(e) => setService(e.target.value)}>
-                    {PORTFOLIO_CATEGORIES.map((c) => (
-                      <option key={c.value} value={c.value}>{c.value}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
 
-              <div className="pm-form-row">
-                <div className="pm-field">
-                  <label>Client / Brand Name</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Waveform Events"
-                    value={client}
-                    onChange={(e) => setClient(e.target.value)}
-                  />
+                <div className="pm-form-row">
+                  <div className="pm-field">
+                    <label>Client / Brand Name</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Waveform Events"
+                      value={client}
+                      onChange={(e) => setClient(e.target.value)}
+                    />
+                  </div>
+                  <div className="pm-field">
+                    <label>Tags (comma separated)</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Logo Design, Branding, 2026"
+                      value={tagsText}
+                      onChange={(e) => setTagsText(e.target.value)}
+                    />
+                  </div>
                 </div>
-                <div className="pm-field">
-                  <label>Tags (comma separated)</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Logo Design, Branding, 2026"
-                    value={tagsText}
-                    onChange={(e) => setTagsText(e.target.value)}
-                  />
-                </div>
-              </div>
 
-              <div className="pm-field">
-                <label>Image / Design / Logo Upload or Image URL</label>
-                <div className="pm-upload-row">
-                  <label className="btn btn-outline btn-sm pm-upload-btn">
-                    <Upload size={15} /> Upload Image
-                    <input type="file" accept="image/*" hidden onChange={handleImageUpload} />
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Or paste image URL (https://...)"
-                    value={thumbnailUrl}
-                    onChange={(e) => setThumbnailUrl(e.target.value)}
-                  />
-                </div>
-                {thumbnailUrl && (
-                  <div className="pm-img-preview">
-                    <img src={thumbnailUrl} alt="Preview" />
-                    <button type="button" className="pm-clear-img" onClick={() => setThumbnailUrl('')}>
-                      Remove
-                    </button>
+                {matConfig.showVideo && (
+                  <div className="pm-field">
+                    <label><Video size={13} /> {matConfig.videoLabel}</label>
+                    <input
+                      type="url"
+                      placeholder="https://youtube.com/watch?v=... or reel link"
+                      value={mediaUrl}
+                      onChange={(e) => setMediaUrl(e.target.value)}
+                    />
                   </div>
                 )}
-              </div>
 
-              <div className="pm-form-row">
+                {matConfig.showLiveUrl && (
+                  <div className="pm-field">
+                    <label><Globe size={13} /> {matConfig.liveLabel}</label>
+                    <input
+                      type="url"
+                      placeholder={matConfig.livePlaceholder || 'https://...'}
+                      value={liveUrl}
+                      onChange={(e) => setLiveUrl(e.target.value)}
+                    />
+                  </div>
+                )}
+
+                {matConfig.showImage && (
+                  <div className="pm-field">
+                    <label><ImageIcon size={13} /> {matConfig.imageLabel}</label>
+                    <div className="pm-upload-row">
+                      <label className="btn btn-outline btn-sm pm-upload-btn">
+                        <Upload size={15} /> Upload Image
+                        <input type="file" accept="image/*" hidden onChange={handleImageUpload} />
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Or paste image URL (https://...)"
+                        value={thumbnailUrl}
+                        onChange={(e) => setThumbnailUrl(e.target.value)}
+                      />
+                    </div>
+                    {thumbnailUrl && (
+                      <div className="pm-img-preview">
+                        <img src={thumbnailUrl} alt="Preview" />
+                        <button type="button" className="pm-clear-img" onClick={() => setThumbnailUrl('')}>
+                          Remove
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div className="pm-field">
-                  <label><Video size={13} /> Video Link (YouTube, Reel, Facebook, MP4)</label>
-                  <input
-                    type="url"
-                    placeholder="https://youtube.com/watch?v=... or reel link"
-                    value={mediaUrl}
-                    onChange={(e) => setMediaUrl(e.target.value)}
+                  <div className="pm-label-with-action">
+                    <label>Description</label>
+                    <button
+                      type="button"
+                      className="pm-ai-btn"
+                      onClick={handleGenerateAiDescription}
+                      disabled={generatingAi}
+                    >
+                      {generatingAi ? <Loader2 size={13} className="pm-spin" /> : <Sparkles size={13} />}
+                      <span>{generatingAi ? 'Generating…' : 'Generate with AI'}</span>
+                    </button>
+                  </div>
+                  <textarea
+                    rows={3}
+                    placeholder="Short summary of what you designed, built, or shot…"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
                   />
                 </div>
-                <div className="pm-field">
-                  <label><Globe size={13} /> Live Website / Project Link</label>
+
+                <label className="pm-checkbox-row">
                   <input
-                    type="url"
-                    placeholder="https://..."
-                    value={liveUrl}
-                    onChange={(e) => setLiveUrl(e.target.value)}
+                    type="checkbox"
+                    checked={published}
+                    onChange={(e) => setPublished(e.target.checked)}
                   />
+                  <span>Publish on live website Portfolio immediately</span>
+                </label>
+
+                <div className="pm-modal-footer">
+                  <button type="button" className="btn btn-secondary" onClick={() => setModalOpen(false)}>
+                    Cancel
+                  </button>
+                  <button type="submit" className="btn btn-primary" disabled={saving}>
+                    {saving ? 'Saving…' : editingWork ? 'Save Changes' : 'Publish Work'}
+                  </button>
+                </div>
+              </form>
+
+              {/* Live Website Card Preview */}
+              <div className="pm-live-preview-pane">
+                <div className="pm-preview-label">
+                  <Eye size={13} /> Live Website Card Preview
+                </div>
+                <div className="pm-web-card-preview glass-card">
+                  <div
+                    className="pm-web-card-thumb"
+                    style={{ background: `linear-gradient(135deg, ${previewColor}22, ${previewColor}44)` }}
+                  >
+                    {previewEmbed ? (
+                      <iframe src={previewEmbed} title="Video preview" allowFullScreen />
+                    ) : isDirectPreviewVideo ? (
+                      <video src={mediaUrl} controls playsInline preload="metadata" />
+                    ) : thumbnailUrl ? (
+                      <img
+                        src={thumbnailUrl}
+                        alt={title || 'Preview'}
+                        className={previewCategory === 'logos' ? 'is-logo' : ''}
+                      />
+                    ) : (
+                      <div className="pm-web-card-placeholder" style={{ color: previewColor }}>
+                        <ImageIcon size={34} />
+                        <span>{service}</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="pm-web-card-info">
+                    <h4>{title.trim() || 'Your Project Title'}</h4>
+                    <p>
+                      {description.trim() || `Short summary of this ${service.toLowerCase()} work will appear here.`}
+                    </p>
+                    <div className="pm-web-card-tags">
+                      {(previewTags.length > 0 ? previewTags : [service]).map((tag, idx) => (
+                        <span key={idx} className="pm-web-card-tag">{tag}</span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
-
-              <div className="pm-field">
-                <label>Description</label>
-                <textarea
-                  rows={3}
-                  placeholder="Short summary of what you designed, built, or shot…"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                />
-              </div>
-
-              <label className="pm-checkbox-row">
-                <input
-                  type="checkbox"
-                  checked={published}
-                  onChange={(e) => setPublished(e.target.checked)}
-                />
-                <span>Publish on live website Portfolio immediately</span>
-              </label>
-
-              <div className="pm-modal-footer">
-                <button type="button" className="btn btn-secondary" onClick={() => setModalOpen(false)}>
-                  Cancel
-                </button>
-                <button type="submit" className="btn btn-primary" disabled={saving}>
-                  {saving ? 'Saving…' : editingWork ? 'Save Changes' : 'Publish Work'}
-                </button>
-              </div>
-            </form>
+            </div>
           </div>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
