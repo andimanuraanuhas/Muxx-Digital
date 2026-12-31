@@ -12,8 +12,11 @@ import {
   updateProject,
 } from '../../services/projectsService';
 import { askGemini } from '../../ai';
+import { getProjectGallery, parseVideoSource } from '../../utils/portfolioMedia';
 import { useModal } from '../../context/ModalContext';
 import './PortfolioManager.css';
+
+const MAX_PORTFOLIO_IMAGES = 10;
 
 const CATEGORY_MATERIAL_CONFIG = {
   'Graphic Design': {
@@ -65,35 +68,6 @@ const CATEGORY_MATERIAL_CONFIG = {
     showLiveUrl: true,
   },
 };
-
-function getVideoPreviewUrl(url) {
-  if (!url) return null;
-  try {
-    const parsed = new URL(url);
-    const host = parsed.hostname.replace('www.', '').toLowerCase();
-    if (host === 'youtu.be') {
-      const id = parsed.pathname.split('/').filter(Boolean)[0];
-      return id ? `https://www.youtube.com/embed/${id}` : null;
-    }
-    if (host.includes('youtube.com')) {
-      const id = parsed.searchParams.get('v') || parsed.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1];
-      return id ? `https://www.youtube.com/embed/${id}` : null;
-    }
-    if (host.includes('vimeo.com')) {
-      const id = parsed.pathname.match(/(?:^|\/)(\d+)/)?.[1];
-      return id ? `https://player.vimeo.com/video/${id}` : null;
-    }
-    if (host.includes('instagram.com')) {
-      return `${parsed.origin}${parsed.pathname.replace(/\/$/, '')}/embed`;
-    }
-    if (host.includes('facebook.com')) {
-      return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false`;
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
 
 function buildFallbackPortfolioDescription({ title, service, client, tags }) {
   const clientPart = client ? ` for ${client}` : '';
@@ -164,8 +138,10 @@ export default function PortfolioManager() {
   const [title, setTitle] = useState('');
   const [client, setClient] = useState('');
   const [service, setService] = useState('Graphic Design');
-  const [thumbnailUrl, setThumbnailUrl] = useState('');
+  const [galleryImages, setGalleryImages] = useState([]);
+  const [imageUrlInput, setImageUrlInput] = useState('');
   const [mediaUrl, setMediaUrl] = useState('');
+  const [videoAspect, setVideoAspect] = useState('auto');
   const [liveUrl, setLiveUrl] = useState('');
   const [tagsText, setTagsText] = useState('');
   const [description, setDescription] = useState('');
@@ -191,8 +167,10 @@ export default function PortfolioManager() {
     setTitle('');
     setClient('');
     setService('Graphic Design');
-    setThumbnailUrl('');
+    setGalleryImages([]);
+    setImageUrlInput('');
     setMediaUrl('');
+    setVideoAspect('auto');
     setLiveUrl('');
     setTagsText('');
     setDescription('');
@@ -204,8 +182,10 @@ export default function PortfolioManager() {
     setTitle(item.title || '');
     setClient(item.client || '');
     setService(item.service || 'Graphic Design');
-    setThumbnailUrl(item.thumbnailUrl || '');
+    setGalleryImages(getProjectGallery(item).slice(0, MAX_PORTFOLIO_IMAGES));
+    setImageUrlInput('');
     setMediaUrl(item.mediaUrl || item.videoUrl || '');
+    setVideoAspect(item.videoAspect || 'auto');
     setLiveUrl(item.liveUrl || item.projectUrl || '');
     setTagsText(Array.isArray(item.tags) ? item.tags.join(', ') : '');
     setDescription(item.description || '');
@@ -214,15 +194,35 @@ export default function PortfolioManager() {
   };
 
   const handleImageUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+
+    const remaining = MAX_PORTFOLIO_IMAGES - galleryImages.length;
+    if (remaining <= 0) {
+      toast(`Maximum ${MAX_PORTFOLIO_IMAGES} images allowed per work.`, 'info');
+      return;
+    }
+
     try {
-      const dataUrl = await compressImageToDataUrl(file);
-      setThumbnailUrl(dataUrl);
-      toast('Image ready! Save to publish.', 'success');
+      const selected = files.slice(0, remaining);
+      const uploaded = await Promise.all(selected.map((file) => compressImageToDataUrl(file, 1080)));
+      setGalleryImages((prev) => [...prev, ...uploaded].slice(0, MAX_PORTFOLIO_IMAGES));
+      toast(`${uploaded.length} image${uploaded.length > 1 ? 's' : ''} added!`, 'success');
     } catch (err) {
       toast(err.message || 'Could not load image.', 'error');
     }
+  };
+
+  const handleAddImageUrl = () => {
+    const url = imageUrlInput.trim();
+    if (!url) return;
+    if (galleryImages.length >= MAX_PORTFOLIO_IMAGES) {
+      toast(`Maximum ${MAX_PORTFOLIO_IMAGES} images allowed per work.`, 'info');
+      return;
+    }
+    setGalleryImages((prev) => [...prev, url]);
+    setImageUrlInput('');
   };
 
   const handleGenerateAiDescription = async () => {
@@ -268,8 +268,10 @@ export default function PortfolioManager() {
       service,
       category,
       color,
-      thumbnailUrl: thumbnailUrl.trim(),
+      thumbnailUrl: galleryImages[0] || '',
+      galleryImages,
       mediaUrl: mediaUrl.trim(),
+      videoAspect: videoAspect === 'auto' ? '' : videoAspect,
       liveUrl: liveUrl.trim(),
       tags: tags.length > 0 ? tags : [service],
       description: description.trim() || `${service} work by MUXX Digital.`,
@@ -437,8 +439,9 @@ export default function PortfolioManager() {
         const previewCategory = mapServiceToCategory(service);
         const previewColor = getServiceColor(service);
         const previewTags = tagsText.split(',').map((t) => t.trim()).filter(Boolean);
-        const previewEmbed = matConfig.showVideo ? getVideoPreviewUrl(mediaUrl) : null;
-        const isDirectPreviewVideo = matConfig.showVideo && /\.(mp4|webm|ogg)(\?.*)?$/i.test(mediaUrl || '');
+        const detectedVideo = matConfig.showVideo ? parseVideoSource(mediaUrl) : { embedUrl: null, isDirect: false, label: '', isVertical: false };
+        const effectiveRatio = videoAspect === 'auto' ? (detectedVideo.isVertical ? '9:16' : '16:9') : videoAspect;
+        const isVerticalPreview = effectiveRatio === '9:16';
 
         return (
         <div className="pm-modal-backdrop" onClick={() => setModalOpen(false)}>
@@ -495,15 +498,42 @@ export default function PortfolioManager() {
                 </div>
 
                 {matConfig.showVideo && (
-                  <div className="pm-field">
-                    <label><Video size={13} /> {matConfig.videoLabel}</label>
-                    <input
-                      type="url"
-                      placeholder="https://youtube.com/watch?v=... or reel link"
-                      value={mediaUrl}
-                      onChange={(e) => setMediaUrl(e.target.value)}
-                    />
-                  </div>
+                  <>
+                    <div className="pm-field">
+                      <div className="pm-label-with-action">
+                        <label><Video size={13} /> {matConfig.videoLabel}</label>
+                        {detectedVideo.label && (
+                          <span className="pm-detected-badge">Detected: {detectedVideo.label}</span>
+                        )}
+                      </div>
+                      <input
+                        type="url"
+                        placeholder="Paste Google Drive, YouTube, Shorts, Reel, or MP4 link"
+                        value={mediaUrl}
+                        onChange={(e) => setMediaUrl(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="pm-field">
+                      <label>Video Orientation / Aspect Ratio</label>
+                      <div className="pm-ratio-pills">
+                        {[
+                          { id: 'auto', label: 'Auto Detect' },
+                          { id: '16:9', label: '16:9 Landscape' },
+                          { id: '9:16', label: '9:16 Portrait / Reel' },
+                        ].map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            className={`pm-ratio-pill ${videoAspect === opt.id ? 'is-active' : ''}`}
+                            onClick={() => setVideoAspect(opt.id)}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </>
                 )}
 
                 {matConfig.showLiveUrl && (
@@ -520,25 +550,42 @@ export default function PortfolioManager() {
 
                 {matConfig.showImage && (
                   <div className="pm-field">
-                    <label><ImageIcon size={13} /> {matConfig.imageLabel}</label>
+                    <div className="pm-label-with-action">
+                      <label><ImageIcon size={13} /> {matConfig.imageLabel}</label>
+                      <span className="pm-img-count">{galleryImages.length} / {MAX_PORTFOLIO_IMAGES}</span>
+                    </div>
                     <div className="pm-upload-row">
                       <label className="btn btn-outline btn-sm pm-upload-btn">
-                        <Upload size={15} /> Upload Image
-                        <input type="file" accept="image/*" hidden onChange={handleImageUpload} />
+                        <Upload size={15} /> Upload Images
+                        <input type="file" accept="image/*" multiple hidden onChange={handleImageUpload} />
                       </label>
                       <input
                         type="text"
-                        placeholder="Or paste image URL (https://...)"
-                        value={thumbnailUrl}
-                        onChange={(e) => setThumbnailUrl(e.target.value)}
+                        placeholder="Or paste image URL & click Add"
+                        value={imageUrlInput}
+                        onChange={(e) => setImageUrlInput(e.target.value)}
                       />
-                    </div>
-                    {thumbnailUrl && (
-                      <div className="pm-img-preview">
-                        <img src={thumbnailUrl} alt="Preview" />
-                        <button type="button" className="pm-clear-img" onClick={() => setThumbnailUrl('')}>
-                          Remove
+                      {imageUrlInput.trim() && (
+                        <button type="button" className="btn btn-secondary btn-sm" onClick={handleAddImageUrl}>
+                          Add
                         </button>
+                      )}
+                    </div>
+                    {galleryImages.length > 0 && (
+                      <div className="pm-gallery-strip">
+                        {galleryImages.map((src, idx) => (
+                          <div key={idx} className="pm-gallery-thumb">
+                            <img src={src} alt={`Upload ${idx + 1}`} />
+                            <button
+                              type="button"
+                              className="pm-gallery-remove"
+                              onClick={() => setGalleryImages((prev) => prev.filter((_, i) => i !== idx))}
+                              aria-label="Remove image"
+                            >
+                              <X size={12} />
+                            </button>
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>
@@ -592,15 +639,19 @@ export default function PortfolioManager() {
                 <div className="pm-web-card-preview glass-card">
                   <div
                     className="pm-web-card-thumb"
-                    style={{ background: `linear-gradient(135deg, ${previewColor}22, ${previewColor}44)` }}
+                    style={{ background: `linear-gradient(135deg, ${previewColor}18, ${previewColor}32)` }}
                   >
-                    {previewEmbed ? (
-                      <iframe src={previewEmbed} title="Video preview" allowFullScreen />
-                    ) : isDirectPreviewVideo ? (
-                      <video src={mediaUrl} controls playsInline preload="metadata" />
-                    ) : thumbnailUrl ? (
+                    {detectedVideo.embedUrl && !detectedVideo.isDirect ? (
+                      <div className={`pm-preview-video-box ${isVerticalPreview ? 'is-vertical' : 'is-landscape'}`}>
+                        <iframe src={detectedVideo.embedUrl} title="Video preview" allowFullScreen />
+                      </div>
+                    ) : detectedVideo.isDirect ? (
+                      <div className={`pm-preview-video-box ${isVerticalPreview ? 'is-vertical' : 'is-landscape'}`}>
+                        <video src={detectedVideo.embedUrl} controls playsInline preload="metadata" />
+                      </div>
+                    ) : galleryImages.length > 0 ? (
                       <img
-                        src={thumbnailUrl}
+                        src={galleryImages[0]}
                         alt={title || 'Preview'}
                         className={previewCategory === 'logos' ? 'is-logo' : ''}
                       />

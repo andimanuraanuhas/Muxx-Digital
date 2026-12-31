@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Eye, Palette, Video, Code, PenTool, Film, LayoutGrid, Camera, Award, ExternalLink, X
+  Eye, Palette, Video, Code, PenTool, Film, LayoutGrid, Camera, Award, ExternalLink, X, ChevronLeft, ChevronRight, Images
 } from 'lucide-react';
 import { getPortfolioProjects, subscribeToProjects, DEFAULT_PROJECTS } from '../../services/projectsService';
+import { getProjectGallery, parseVideoSource } from '../../utils/portfolioMedia';
 import './Portfolio.css';
 
 const categories = [
@@ -22,80 +23,47 @@ const unverifiedSeedProjectIds = new Set(['proj-1', 'proj-2', 'proj-3', 'proj-4'
 const isVerifiedPortfolioItem = (item) =>
   !unverifiedSeedProjectIds.has(item.id);
 
-function getVideoPreview(url) {
-  if (!url) return null;
-
-  try {
-    const parsed = new URL(url);
-    const host = parsed.hostname.replace('www.', '').toLowerCase();
-
-    if (host === 'youtu.be') {
-      const id = parsed.pathname.split('/').filter(Boolean)[0];
-      return id ? `https://www.youtube.com/embed/${id}` : null;
-    }
-
-    if (host.includes('youtube.com')) {
-      const id = parsed.searchParams.get('v') ||
-        parsed.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1];
-      return id ? `https://www.youtube.com/embed/${id}` : null;
-    }
-
-    if (host.includes('vimeo.com')) {
-      const id = parsed.pathname.match(/(?:^|\/)(\d+)/)?.[1];
-      return id ? `https://player.vimeo.com/video/${id}` : null;
-    }
-
-    if (host.includes('instagram.com')) {
-      return `${parsed.origin}${parsed.pathname.replace(/\/$/, '')}/embed`;
-    }
-
-    if (host.includes('facebook.com')) {
-      if (parsed.pathname.includes('/reel/') || parsed.pathname.includes('/watch')) {
-        return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false`;
-      }
-      return `https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(url)}&show_text=false&width=500`;
-    }
-  } catch {
-    return null;
-  }
-
-  return null;
-}
-
-function PortfolioPreview({ item }) {
+function PortfolioPreview({ item, activeSlide = 0 }) {
   const mediaUrl = item.mediaUrl || item.videoUrl || '';
-  const embedUrl = getVideoPreview(mediaUrl);
-  const isDirectVideo = /\.(mp4|webm|ogg)(\?.*)?$/i.test(mediaUrl);
+  const video = parseVideoSource(mediaUrl);
+  const ratioMode = item.videoAspect || (video.isVertical ? '9:16' : '16:9');
+  const isVertical = ratioMode === '9:16';
+  const gallery = getProjectGallery(item);
 
-  if (embedUrl) {
+  if (video.embedUrl && !video.isDirect) {
     return (
-      <iframe
-        className="portfolio-thumbnail-iframe"
-        src={embedUrl}
-        title={`${item.title} video preview`}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-        loading="lazy"
-      />
+      <div className={`portfolio-video-frame ${isVertical ? 'is-vertical' : 'is-landscape'}`}>
+        <iframe
+          className="portfolio-thumbnail-iframe"
+          src={video.embedUrl}
+          title={`${item.title} video preview`}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          loading="lazy"
+        />
+      </div>
     );
   }
 
-  if (isDirectVideo) {
+  if (video.isDirect) {
     return (
-      <video
-        className="portfolio-thumbnail-video"
-        src={mediaUrl}
-        controls
-        playsInline
-        preload="metadata"
-      />
+      <div className={`portfolio-video-frame ${isVertical ? 'is-vertical' : 'is-landscape'}`}>
+        <video
+          className="portfolio-thumbnail-video"
+          src={video.embedUrl}
+          controls
+          playsInline
+          preload="metadata"
+        />
+      </div>
     );
   }
 
-  if (item.thumbnailUrl) {
+  if (gallery.length > 0) {
+    const src = gallery[Math.min(activeSlide, gallery.length - 1)];
     return (
       <img
-        src={item.thumbnailUrl}
+        src={src}
         alt={item.title}
         className={`portfolio-thumbnail-image ${item.category === 'logos' ? 'is-logo' : ''}`}
       />
@@ -119,6 +87,7 @@ export default function Portfolio() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [items, setItems] = useState(DEFAULT_PROJECTS.filter(isVerifiedPortfolioItem));
   const [selectedItem, setSelectedItem] = useState(null);
+  const [detailSlide, setDetailSlide] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
@@ -213,7 +182,9 @@ export default function Portfolio() {
           {/* Grid */}
           <motion.div className="portfolio-grid" layout>
             <AnimatePresence mode="popLayout">
-              {filteredItems.map((item) => (
+              {filteredItems.map((item) => {
+                const gallery = getProjectGallery(item);
+                return (
                 <motion.div
                   key={item.id}
                   className="portfolio-card glass-card"
@@ -222,11 +193,19 @@ export default function Portfolio() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.3 }}
-                  onClick={() => setSelectedItem(item)}
+                  onClick={() => {
+                    setDetailSlide(0);
+                    setSelectedItem(item);
+                  }}
                 >
                   {/* Placeholder Visual */}
-                  <div className="portfolio-thumbnail" style={{ background: `linear-gradient(135deg, ${item.color || '#a855f7'}22, ${item.color || '#a855f7'}44)` }}>
+                  <div className="portfolio-thumbnail" style={{ background: `linear-gradient(135deg, ${item.color || '#a855f7'}18, ${item.color || '#a855f7'}32)` }}>
                     <PortfolioPreview item={item} />
+                    {gallery.length > 1 && (
+                      <span className="portfolio-multi-badge">
+                        <Images size={12} /> {gallery.length}
+                      </span>
+                    )}
                     {/* Hover Overlay */}
                     <div className="portfolio-overlay">
                       <button type="button" className="btn btn-sm btn-primary">
@@ -244,7 +223,8 @@ export default function Portfolio() {
                     </div>
                   </div>
                 </motion.div>
-              ))}
+                );
+              })}
             </AnimatePresence>
           </motion.div>
 
@@ -256,7 +236,10 @@ export default function Portfolio() {
         </div>
       </section>
 
-      {selectedItem && (
+      {selectedItem && (() => {
+        const gallery = getProjectGallery(selectedItem);
+        const hasVideo = Boolean(parseVideoSource(selectedItem.mediaUrl || selectedItem.videoUrl).embedUrl);
+        return (
         <div className="portfolio-detail-backdrop" onClick={() => setSelectedItem(null)}>
           <div className="portfolio-detail-modal glass-card" onClick={(e) => e.stopPropagation()}>
             <button
@@ -268,8 +251,45 @@ export default function Portfolio() {
               <X size={20} />
             </button>
             <div className="portfolio-detail-media">
-              <PortfolioPreview item={selectedItem} />
+              <PortfolioPreview item={selectedItem} activeSlide={detailSlide} />
+              {!hasVideo && gallery.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className="portfolio-slide-nav prev"
+                    onClick={() => setDetailSlide((prev) => (prev - 1 + gallery.length) % gallery.length)}
+                    aria-label="Previous image"
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    className="portfolio-slide-nav next"
+                    onClick={() => setDetailSlide((prev) => (prev + 1) % gallery.length)}
+                    aria-label="Next image"
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                  <div className="portfolio-slide-counter">
+                    {detailSlide + 1} / {gallery.length}
+                  </div>
+                </>
+              )}
             </div>
+            {!hasVideo && gallery.length > 1 && (
+              <div className="portfolio-detail-thumbs">
+                {gallery.map((src, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`portfolio-detail-thumb-btn ${idx === detailSlide ? 'is-active' : ''}`}
+                    onClick={() => setDetailSlide(idx)}
+                  >
+                    <img src={src} alt={`Slide ${idx + 1}`} />
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="portfolio-detail-body">
               <div className="portfolio-detail-meta">
                 <span className="portfolio-tag">{selectedItem.service || 'Creative Work'}</span>
@@ -297,7 +317,8 @@ export default function Portfolio() {
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
