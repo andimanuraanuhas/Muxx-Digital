@@ -106,7 +106,7 @@ function PortfolioPreview({ item, activeSlide = 0, isCard = false }) {
       <img
         src={src}
         alt={item.title}
-        className={`portfolio-thumbnail-image ${item.category === 'logos' ? 'is-logo' : ''}`}
+        className="portfolio-thumbnail-image"
       />
     );
   }

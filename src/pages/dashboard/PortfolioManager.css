@@ -484,8 +484,10 @@
 }
 
 .pm-web-card-thumb img.is-logo {
-  object-fit: contain;
-  padding: 20px;
+  width: 100%;
+  height: auto;
+  display: block;
+  padding: 0;
 }
 
 .pm-web-card-placeholder {
