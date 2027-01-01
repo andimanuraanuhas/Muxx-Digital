@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   Eye, Palette, Video, Code, PenTool, Film, LayoutGrid, Camera, Award, ExternalLink, X, ChevronLeft, ChevronRight, Images, Play
 } from 'lucide-react';
@@ -73,11 +73,6 @@ function PortfolioPreview({ item, activeSlide = 0, isCard = false }) {
           decoding="async"
           className="portfolio-thumbnail-image"
         />
-        {!isVertical && (
-          <span className="portfolio-cinema-badge">
-            <Film size={11} /> 16:9 Video
-          </span>
-        )}
         <span className="portfolio-play-pill" aria-hidden="true">
           <Play size={isVertical ? 18 : 16} fill="currentColor" />
         </span>
@@ -237,23 +232,17 @@ export default function Portfolio() {
           </div>
 
           {/* Grid */}
-          <motion.div className="portfolio-grid" layout>
-            <AnimatePresence mode="popLayout">
-              {filteredItems.map((item) => {
-                const gallery = getProjectGallery(item);
-                const videoInfo = parseVideoSource(item.mediaUrl || item.videoUrl);
-                const hasVideo = Boolean(videoInfo.embedUrl);
-                const ratioMode = item.videoAspect || (videoInfo.isVertical ? '9:16' : '16:9');
-                const isLandscapeVideo = hasVideo && ratioMode !== '9:16';
-                return (
-                <motion.div
+          <div className="portfolio-grid">
+            {filteredItems.map((item) => {
+              const gallery = getProjectGallery(item);
+              const videoInfo = parseVideoSource(item.mediaUrl || item.videoUrl);
+              const hasVideo = Boolean(videoInfo.embedUrl);
+              const ratioMode = item.videoAspect || (videoInfo.isVertical ? '9:16' : '16:9');
+              const isLandscapeVideo = hasVideo && ratioMode !== '9:16';
+              return (
+                <div
                   key={item.id}
                   className={`portfolio-card glass-card ${hasVideo ? 'is-video-card' : ''} ${isLandscapeVideo ? 'is-landscape-video' : ''}`}
-                  layout
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.3 }}
                   onClick={() => {
                     setDetailSlide(0);
                     setSelectedItem(item);
@@ -284,11 +273,10 @@ export default function Portfolio() {
                       </div>
                     </div>
                   </div>
-                </motion.div>
-                );
-              })}
-            </AnimatePresence>
-          </motion.div>
+                </div>
+              );
+            })}
+          </div>
 
           {!loading && filteredItems.length === 0 && (
             <div className="portfolio-empty-state glass-card">

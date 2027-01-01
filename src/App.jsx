@@ -9,6 +9,7 @@ import MobileBottomBar from './components/common/MobileBottomBar';
 import ScrollToTop from './components/common/ScrollToTop';
 import AppUpdatePrompt from './components/common/AppUpdatePrompt';
 import './index.css';
+import './website-refresh.css';
 
 const Navbar = lazy(() => import('./components/common/Navbar'));
 const Footer = lazy(() => import('./components/common/Footer'));
@@ -56,7 +57,7 @@ function CustomerRoute({ children }) {
   const { isAuthenticated, isAdmin, loading } = useAuth();
 
   if (loading) {
-    return <LoadingScreen />;
+    return <LoadingScreen variant={window.Capacitor?.isNativePlatform?.() === true ? 'app' : 'website'} />;
   }
 
   if (!isAuthenticated) return <Navigate to="/account?next=%2Fclient-dashboard" replace />;
@@ -72,6 +73,7 @@ function WebsiteLayout({ children }) {
     const main = mainRef.current;
     if (!main || !('IntersectionObserver' in window)) return;
 
+    const isNativeApp = window.Capacitor?.isNativePlatform?.() === true;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion) return;
 
@@ -81,9 +83,11 @@ function WebsiteLayout({ children }) {
     const footer = main.parentElement?.querySelector('footer');
     if (footer) targets.push(footer);
 
-    const cards = Array.from(
-      main.querySelectorAll('.service-card, .service-full-card, .value-pillar-card, .portfolio-card, .pricing-card, .process-step-card')
-    );
+    const baseCardSelector = '.service-card, .service-full-card, .value-pillar-card, .portfolio-card, .pricing-card, .process-step-card';
+    const cardSelector = isNativeApp
+      ? baseCardSelector
+      : `${baseCardSelector}, .client-metric-card, .client-service-card`;
+    const cards = Array.from(main.querySelectorAll(cardSelector));
     cards.forEach((card, idx) => {
       card.classList.add('reveal-3d-card');
       card.style.setProperty('--reveal-delay', `${(idx % 6) * 65}ms`);
@@ -97,7 +101,7 @@ function WebsiteLayout({ children }) {
         }
       });
     }, {
-      threshold: 0.1,
+      threshold: isNativeApp ? 0.1 : 0.02,
       rootMargin: '0px 0px -5% 0px',
     });
 
@@ -112,7 +116,7 @@ function WebsiteLayout({ children }) {
     let rafId = 0;
     const onPointerMove = (e) => {
       if (!canHover) return;
-      const card = e.target.closest('.service-card, .service-full-card, .value-pillar-card, .portfolio-card, .pricing-card');
+      const card = e.target.closest(cardSelector);
       if (!card) return;
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
@@ -126,7 +130,7 @@ function WebsiteLayout({ children }) {
     };
 
     const onPointerOut = (e) => {
-      const card = e.target.closest('.service-card, .service-full-card, .value-pillar-card, .portfolio-card, .pricing-card');
+      const card = e.target.closest(cardSelector);
       if (!card) return;
       if (card.contains(e.relatedTarget)) return;
       card.style.setProperty('--tilt-rx', '0deg');
@@ -149,7 +153,8 @@ function WebsiteLayout({ children }) {
     };
   }, [pathname]);
 
-  return (
+  const isNativeApp = window.Capacitor?.isNativePlatform?.() === true;
+  const content = (
     <>
       <Navbar />
       <main ref={mainRef}>{children}</main>
@@ -158,6 +163,8 @@ function WebsiteLayout({ children }) {
       <ChatWidget />
     </>
   );
+
+  return isNativeApp ? content : <div className="website-shell">{content}</div>;
 }
 
 function AppManifestManager() {
@@ -200,11 +207,17 @@ function AppManifestManager() {
 }
 
 function AppRoutes() {
+  const { pathname } = useLocation();
+  const isWebsiteRoute = window.Capacitor?.isNativePlatform?.() !== true
+    && !pathname.startsWith('/dashboard')
+    && !pathname.startsWith('/admin')
+    && pathname !== '/login';
+
   return (
     <>
       <AppManifestManager />
       <AppUpdatePrompt />
-      <Suspense fallback={<LoadingScreen />}>
+      <Suspense fallback={<LoadingScreen variant={isWebsiteRoute ? 'website' : 'app'} />}>
       <Routes>
       {/* Public Website Routes */}
       <Route path="/" element={<WebsiteLayout><Home /></WebsiteLayout>} />

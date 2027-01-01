@@ -4,6 +4,8 @@ import { askGemini } from '../../ai';
 import './ChatWidget.css';
 
 export default function ChatWidget() {
+  const botImage = window.Capacitor?.isNativePlatform?.() === true ? '/muxx-ai-bot.webp' : '/muxx-bot-wave.png';
+  const botIcon = window.Capacitor?.isNativePlatform?.() === true ? '/muxx-icon.png' : botImage;
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
     {
@@ -74,7 +76,7 @@ export default function ChatWidget() {
           aria-label="Open MUXX chat"
           id="open-chat-widget-btn"
         >
-          <img src="/muxx-ai-bot.webp" alt="" aria-hidden="true" className="chat-toggle-bot-img" />
+          <img src={botImage} alt="" aria-hidden="true" className="chat-toggle-bot-img" />
         </button>
       )}
 
@@ -85,7 +87,7 @@ export default function ChatWidget() {
           <div className="chat-header">
             <div className="chat-header-info">
               <div className="chat-avatar-bot">
-                <img src="/muxx-icon.png" alt="MUXX Digital" className="chat-avatar-bot-img" />
+                <img src={botIcon} alt="MUXX Digital" className="chat-avatar-bot-img" />
               </div>
               <div>
                 <h4 className="chat-header-title">MUXX Digital Assistant</h4>
@@ -142,7 +144,7 @@ export default function ChatWidget() {
               >
                 {m.sender === 'bot' && (
                   <div className="bubble-icon bot-icon">
-                    <img src="/muxx-icon.png" alt="Muxx" className="bubble-icon-img" />
+                    <img src={botIcon} alt="Muxx" className="bubble-icon-img" />
                   </div>
                 )}
                 <div className={`chat-bubble ${m.sender === 'user' ? 'bubble-user' : 'bubble-bot'}`}>

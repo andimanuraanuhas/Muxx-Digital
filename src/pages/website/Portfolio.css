@@ -54,6 +54,12 @@
   display: block;
 }
 
+.portfolio-card.reveal-3d-card {
+  opacity: 1 !important;
+  transform: none !important;
+  will-change: auto;
+}
+
 .portfolio-card:hover .portfolio-overlay {
   opacity: 1;
 }
@@ -126,26 +132,6 @@
 .portfolio-card:hover .portfolio-video-thumb-wrap .portfolio-thumbnail-image {
   transform: scale(1.045);
   filter: contrast(1.04) saturate(1.06);
-}
-
-.portfolio-cinema-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: rgba(8, 8, 18, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #e2e8f0;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 .portfolio-play-pill {

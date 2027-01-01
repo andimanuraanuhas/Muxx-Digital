@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import {
   Briefcase, Plus, Pencil, Trash2, Eye, EyeOff, Upload, Video,
-  Globe, Image as ImageIcon, X, ExternalLink, Award, Palette, Code, PenTool, Film, Camera, Sparkles, Loader2
+  Globe, Image as ImageIcon, X, ExternalLink, Award, Palette, Code, PenTool, Film, Camera, Sparkles, Loader2, Star
 } from 'lucide-react';
 import {
   createProject,
   deleteProject,
   getAllProjects,
+  MAX_HERO_FEATURED_PROJECTS,
   getServiceColor,
   mapServiceToCategory,
   updateProject,
@@ -114,7 +115,7 @@ const PORTFOLIO_CATEGORIES = [
   { value: 'Photography', id: 'photography', label: 'Photography', icon: Camera },
 ];
 
-function compressImageToDataUrl(file, maxDim = 1280) {
+function compressImageToDataUrl(file, maxDim = 1280, quality = 0.8) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -129,13 +130,34 @@ function compressImageToDataUrl(file, maxDim = 1280) {
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
         const isPng = file.type === 'image/png' || file.type === 'image/webp';
-        resolve(canvas.toDataURL(isPng ? 'image/webp' : 'image/jpeg', 0.86));
+        resolve(canvas.toDataURL(isPng ? 'image/webp' : 'image/jpeg', quality));
       };
       img.onerror = () => reject(new Error('Could not read image'));
       img.src = reader.result;
     };
     reader.onerror = () => reject(new Error('Could not read file'));
     reader.readAsDataURL(file);
+  });
+}
+
+function compressImageSourceToDataUrl(source, maxDim = 480) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const context = canvas.getContext('2d');
+      if (!context) {
+        reject(new Error('Could not prepare the homepage image.'));
+        return;
+      }
+      context.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/webp', 0.7));
+    };
+    img.onerror = () => reject(new Error('Could not prepare the homepage image.'));
+    img.src = source;
   });
 }
 
@@ -153,6 +175,7 @@ export default function PortfolioManager() {
   const [client, setClient] = useState('');
   const [service, setService] = useState('Graphic Design');
   const [galleryImages, setGalleryImages] = useState([]);
+  const [heroImageUrl, setHeroImageUrl] = useState('');
   const [imageUrlInput, setImageUrlInput] = useState('');
   const [mediaUrl, setMediaUrl] = useState('');
   const [videoAspect, setVideoAspect] = useState('auto');
@@ -186,6 +209,7 @@ export default function PortfolioManager() {
     setClient('');
     setService('Graphic Design');
     setGalleryImages([]);
+    setHeroImageUrl('');
     setImageUrlInput('');
     setMediaUrl('');
     setVideoAspect('auto');
@@ -202,6 +226,7 @@ export default function PortfolioManager() {
     setClient(item.client || '');
     setService(item.service || 'Graphic Design');
     setGalleryImages(getProjectGallery(item).slice(0, MAX_PORTFOLIO_IMAGES));
+    setHeroImageUrl(item.heroImageUrl || item.thumbnailUrl || getProjectGallery(item)[0] || '');
     setImageUrlInput('');
     setMediaUrl(item.mediaUrl || item.videoUrl || '');
     setVideoAspect(item.videoAspect || 'auto');
@@ -225,7 +250,10 @@ export default function PortfolioManager() {
 
     try {
       const selected = files.slice(0, remaining);
-      const uploaded = await Promise.all(selected.map((file) => compressImageToDataUrl(file, 1080)));
+      const uploaded = await Promise.all(selected.map((file) => compressImageToDataUrl(file, 1080, 0.78)));
+      if (!galleryImages.length) {
+        setHeroImageUrl(await compressImageToDataUrl(selected[0], 480, 0.68));
+      }
       setGalleryImages((prev) => [...prev, ...uploaded].slice(0, MAX_PORTFOLIO_IMAGES));
       toast(`${uploaded.length} image${uploaded.length > 1 ? 's' : ''} added!`, 'success');
     } catch (err) {
@@ -240,6 +268,7 @@ export default function PortfolioManager() {
       toast(`Maximum ${MAX_PORTFOLIO_IMAGES} images allowed per work.`, 'info');
       return;
     }
+    if (!galleryImages.length) setHeroImageUrl(url);
     setGalleryImages((prev) => [...prev, url]);
     setImageUrlInput('');
   };
@@ -365,6 +394,7 @@ export default function PortfolioManager() {
       category,
       color,
       thumbnailUrl: galleryImages[0] || '',
+      heroImageUrl: heroImageUrl || galleryImages[0] || '',
       galleryImages,
       mediaUrl: mediaUrl.trim(),
       videoAspect: videoAspect === 'auto' ? '' : videoAspect,
@@ -401,6 +431,31 @@ export default function PortfolioManager() {
     await loadWorks();
   };
 
+  const toggleHeroFeature = async (item) => {
+    const next = item.featuredOnHero !== true;
+    if (next && heroSelectedCount >= MAX_HERO_FEATURED_PROJECTS) {
+      toast(`You can select up to ${MAX_HERO_FEATURED_PROJECTS} projects for the homepage hero.`, 'error');
+      return;
+    }
+
+    try {
+      const currentImage = item.heroImageUrl || item.thumbnailUrl || getProjectGallery(item)[0] || '';
+      const optimizedHeroImage = next && currentImage
+        ? item.heroImageUrl || (/^data:image\//i.test(currentImage)
+          ? await compressImageSourceToDataUrl(currentImage)
+          : currentImage)
+        : item.heroImageUrl;
+      await updateProject(item.id, {
+        featuredOnHero: next,
+        ...(optimizedHeroImage ? { heroImageUrl: optimizedHeroImage } : {}),
+      });
+      toast(next ? 'Added to homepage hero' : 'Removed from homepage hero', 'success');
+      await loadWorks();
+    } catch (error) {
+      toast(error.message || 'Could not update homepage hero selection.', 'error');
+    }
+  };
+
   const handleDelete = async (item) => {
     if (!window.confirm(`Delete "${item.title}" from Portfolio?`)) return;
     await deleteProject(item.id);
@@ -411,6 +466,10 @@ export default function PortfolioManager() {
   const filtered = activeFilter === 'all'
     ? works
     : works.filter((w) => w.category === activeFilter || mapServiceToCategory(w.service) === activeFilter);
+  const heroSelectedCount = works.filter((work) => work.featuredOnHero === true).length;
+  const heroSelectionConfigured = works.some((work) =>
+    Object.prototype.hasOwnProperty.call(work, 'featuredOnHero')
+  );
 
   return (
     <div className="pm-page">
@@ -420,8 +479,17 @@ export default function PortfolioManager() {
             <Briefcase size={24} className="pm-title-icon" /> Portfolio Works
           </h1>
           <p className="pm-subtitle">
-            Upload and manage your completed Videos, Web Projects, Graphic Designs, Logos, and Photography shown on the live website.
+            Manage live portfolio work and choose up to twelve image projects for the animated homepage hero.
           </p>
+        </div>
+        <div className="pm-hero-summary" role="status">
+          <Sparkles size={16} /> Homepage hero selection
+          <strong>
+            {heroSelectionConfigured
+              ? `${heroSelectedCount} / ${MAX_HERO_FEATURED_PROJECTS}`
+              : `Auto (up to ${MAX_HERO_FEATURED_PROJECTS})`}
+          </strong>
+          <span>Only published projects with a cover image appear there.</span>
         </div>
         <div className="pm-header-actions">
           <a href="/portfolio" target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
@@ -476,12 +544,14 @@ export default function PortfolioManager() {
         <div className="pm-grid">
           {filtered.map((item) => {
             const isPublished = item.publishedToPortfolio !== false;
+            const isHeroFeatured = item.featuredOnHero === true;
+            const canFeatureOnHero = isPublished && Boolean(getProjectGallery(item)[0]);
             return (
               <div key={item.id} className={`pm-card glass-card ${!isPublished ? 'is-hidden' : ''}`}>
                 <div className="pm-thumb" style={{ background: `linear-gradient(135deg, ${item.color || '#a855f7'}22, ${item.color || '#a855f7'}44)` }}>
-                  {item.thumbnailUrl ? (
+                  {getProjectGallery(item)[0] ? (
                     <img
-                      src={item.thumbnailUrl}
+                      src={getProjectGallery(item)[0]}
                       alt={item.title}
                       className={item.category === 'logos' ? 'is-logo' : ''}
                     />
@@ -494,6 +564,7 @@ export default function PortfolioManager() {
                   <span className={`pm-status-pill ${isPublished ? 'is-live' : 'is-draft'}`}>
                     {isPublished ? 'Live' : 'Hidden'}
                   </span>
+                  {isHeroFeatured && <span className="pm-hero-badge"><Star size={12} fill="currentColor" /> Hero</span>}
                 </div>
 
                 <div className="pm-card-body">
@@ -513,6 +584,17 @@ export default function PortfolioManager() {
                       title={isPublished ? 'Hide from Portfolio' : 'Publish to Portfolio'}
                     >
                       {isPublished ? <Eye size={15} /> : <EyeOff size={15} />}
+                    </button>
+                    <button
+                      type="button"
+                      className={`pm-icon-btn pm-hero-toggle ${isHeroFeatured ? 'is-active' : ''}`}
+                      onClick={() => toggleHeroFeature(item)}
+                      disabled={!isHeroFeatured && (!canFeatureOnHero || heroSelectedCount >= MAX_HERO_FEATURED_PROJECTS)}
+                      title={isHeroFeatured ? 'Remove from homepage hero' : 'Show in homepage hero'}
+                      aria-label={isHeroFeatured ? `Remove ${item.title} from homepage hero` : `Show ${item.title} in homepage hero`}
+                      aria-pressed={isHeroFeatured}
+                    >
+                      <Star size={15} fill={isHeroFeatured ? 'currentColor' : 'none'} />
                     </button>
                     <button
                       type="button"
@@ -733,7 +815,11 @@ export default function PortfolioManager() {
                             <button
                               type="button"
                               className="pm-gallery-remove"
-                              onClick={() => setGalleryImages((prev) => prev.filter((_, i) => i !== idx))}
+                              onClick={() => {
+                                const nextImages = galleryImages.filter((_, imageIndex) => imageIndex !== idx);
+                                setGalleryImages(nextImages);
+                                if (idx === 0) setHeroImageUrl(nextImages[0] || '');
+                              }}
                               aria-label="Remove image"
                             >
                               <X size={12} />

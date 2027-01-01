@@ -14,6 +14,8 @@ function WAIcon() {
 }
 
 export default function Footer() {
+  const logoSrc = window.Capacitor?.isNativePlatform?.() === true ? '/muxx-logo.png' : '/muxx-site-logo.png';
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -30,7 +32,7 @@ export default function Footer() {
           {/* Brand column — logo + image + tagline + socials */}
           <div className="footer-brand">
             <Link to="/" className="footer-logo" aria-label="MUXX Digital Home">
-              <img src="/muxx-logo.png" alt="MUXX Digital Logo" className="brand-logo-img footer-logo-img" />
+              <img src={logoSrc} alt="MUXX Digital Logo" className="brand-logo-img footer-logo-img" />
             </Link>
 
             <p className="footer-tagline">

@@ -27,6 +27,7 @@ function formatAuthError(error, code = '') {
 }
 
 export default function Account() {
+  const isNativeApp = window.Capacitor?.isNativePlatform?.() === true;
   const {
     user,
     userProfile,
@@ -166,7 +167,7 @@ export default function Account() {
   ];
 
   return (
-    <main className="account-page">
+    <main className={isNativeApp ? 'account-page' : 'account-page account-page--website'}>
       <div className="account-layout">
         <aside className="account-visual">
           <img
@@ -183,7 +184,7 @@ export default function Account() {
 
         <section className="account-panel">
           <Link to="/" className="account-logo" aria-label="MUXX Digital Home">
-            <img src="/muxx-logo.png" alt="MUXX Digital Logo" />
+            <img src={isNativeApp ? '/muxx-logo.png' : '/muxx-site-logo.png'} alt="MUXX Digital Logo" />
           </Link>
 
           <section className="account-card">

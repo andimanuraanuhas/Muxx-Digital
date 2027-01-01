@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
-  ArrowRight, Palette, Video, Code, PenTool, ChevronRight, Film, Clock3,
-  Globe, Layers, Camera
+  ArrowRight, Palette, Video, Code, PenTool, ChevronLeft, ChevronRight, Film, Clock3,
+  Layers, Camera, Compass, Sparkles
 } from 'lucide-react';
-import heroStatue from '../../assets/hero-statue.png';
 import { getActiveBrands } from '../../services/brandsService';
+import { getHomeProjects, getInitialCachedHomeProjects } from '../../services/projectsService';
+import { getProjectGallery } from '../../utils/portfolioMedia';
+import ReviewsSection from '../../components/website/ReviewsSection';
+import HomePortfolioCollage from '../../components/website/HomePortfolioCollage';
 import './Home.css';
 
 const services = [
@@ -96,30 +99,65 @@ const heroParticles = Array.from({ length: 20 }, () => ({
   animationDuration: `${3 + Math.random() * 4}s`,
 }));
 
+const processSteps = [
+  {
+    number: '01',
+    title: 'Discovery',
+    description: 'We learn about your brand, goals, and vision through detailed consultation.',
+  },
+  {
+    number: '02',
+    title: 'Strategy',
+    description: 'We develop a tailored plan and creative direction for your project.',
+  },
+  {
+    number: '03',
+    title: 'Design & Build',
+    description: 'Our team brings the strategy to life with precision and creativity.',
+  },
+  {
+    number: '04',
+    title: 'Launch & Support',
+    description: 'We deliver the final product and provide ongoing support.',
+  },
+];
+
 export default function Home() {
+  const isNativeApp = window.Capacitor?.isNativePlatform?.() === true;
+  const reduceMotion = useReducedMotion();
+  const [initialProjectLists] = useState(getInitialCachedHomeProjects);
   const [brands, setBrands] = useState([]);
+  const [featuredProjects, setFeaturedProjects] = useState(initialProjectLists.portfolioProjects);
+  const [heroProjects, setHeroProjects] = useState(initialProjectLists.heroProjects);
   const [heroStage, setHeroStage] = useState('visual');
   const heroRef = useRef(null);
+  const workTrackRef = useRef(null);
 
   useEffect(() => {
     const heroEl = heroRef.current;
     if (!heroEl) return undefined;
 
-    const mq = window.matchMedia('(max-width: 768px)');
+    const mobileViewport = window.matchMedia('(max-width: 768px)');
     let rafId = 0;
 
     const updateScroll = () => {
       rafId = 0;
-      if (!mq.matches) {
+      if (isNativeApp && !mobileViewport.matches) {
         heroEl.style.removeProperty('--hero-scroll');
         setHeroStage('visual');
         return;
       }
+
       const rect = heroEl.getBoundingClientRect();
-      const maxScroll = Math.max(1, heroEl.offsetHeight - window.innerHeight);
-      const progress = Math.min(1, Math.max(0, -rect.top / maxScroll));
+      const progress = isNativeApp
+        ? Math.min(1, Math.max(0, -rect.top / Math.max(1, heroEl.offsetHeight - window.innerHeight)))
+        : Math.min(1, Math.max(0, -rect.top / Math.max(1, heroEl.offsetHeight)));
       heroEl.style.setProperty('--hero-scroll', progress.toFixed(4));
-      setHeroStage(progress >= 0.32 ? 'text' : 'visual');
+      if (isNativeApp) {
+        setHeroStage(progress >= 0.32 ? 'text' : 'visual');
+      } else {
+        heroEl.style.setProperty('--hero-parallax', `${Math.round(-rect.top * 0.08)}px`);
+      }
     };
 
     const onScroll = () => {
@@ -133,10 +171,12 @@ export default function Home() {
     window.addEventListener('resize', onScroll, { passive: true });
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      heroEl.style.removeProperty('--hero-scroll');
+      heroEl.style.removeProperty('--hero-parallax');
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, []);
+  }, [isNativeApp]);
 
   useEffect(() => {
     let active = true;
@@ -149,6 +189,30 @@ export default function Home() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (isNativeApp) return undefined;
+    let active = true;
+    getHomeProjects()
+      .then(({ portfolioProjects, heroProjects: selectedHeroProjects }) => {
+        if (!active) return;
+        setFeaturedProjects(portfolioProjects);
+        setHeroProjects(selectedHeroProjects);
+      })
+      .catch((error) => {
+        console.warn('Featured portfolio fetch error:', error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isNativeApp]);
+
+  const moveFeaturedWork = (direction) => {
+    const track = workTrackRef.current;
+    if (!track) return;
+    track.scrollBy({ left: direction * track.clientWidth * 0.78, behavior: 'smooth' });
+  };
 
   const baseBrands = [];
   if (brands.length > 0) {
@@ -209,90 +273,7 @@ export default function Home() {
             </div>
           </motion.div>
 
-          {/* Hero Visual - Statue */}
-          <motion.div
-            className="hero-visual"
-            initial={{ opacity: 0, scale: 0.94, x: 30 }}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className="hero-statue-wrapper">
-              <div className="hero-statue-stage">
-                {/* Multi-layer atmospheric ambient glows */}
-                <div className="hero-statue-glow"></div>
-                <div className="hero-statue-glow-secondary"></div>
-                <div className="hero-statue-glow-tertiary"></div>
-
-                {/* Orbiting celestial rings */}
-                <div className="hero-statue-ring ring-primary"></div>
-                <div className="hero-statue-ring ring-secondary"></div>
-
-                {/* The statue image - prominent, crisp and unblocked */}
-                <img 
-                  src={heroStatue} 
-                  alt="Creative sculpture reaching forward" 
-                  className="hero-statue-img" 
-                />
-              </div>
-
-              {/* Floating creative service badges placed along the natural perimeter */}
-              <div className="hero-chips-group">
-                <motion.div
-                  className="hero-chip chip-design"
-                  animate={{ y: [0, -8, 0] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                >
-                  <Palette size={14} />
-                  <span>Graphic Design</span>
-                </motion.div>
-
-                <motion.div
-                  className="hero-chip chip-video"
-                  animate={{ y: [0, -10, 0] }}
-                  transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
-                >
-                  <Video size={14} />
-                  <span>Video Editing</span>
-                </motion.div>
-
-                <motion.div
-                  className="hero-chip chip-web"
-                  animate={{ y: [0, 8, 0] }}
-                  transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
-                >
-                  <Globe size={14} />
-                  <span>Web Development</span>
-                </motion.div>
-
-                <motion.div
-                  className="hero-chip chip-ui"
-                  animate={{ y: [0, 7, 0] }}
-                  transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
-                >
-                  <Layers size={14} />
-                  <span>UI/UX Design</span>
-                </motion.div>
-
-                <motion.div
-                  className="hero-chip chip-videography"
-                  animate={{ y: [0, 9, 0] }}
-                  transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 1.8 }}
-                >
-                  <Film size={14} />
-                  <span>Videography</span>
-                </motion.div>
-
-                <motion.div
-                  className="hero-chip chip-photography"
-                  animate={{ y: [0, -8, 0] }}
-                  transition={{ duration: 4.7, repeat: Infinity, ease: 'easeInOut', delay: 0.9 }}
-                >
-                  <Camera size={14} />
-                  <span>Photography</span>
-                </motion.div>
-              </div>
-            </div>
-          </motion.div>
+          {!isNativeApp && <HomePortfolioCollage projects={heroProjects} />}
         </div>
 
         {/* Scroll Indicator */}
@@ -391,7 +372,11 @@ export default function Home() {
             viewport={{ once: true, amount: 0.2 }}
           >
             {services.map((service, index) => (
-              <motion.div key={index} className={`service-card glass-card service-card-${service.color}`} variants={fadeInUp}>
+              <motion.div
+                key={index}
+                className={`service-card glass-card service-card-${service.color}`}
+                variants={fadeInUp}
+              >
                 {service.comingSoon && (
                   <div className="coming-soon-badge">
                     <Clock3 size={10} />
@@ -417,6 +402,94 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {!isNativeApp && featuredProjects.length > 0 && (
+        <section className="home-work-section" id="featured-work" aria-labelledby="featured-work-title">
+          <div className="container">
+            <div className="home-work-heading">
+              <div>
+                <span className="home-section-kicker"><Sparkles size={14} /> A look inside the studio</span>
+                <h2 id="featured-work-title">Selected <span>work</span></h2>
+                <p>Explore our collection of projects that showcase our creativity and technical expertise.</p>
+              </div>
+              <div className="home-work-controls">
+                <button type="button" onClick={() => moveFeaturedWork(-1)} aria-label="Scroll to previous projects">
+                  <ChevronLeft size={19} />
+                </button>
+                <button type="button" onClick={() => moveFeaturedWork(1)} aria-label="Scroll to next projects">
+                  <ChevronRight size={19} />
+                </button>
+                <Link to="/portfolio">View all work <ArrowRight size={15} /></Link>
+              </div>
+            </div>
+
+            <div className="home-work-track" ref={workTrackRef} tabIndex={0} aria-label="Selected portfolio projects">
+              {featuredProjects.map((project, index) => {
+                const cover = getProjectGallery(project)[0];
+                const color = /^#[\da-f]{3,8}$/i.test(project.color || '') ? project.color : '#8651d6';
+                return (
+                  <motion.article
+                    className="home-work-card"
+                    key={project.id || project.slug || project.title}
+                    whileHover={reduceMotion ? undefined : { y: -7, rotateY: -2 }}
+                    transition={{ type: 'spring', stiffness: 220, damping: 20 }}
+                  >
+                    <Link to="/portfolio" className="home-work-card-link" aria-label={`View ${project.title} in the portfolio`}>
+                      <div className="home-work-art" style={{ '--project-accent': color }}>
+                        {cover ? (
+                          <img src={cover} alt="" loading="lazy" decoding="async" />
+                        ) : (
+                          <div className="home-work-art-fallback"><Layers size={42} /></div>
+                        )}
+                        <span className="home-work-number">{String(index + 1).padStart(2, '0')}</span>
+                        <span className="home-work-open"><ArrowRight size={17} /></span>
+                        <div className="home-work-card-copy">
+                          <span>{project.service || project.category || 'MUXX Digital'}</span>
+                          <h3>{project.title}</h3>
+                          {project.description && <p>{project.description}</p>}
+                        </div>
+                      </div>
+                    </Link>
+                  </motion.article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {!isNativeApp && (
+        <>
+          <section className="home-process-section" id="home-process" aria-labelledby="home-process-title">
+            <div className="container">
+              <div className="home-process-heading">
+                <span className="home-section-kicker"><Compass size={14} /> Our process</span>
+                <h2 id="home-process-title">From first idea<br /><span>to final delivery.</span></h2>
+                <p>A streamlined approach to delivering exceptional results, every time.</p>
+              </div>
+              <div className="home-process-track">
+                <div className="home-process-line" aria-hidden="true"><span /></div>
+                {processSteps.map((step, index) => (
+                  <motion.article
+                    className="home-process-step"
+                    key={step.number}
+                    initial={reduceMotion ? false : { opacity: 0, y: 28 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.35 }}
+                    transition={reduceMotion ? { duration: 0 } : { duration: 0.55, delay: index * 0.08 }}
+                  >
+                    <span className="home-process-number">{step.number}</span>
+                    <span className="home-process-node" aria-hidden="true" />
+                    <h3>{step.title}</h3>
+                    <p>{step.description}</p>
+                  </motion.article>
+                ))}
+              </div>
+            </div>
+          </section>
+          <ReviewsSection />
+        </>
+      )}
 
       {/* ======== CTA SECTION ======== */}
       <section className="cta-section" id="cta-section">

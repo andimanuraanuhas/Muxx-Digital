@@ -18,6 +18,7 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const location = useLocation();
+  const logoSrc = window.Capacitor?.isNativePlatform?.() === true ? '/muxx-logo.png' : '/muxx-site-logo.png';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -41,7 +42,7 @@ export default function Navbar() {
       <div className="navbar-container container">
         {/* Logo */}
         <Link to="/" className="navbar-logo" id="navbar-logo" aria-label="MUXX Digital Home" onClick={handleNavClick}>
-          <img src="/muxx-logo.png" alt="MUXX Digital Logo" className="brand-logo-img" />
+          <img src={logoSrc} alt="MUXX Digital Logo" className="brand-logo-img" />
         </Link>
 
         {/* Desktop Nav */}
