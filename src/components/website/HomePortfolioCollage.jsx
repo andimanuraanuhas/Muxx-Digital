@@ -8,7 +8,7 @@ import { MAX_HERO_FEATURED_PROJECTS } from '../../services/projectsService';
 export default function HomePortfolioCollage({ projects = [] }) {
   const reduceMotion = useReducedMotion();
   const collageRef = useRef(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(null);
   const [isPaused, setIsPaused] = useState(false);
   const [shouldLoadImages, setShouldLoadImages] = useState(false);
   const seenTitles = new Set();
@@ -46,15 +46,17 @@ export default function HomePortfolioCollage({ projects = [] }) {
     return () => observer.disconnect();
   }, [shouldLoadImages]);
 
+  const initialIndex = Math.max(0, slides.findIndex(({ project }) => /web launch/i.test(project.title || '')));
+
   useEffect(() => {
     if (reduceMotion || isPaused || slides.length < 2) return undefined;
 
     const intervalId = window.setInterval(() => {
-      setActiveIndex((index) => (index + 1) % slides.length);
+      setActiveIndex((index) => ((index ?? initialIndex) + 1) % slides.length);
     }, 4200);
 
     return () => window.clearInterval(intervalId);
-  }, [isPaused, reduceMotion, slides.length]);
+  }, [initialIndex, isPaused, reduceMotion, slides.length]);
 
   if (!slides.length) {
     return (
@@ -64,7 +66,7 @@ export default function HomePortfolioCollage({ projects = [] }) {
     );
   }
 
-  const currentIndex = activeIndex % slides.length;
+  const currentIndex = activeIndex === null ? initialIndex : activeIndex % slides.length;
   const visibleCount = Math.min(slides.length, MAX_HERO_FEATURED_PROJECTS);
   const firstIndex = currentIndex - Math.floor(visibleCount / 2);
   const mobileFirstRowCount = visibleCount > 6 ? Math.ceil(visibleCount / 2) : visibleCount;
@@ -115,7 +117,7 @@ export default function HomePortfolioCollage({ projects = [] }) {
   });
 
   const changeSlide = (direction) => {
-    setActiveIndex((index) => (index + direction + slides.length) % slides.length);
+    setActiveIndex((index) => ((index ?? initialIndex) + direction + slides.length) % slides.length);
   };
 
   return (

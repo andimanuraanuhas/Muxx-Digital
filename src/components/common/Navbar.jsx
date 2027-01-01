@@ -15,7 +15,7 @@ const navLinks = [
 
 export default function Navbar() {
   const { isAuthenticated, isAdmin } = useAuth();
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 20);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const location = useLocation();
   const logoSrc = window.Capacitor?.isNativePlatform?.() === true ? '/muxx-logo.png' : '/muxx-site-logo.png';
@@ -25,7 +25,9 @@ export default function Navbar() {
       setIsScrolled(window.scrollY > 20);
     };
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   useEffect(() => {

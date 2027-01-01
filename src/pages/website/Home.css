@@ -1102,6 +1102,33 @@
   filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.4));
 }
 
+.brand-marquee-track--loading {
+  animation: none;
+}
+
+.brand-marquee-pill--loading {
+  pointer-events: none;
+}
+
+.brand-marquee-skeleton {
+  width: 76px;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(196, 181, 253, 0.08) 20%, rgba(216, 180, 254, 0.24) 50%, rgba(196, 181, 253, 0.08) 80%);
+  background-size: 220% 100%;
+  animation: brand-marquee-shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes brand-marquee-shimmer {
+  to { background-position: -220% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-marquee-skeleton {
+    animation: none;
+  }
+}
+
 .brand-marquee-fallback {
   display: inline-flex;
   align-items: center;

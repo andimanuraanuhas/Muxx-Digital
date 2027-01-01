@@ -127,6 +127,7 @@ export default function Home() {
   const reduceMotion = useReducedMotion();
   const [initialProjectLists] = useState(getInitialCachedHomeProjects);
   const [brands, setBrands] = useState([]);
+  const [brandsLoading, setBrandsLoading] = useState(true);
   const [featuredProjects, setFeaturedProjects] = useState(initialProjectLists.portfolioProjects);
   const [heroProjects, setHeroProjects] = useState(initialProjectLists.heroProjects);
   const [heroStage, setHeroStage] = useState('visual');
@@ -184,7 +185,12 @@ export default function Home() {
       .then((list) => {
         if (active && Array.isArray(list)) setBrands(list);
       })
-      .catch(() => {});
+      .catch((error) => {
+        console.warn('Featured brands fetch error:', error);
+      })
+      .finally(() => {
+        if (active) setBrandsLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -287,9 +293,9 @@ export default function Home() {
       </section>
 
       {/* ======== BRANDS WE WORKED WITH ======== */}
-      {marqueeBrands.length > 0 && (
-        <section className="brands-showcase-section" id="brands-section">
-          <div className="brands-marquee-viewport">
+      <section className="brands-showcase-section" id="brands-section" aria-busy={brandsLoading}>
+        <div className="brands-marquee-viewport">
+          {marqueeBrands.length > 0 ? (
             <div className="brands-marquee-track">
               {marqueeBrands.map((brand, idx) => (
                 <div
@@ -317,9 +323,17 @@ export default function Home() {
                 </div>
               ))}
             </div>
-          </div>
-        </section>
-      )}
+          ) : brandsLoading ? (
+            <div className="brands-marquee-track brands-marquee-track--loading" aria-hidden="true">
+              {Array.from({ length: 12 }, (_, index) => (
+                <div key={index} className="brand-marquee-pill brand-marquee-pill--loading">
+                  <span className="brand-marquee-skeleton" />
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </section>
 
       {/* ======== CORE VALUE PILLARS ======== */}
       <section className="stats-section" id="value-pillars">
