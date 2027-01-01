@@ -237,6 +237,10 @@
   white-space: pre-wrap;
 }
 
+.chat-message-text {
+  margin: 0;
+}
+
 .bubble-bot {
   background: linear-gradient(145deg, rgba(27, 24, 42, 0.94), rgba(16, 16, 28, 0.96));
   border: 1px solid rgba(168, 85, 247, 0.17);
@@ -249,6 +253,37 @@
   color: #fff;
   box-shadow: 0 6px 18px rgba(124, 58, 237, 0.2);
   border-bottom-right-radius: 2px;
+}
+
+.chat-link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  margin: 4px 3px 2px 0;
+  padding: 6px 10px;
+  border: 1px solid rgba(196, 162, 255, 0.3);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.24), rgba(96, 55, 152, 0.2));
+  color: #e8d7ff;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  vertical-align: middle;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.chat-link-button:hover {
+  border-color: rgba(210, 178, 255, 0.62);
+  background: rgba(124, 58, 237, 0.38);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.chat-link-button:focus-visible {
+  outline: 2px solid #d8b4fe;
+  outline-offset: 2px;
 }
 
 /* Typing Indicator */

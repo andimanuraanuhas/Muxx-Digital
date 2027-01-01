@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Lock, Mail, ArrowRight, ShieldCheck, Eye, EyeOff, Download } from 'lucide-react';
-import loginImage from '../../assets/login-image.png';
+import loginImage from '../../assets/login-image.webp';
 import './Login.css';
 
 export default function Login() {

@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Lock, LogOut, Mail, ShoppingBag, UserRound } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import accountImage from '../../assets/account-image.png';
+import accountImage from '../../assets/account-image.webp';
 import './Account.css';
 
 const signupSteps = ['Details', 'Password', 'Email'];

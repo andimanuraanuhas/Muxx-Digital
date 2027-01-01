@@ -19,7 +19,7 @@ export default function LoadingScreen({ variant = 'app' }) {
             <div className="loading-ring loading-ring--outer" aria-hidden="true" />
             <div className="loading-ring loading-ring--inner" aria-hidden="true" />
             <div className="loading-brand">
-              <img src="/muxx-icon.png" alt="" />
+              <img src="/muxx-site-icon.png" alt="" />
             </div>
           </div>
           <p className="loading-brand-name">MUXX DIGITAL</p>

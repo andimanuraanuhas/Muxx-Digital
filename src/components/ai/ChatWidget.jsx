@@ -1,17 +1,105 @@
 import { useState, useRef, useEffect } from 'react';
-import { X, Send, Bot, Palette, User } from 'lucide-react';
-import { askGemini } from '../../ai';
+import { Link } from 'react-router-dom';
+import { X, Send, Bot, Palette, User, ArrowUpRight } from 'lucide-react';
+import { askGemini, getCustomerFallback } from '../../ai';
 import './ChatWidget.css';
 
+const publicRoutes = new Set([
+  '/',
+  '/services',
+  '/pricing',
+  '/portfolio',
+  '/about',
+  '/contact',
+  '/privacy',
+  '/account',
+  '/client-dashboard',
+  '/checkout',
+]);
+
+function getSafeChatLink(rawHref) {
+  const href = rawHref.trim();
+  if (href.startsWith('/') && !href.startsWith('//')) {
+    const path = href.split(/[?#]/, 1)[0];
+    if (publicRoutes.has(path) || /^\/album\/[^/]+$/.test(path)) {
+      return { href, internal: true };
+    }
+    return null;
+  }
+
+  if (/^https:\/\//i.test(href) || /^(mailto:|tel:)/i.test(href)) {
+    return { href, internal: false };
+  }
+
+  return null;
+}
+
+function renderInlineText(text, keyPrefix) {
+  return text.split(/(\*\*[^*]+\*\*|__[^_]+__)/g).map((part, index) => {
+    const isBold = (part.startsWith('**') && part.endsWith('**'))
+      || (part.startsWith('__') && part.endsWith('__'));
+    if (isBold) {
+      return <strong key={`${keyPrefix}-bold-${index}`}>{part.slice(2, -2)}</strong>;
+    }
+    return part.replace(/\*\*/g, '');
+  });
+}
+
+function ChatMessageText({ text, onInternalNavigate }) {
+  const nodes = [];
+  const linkPattern = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+  let cursor = 0;
+  let match;
+
+  while ((match = linkPattern.exec(text)) !== null) {
+    nodes.push(...renderInlineText(text.slice(cursor, match.index), `text-${cursor}`));
+    const link = getSafeChatLink(match[2]);
+
+    if (!link) {
+      nodes.push(...renderInlineText(match[0], `invalid-link-${match.index}`));
+    } else if (link.internal) {
+      nodes.push(
+        <Link
+          key={`link-${match.index}`}
+          to={link.href}
+          className="chat-link-button"
+          onClick={onInternalNavigate}
+        >
+          {renderInlineText(match[1], `label-${match.index}`)}
+          <ArrowUpRight size={14} aria-hidden="true" />
+        </Link>
+      );
+    } else {
+      const isWebUrl = /^https:\/\//i.test(link.href);
+      nodes.push(
+        <a
+          key={`link-${match.index}`}
+          href={link.href}
+          className="chat-link-button"
+          target={isWebUrl ? '_blank' : undefined}
+          rel={isWebUrl ? 'noopener noreferrer' : undefined}
+        >
+          {renderInlineText(match[1], `label-${match.index}`)}
+          <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+      );
+    }
+    cursor = match.index + match[0].length;
+  }
+
+  nodes.push(...renderInlineText(text.slice(cursor), `text-${cursor}`));
+  return <p className="chat-message-text">{nodes}</p>;
+}
+
 export default function ChatWidget() {
-  const botImage = window.Capacitor?.isNativePlatform?.() === true ? '/muxx-ai-bot.webp' : '/muxx-bot-wave.png';
+  const botImage = window.Capacitor?.isNativePlatform?.() === true ? '/muxx-ai-bot.webp' : '/muxx-bot-wave.webp';
   const botIcon = window.Capacitor?.isNativePlatform?.() === true ? '/muxx-icon.png' : botImage;
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
     {
       id: 1,
       sender: 'bot',
-      text: 'Hi there! 👋 I am the MUXX Digital assistant. How can I help you today? Ask me about our design, video, or web development services!'
+      text: 'Hi there! 👋 I am the MUXX Digital assistant. Ask in English, Sinhala, Singlish, or Tamil, and I will reply in the same language. How can I help?'
     }
   ]);
   const [input, setInput] = useState('');
@@ -58,7 +146,7 @@ export default function ChatWidget() {
         {
           id: Date.now() + 1,
           sender: 'bot',
-          text: "I'm having a little trouble connecting right now, but you can reach us through our Contact page, at info.muxxdigital@gmail.com, or by WhatsApp at +94 77 296 4020."
+          text: getCustomerFallback(userMsg.text)
         }
       ]);
     } finally {
@@ -148,7 +236,11 @@ export default function ChatWidget() {
                   </div>
                 )}
                 <div className={`chat-bubble ${m.sender === 'user' ? 'bubble-user' : 'bubble-bot'}`}>
-                  <p>{m.text}</p>
+                  {m.sender === 'bot' ? (
+                    <ChatMessageText text={m.text} onInternalNavigate={() => setIsOpen(false)} />
+                  ) : (
+                    <p className="chat-message-text">{m.text}</p>
+                  )}
                 </div>
                 {m.sender === 'user' && (
                   <div className="bubble-icon user-icon">
